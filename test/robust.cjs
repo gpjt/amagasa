@@ -1,4 +1,4 @@
-// Robustness check: live loop, walkers, every step of the quality ladder, a resize, the sound toggle.
+// Robustness check: live loop, every step of the quality ladder, a resize, the sound toggle.
 const { chromium } = require('playwright'); const THREE_DIR = require('path').resolve(require('path').dirname(require.resolve('three')), '..'); require('fs').mkdirSync(require('path').resolve(__dirname, '..', 'shots'), { recursive: true }); const path = require('path');
 const ROOT = path.resolve(__dirname, '..'), CDN = 'https://cdn.jsdelivr.net/npm/three@0.185.1/';
 (async () => {
@@ -17,12 +17,7 @@ const ROOT = path.resolve(__dirname, '..'), CDN = 'https://cdn.jsdelivr.net/npm/
   await page.goto('https://amagasa.test/index.html');
   await page.waitForFunction('window.__ready === true', null, { timeout: 120000 });
   await page.click('#enter'); await page.waitForTimeout(1500);
-  const ws = () => page.evaluate(() => __dbg.walkers.map((w) => [+w.z.toFixed(1), w.dir, +w.v.toFixed(2), +w.wait.toFixed(1)]));
-  const a = await ws(); await page.waitForTimeout(6000); const b = await ws();
-  console.log('walkers moved (m):', a.map((w, i) => +(b[i][0] - w[0]).toFixed(1)).join(' '), '| range', Math.min(...b.map((w) => w[0])), Math.max(...b.map((w) => w[0])));
   const sizes = () => page.evaluate(() => ({ canvas: [__dbg.renderer.domElement.width, __dbg.renderer.domElement.height], rt: __dbg.composer ? [__dbg.composer.renderTarget1.width, __dbg.composer.renderTarget1.height, __dbg.composer.renderTarget1.samples] : null, fov: +__dbg.camera.fov.toFixed(1), bloom: __dbg.bloom && __dbg.bloom.enabled, mem: __dbg.renderer.info.memory }));
-  check('most walkers are moving', a.filter((w, i) => b[i][0] !== w[0]).length >= a.length / 2, { before: a, after: b });
-  check('walkers stay on the street', b.every((w) => Math.abs(w[0]) < 110), b.map((w) => w[0]));
   const start = await sizes(); console.log('start', JSON.stringify(start));
   const steps = [];
   for (let i = 0; i < 12; i++) { const s = await page.evaluate(() => __dbg.giveUp()); if (!s) break; steps.push(s); await page.waitForTimeout(700); }

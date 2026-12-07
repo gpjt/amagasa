@@ -6,7 +6,6 @@
 // ===========================================================================
 
 const flames = [];                                         // [x, y, z, size]: fires; the effects code lights them
-const extraPeople = [];                                    // [list, x, z, heading, options]: people these places ask for
 
 // What the years have fixed to a building's front. Called for every ordinary building.
 function clutter(F, w, H, floors, m, nb) {
@@ -102,12 +101,13 @@ function buildMarket() {
     signQuad(SIGN.warn[[2, 0, 3, 4][i]], V(x0 + 0.55, 2.34, zf + 0.3), V(1.9, 0, 0), V(0, 0.475, 0), 1.25); prop('black', x0 + 0.5, x0 + 2.5, 2.3, 2.86, zf + 0.22, zf + 0.29, { d: true });
     prop('wood', x0 + 0.2, x1 - 0.2, 0, 0.82, -2.5, -1.6, { solid: true, tint: [0.7, 0.6, 0.5] });
     for (let k = 0; k < 3; k++) { const bx = x0 + 0.5 + k; tube('warm', bx - 0.04, bx + 0.04, 2.02, 2.1, zf - 0.3, zf - 0.22, 2.2, { d: true }); prop('black', bx - 0.006, bx + 0.006, 2.1, 2.3, zf - 0.266, zf - 0.254, { d: true }); }
-    lamp(mid, 1.9, -1.5, '#ffd9a0', 2.6, 7); lamp(mid, 1.7, -2.6, '#ffd9a0', 1.3, 4); extraPeople.push(['sheltering', mid + (i % 2 ? 0.5 : -0.4), -2.88, 0]);
+    lamp(mid, 1.9, -1.5, '#ffd9a0', 2.6, 7); lamp(mid, 1.7, -2.6, '#ffd9a0', 1.3, 4);
     if (kind === 'parts') {                                 // salvaged screens, still running, and trays of whatever came out of them
       for (let k = 0; k < 6; k++) { const sx = x0 + 0.34 + k * 0.4; prop('black', sx - 0.02, sx + 0.34, 0.82, 1.16, -2.0, -1.9, { d: true }); signQuad(SIGN.arcade[(k * 3 + 1) % 8], V(sx, 0.85, -1.895), V(0.3, 0, 0), V(0, 0.28, 0), 1.3, k === 2 ? 1 : 0, { d: true }); }
       for (let k = 0; k < 9; k++) prop('white', x0 + 0.3 + k * 0.27, x0 + 0.5 + k * 0.27, 0.82, 0.88 + (k % 3) * 0.03, -2.4, -2.15, { d: true, tint: pick([[0.1, 0.3, 0.12], [0.3, 0.3, 0.34], [0.5, 0.35, 0.1], [0.1, 0.2, 0.4]]) });
       lamp(mid, 1.2, -1.2, '#7fe9ff', 0.9, 4.5); hologram(SIGN.holo.coin, V(x1 - 0.75, 1.55, -1.62), V(0.5, 0, 0), V(0, 0.5, 0), { both: true, spin: 1.2 });
     } else if (kind === 'umbrellas') {                      // what this street is named for: the cloth kind, for those who cannot afford the other
+      const BROLLIES = [[0.34, 0.36, 0.38], [0.34, 0.36, 0.38], [0.025, 0.025, 0.03], [0.025, 0.025, 0.03], [0.34, 0.035, 0.03], [0.4, 0.3, 0.035], [0.04, 0.1, 0.34], [0.035, 0.27, 0.24], [0.4, 0.08, 0.2]];       // cloth colours on the umbrella stall
       BROLLIES.forEach((c, k) => cyl('white', x0 + 0.4 + k * 0.27, 0.82, 1.62, -2.25, 0.035, { r1: 0.012, seg: 6, d: true, tint: c.map((v) => v * 1.5) }));
       dome(x0 + 0.8, 2.2, -1.75, 0.5, BROLLIES[5].map((v) => v * 1.4)); dome(x1 - 0.75, 2.12, -1.9, 0.46, BROLLIES[7].map((v) => v * 1.4)); dome(mid, 2.28, -2.5, 0.5, BROLLIES[4].map((v) => v * 1.4));
       hologram(SIGN.holo.hazard, V(mid - 0.4, 2.85, zf - 0.1), V(0.8, 0, 0), V(0, 0.8, 0), { both: true });
@@ -123,10 +123,9 @@ function buildMarket() {
       hologram(SIGN.holo.colSale, V(x1 - 0.5, 1.0, zf - 0.08), V(0.36, 0, 0), V(0, 1.44, 0), { both: true });
     }
   });
-  const fx = -9.4, fz = 1.5, fire = new THREE.Color('#ff8a2a');                                         // the fire, and those it has gathered
+  const fx = -9.4, fz = 1.5, fire = new THREE.Color('#ff8a2a');                                         // the fire
   cyl('metal', fx, 0, 0.86, fz, 0.3, { seg: 10, solid: true, tint: [1.2, 0.62, 0.36] }); cyl('black', fx, 0.8, 0.86, fz, 0.26, { seg: 10, tint: [3, 1.5, 0.6] });
   flames.push([fx, 0.84, fz, 1]); lamp(fx, 1.25, fz, '#ff8a2a', 3.4, 9); haloQuad(V(fx, 1.2, fz), V(2.2, 0, 0), V(0, 2.2, 0), fire, 0.2); haloQuad(V(fx, 1.2, fz), V(0, 0, 2.2), V(0, 2.2, 0), fire, 0.2);
-  extraPeople.push(['sheltering', fx - 0.95, fz + 0.35, 110], ['sheltering', fx + 0.85, fz + 0.5, -120], ['sheltering', fx + 0.1, fz - 1.0, -6]);
 }
 
 // Signs that are only light.

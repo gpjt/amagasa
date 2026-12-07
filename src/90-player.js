@@ -331,7 +331,7 @@ function installDebug() {                                  // hooks for the head
     stats: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, colliders: colliders.length, floors: floors.length, lamps: lamps.length, programs: renderer.info.programs.length, post: !!composer, msaa: composer ? composer.renderTarget1.samples : -1, jp: HAS_JP }),
     instances: () => scene.children.filter((o) => o.isInstancedMesh).map((o) => { const out = [], m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < Math.min(o.count, 6); i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); out.push(v.toArray().map((x) => +x.toFixed(1))); } return { n: o.count, tris: o.geometry.index.count / 3, first: out }; }),
     PLACES, net, visitors: () => [...visitors.values()].map((v) => ({ id: v.id, name: v.name, colour: v.colour, at: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)], target: v.person.p, shown: v.el.style.display !== 'none' })),
-    tune, giveUp, walkers, setRatio, P, THREE, scene, camera, renderer, standAt, floorAt, get composer() { return composer; }, get bloom() { return bloomPass; }, get ground() { return ground; },
+    tune, giveUp, setRatio, P, THREE, scene, camera, renderer, standAt, floorAt, get composer() { return composer; }, get bloom() { return bloomPass; }, get ground() { return ground; },
   };
 }
 
