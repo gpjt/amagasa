@@ -76,7 +76,8 @@ function visitorSays({ person, text, mine }) {
 }
 
 // Called every frame while walking: tell the server where we are, ease everyone else toward where they were last seen, and place their names.
-const _head = new THREE.Vector3();
+const _head = new THREE.Vector3(), _eye = new THREE.Vector3();
+const TAG_METRES = 0.13, TAG_PX = 12.5;                     // a name is lettered 13 cm high in the street, which makes a short one about as wide as its owner's shoulders; 12.5 px is its size in the CSS
 function visitorsFrame(dt) {
   if (!net.client) return;
   if (net.present) net.client.move([P.x, P.gy, P.z], P.yaw * 180 / PI);
@@ -93,10 +94,13 @@ function visitorsFrame(dt) {
     list.push(v);
     if (v.sayUntil && clock > v.sayUntil) { v.say.textContent = ''; v.sayUntil = 0; }
     const dist = Math.hypot(v.x - camera.position.x, v.y + 1.6 - camera.position.y, v.z - camera.position.z);
-    _head.set(v.x, v.y + 2.36 * v.s * v.tall, v.z).project(camera);
+    _head.set(v.x, v.y + 2.36 * v.s * v.tall, v.z);
+    const depth = -_eye.copy(_head).applyMatrix4(camera.matrixWorldInverse).z, pxPerMetre = camera.projectionMatrix.elements[5] * h / 2 / Math.max(depth, 0.1);
+    const size = clamp(TAG_METRES * pxPerMetre / TAG_PX, 0.8, 2.6);                               // to scale with the figure, but never too small to read nor so big it fills the view
+    _head.project(camera);
     const shown = dist < 45 && _head.z < 1 && Math.abs(_head.x) < 1.15 && Math.abs(_head.y) < 1.3;
     v.el.style.display = shown ? '' : 'none';
-    if (shown) { v.el.style.opacity = clamp((45 - dist) / 20, 0, 1).toFixed(2); v.el.style.transform = `translate(${((_head.x + 1) * w / 2).toFixed(1)}px, ${((1 - _head.y) * h / 2).toFixed(1)}px) translate(-50%, -100%)`; }
+    if (shown) { v.el.style.opacity = clamp((45 - dist) / 20, 0, 1).toFixed(2); v.el.style.transform = `translate(${((_head.x + 1) * w / 2).toFixed(1)}px, ${((1 - _head.y) * h / 2).toFixed(1)}px) translate(-50%, -100%) scale(${size.toFixed(3)})`; }
   }
   net.drawn = drawVisitors(list);
 }
