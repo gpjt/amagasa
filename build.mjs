@@ -3,10 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 const root = path.dirname(new URL(import.meta.url).pathname);
 const parts = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js')).sort();
-const code = parts.map((f) => fs.readFileSync(path.join(root, 'src', f), 'utf8')).join('\n');
+const client = fs.readFileSync(path.join(root, '..', '..', 'client', 'wwwad.js'), 'utf8');     // the shared presence and chat client
+const code = [client, ...parts.map((f) => fs.readFileSync(path.join(root, 'src', f), 'utf8'))].join('\n');
 const page = fs.readFileSync(path.join(root, 'src', 'page.html'), 'utf8');
 if (!page.includes('/*__CODE__*/')) throw new Error('placeholder missing');
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist', 'app.mjs'), code);                 // for `node --check`
 fs.writeFileSync(path.join(root, 'dist', 'index.html'), page.replace('/*__CODE__*/', () => code));
-console.log(`built dist/index.html from ${parts.length} parts, ${(code.length / 1024).toFixed(1)} KB of script`);
+console.log(`built dist/index.html from ${parts.length} parts and the client, ${(code.length / 1024).toFixed(1)} KB of script`);

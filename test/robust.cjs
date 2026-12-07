@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, '..'), CDN = 'https://cdn.jsdelivr.net/npm/
   const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
   const page = await ctx.newPage(); const errs = [];
   const fails = []; const check = (name, ok, detail) => { console.log(ok ? '  ok  ' : '  FAIL', name, ok ? '' : JSON.stringify(detail === undefined ? '' : detail)); if (!ok) fails.push(name); };
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { const t = m.text(); if (!/GPU stall|ERR_FAILED|Failed to load resource/.test(t)) errs.push(m.type() + ': ' + t); } });
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { const t = m.text(); if (!/GPU stall|ERR_FAILED|Failed to load resource|WebSocket connection to/.test(t))   /* no server answers in this test: the page must carry on alone */ errs.push(m.type() + ': ' + t); } });
   page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
   await page.route('**/*', (route) => { const url = route.request().url();
     if (url.startsWith(CDN)) return route.fulfill({ path: path.join(THREE_DIR, url.slice(CDN.length)), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });

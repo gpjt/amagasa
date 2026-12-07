@@ -8,6 +8,8 @@
 // ===========================================================================
 
 const walkers = [], standing = [], sheltering = [];
+const VISITOR_MAX = 32;                                    // how many visitors from the network are drawn at once
+let drawVisitors = () => 0;                                // set by buildPeople; draws the visitors in the list and says how many
 const COATS = [[0.022, 0.022, 0.03], [0.04, 0.032, 0.026], [0.02, 0.03, 0.045], [0.055, 0.055, 0.052], [0.06, 0.014, 0.014], [0.065, 0.058, 0.04], [0.03, 0.03, 0.03]];
 const BROLLIES = [[0.34, 0.36, 0.38], [0.34, 0.36, 0.38], [0.025, 0.025, 0.03], [0.025, 0.025, 0.03], [0.34, 0.035, 0.03], [0.4, 0.3, 0.035], [0.04, 0.1, 0.34], [0.035, 0.27, 0.24], [0.4, 0.08, 0.2]];
 const HARDLIGHT = ['#2ee6ff', '#ff2e88', '#b06bff', '#3dff8e', '#ffb02e', '#2ee6ff'].map((c) => new THREE.Color(c).toArray());
@@ -152,6 +154,23 @@ function buildPeople() {
     mesh.frustumCulled = false; scene.add(mesh); return mesh;
   };
   const brollies = make(true, withBrolly); make(false, sheltering);
+  // Visitors who arrive over the network: spare figures under hard-light umbrellas of their own colour, none drawn until someone comes.
+  // They are not colliders and draw nothing from the seeded random, so the street is laid out the same with or without them.
+  const pool = Array.from({ length: VISITOR_MAX }, () => ({ x: 0, y: -99, z: 0, yaw: 0, s: 1, tall: 1, coat: COATS[0], umb: [0, 0, 0], hard: true, vis: [0, 0, 0], bob: 0 }));
+  const guests = make(true, pool), guestDomes = new THREE.InstancedMesh(domes.geometry, domeMat, VISITOR_MAX), ga = guests.geometry.attributes;
+  guestDomes.frustumCulled = false; guestDomes.renderOrder = 6; guestDomes.setColorAt(0, C.setRGB(0, 0, 0)); scene.add(guestDomes); guests.count = guestDomes.count = 0;
+  drawVisitors = (list) => {
+    const n = Math.min(list.length, VISITOR_MAX);
+    for (let i = 0; i < n; i++) {
+      const v = list[i], f = pool[i];
+      f.x = v.x; f.y = v.y; f.z = v.z; f.yaw = v.yaw + PI; f.bob = v.bob; f.s = v.s; f.tall = v.tall; place(f);       // a figure faces +z; a visitor's heading is the way their camera looks, which is -z
+      guestDomes.setMatrixAt(i, M); guestDomes.setColorAt(i, C.setRGB(v.rgb[0], v.rgb[1], v.rgb[2]));
+      ga.aCoat.setXYZ(i, v.coat[0], v.coat[1], v.coat[2]); ga.aUmb.setXYZ(i, v.rgb[0], v.rgb[1], v.rgb[2]); ga.aVis.setXYZW(i, v.rgb[0], v.rgb[1], v.rgb[2], 1);
+    }
+    guests.count = guestDomes.count = n;
+    if (n) { guests.instanceMatrix.needsUpdate = guests.instanceColor.needsUpdate = guestDomes.instanceMatrix.needsUpdate = guestDomes.instanceColor.needsUpdate = ga.aCoat.needsUpdate = ga.aUmb.needsUpdate = ga.aVis.needsUpdate = true; }
+    return n;
+  };
   animated.push((time, dt) => {
     for (const w of walkers) {
       const dx = P.x - w.x, dz = P.z - w.z, blocked = mode === 'walk' && dx * dx + dz * dz < 2.9 && dz * w.dir > -0.2;     // someone in the way: stop, as one does

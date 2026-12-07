@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '..'), CDN = 'https://cdn.jsdelivr.net/npm/
   const ctx = await browser.newContext(touch ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : { viewport: { width: 900, height: 520 } });
   const page = await ctx.newPage(); const errs = [], reqs = new Set();
   const fails = []; const check = (name, ok, detail) => { console.log(ok ? '  ok  ' : '  FAIL', name, ok ? '' : JSON.stringify(detail === undefined ? '' : detail)); if (!ok) fails.push(name); };
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { const t = m.text(); if (!/GPU stall|ERR_FAILED|Failed to load resource/.test(t)) errs.push(m.type() + ': ' + t); } });
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { const t = m.text(); if (!/GPU stall|ERR_FAILED|Failed to load resource|WebSocket connection to/.test(t))   /* no server answers in this test: the page must carry on alone */ errs.push(m.type() + ': ' + t); } });
   page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
   await page.route('**/*', (route) => { const url = route.request().url(); reqs.add(new URL(url).host + (url.startsWith(CDN) ? '/npm/three@0.185.1/…' : ''));
     if (url.startsWith(CDN)) return route.fulfill({ path: path.join(THREE_DIR, url.slice(CDN.length)), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
@@ -31,6 +31,8 @@ const ROOT = path.resolve(__dirname, '..'), CDN = 'https://cdn.jsdelivr.net/npm/
   const st = () => page.evaluate(() => { const c = document.getElementById('view'); return { mode: document.body.dataset.mode, canvas: [c.width, c.height], css: [c.clientWidth, c.clientHeight], hint: document.getElementById('hint').className, lock: document.pointerLockElement === c }; });
   let s = await st(); console.log('after enter', JSON.stringify(s));
   check('Enter starts walk mode', s.mode === 'walk', s);
+  const alone = await page.evaluate(() => ({ nameBox: !document.getElementById('who').hidden, chat: getComputedStyle(document.getElementById('chat')).display !== 'none', labels: document.getElementById('labels').children.length }));
+  check('with no server there is no name box, no chat and nobody else', !alone.nameBox && !alone.chat && alone.labels === 0, alone);
   check('the view fills the window', s.css[0] === vp.width && s.css[1] === vp.height, s);
   if (!touch) {
     await page.keyboard.down('KeyW'); await page.waitForTimeout(2000); await page.keyboard.up('KeyW');

@@ -74,6 +74,7 @@ function bindInput() {
   addEventListener('keydown', (e) => {
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+    if (mode === 'walk' && net.present && !e.repeat && (e.code === 'Enter' || e.code === 'KeyT') && (e.target === canvas || e.target === document.body)) { e.preventDefault(); openChat(); return; }
     keys.add(e.code);
     if (e.code === 'Escape') closePlaces();
   });
@@ -127,8 +128,8 @@ const PLACES = [   // name, x, z, heading (0 = up the street toward the railway,
 function goTo(i) {
   const fade = $('fade'); fade.classList.add('on');
   setTimeout(() => {
-    if (i < 0) { mode = 'intro'; document.body.dataset.mode = 'intro'; if (document.pointerLockElement) document.exitPointerLock(); }
-    else { const p = PLACES[i]; placeAt(p[1], p[2], p[3], p[4]); mode = 'walk'; document.body.dataset.mode = 'walk'; }
+    if (i < 0) { mode = 'intro'; document.body.dataset.mode = 'intro'; if (document.pointerLockElement) document.exitPointerLock(); netLeave(); }
+    else { const p = PLACES[i]; placeAt(p[1], p[2], p[3], p[4]); standAside(); mode = 'walk'; document.body.dataset.mode = 'walk'; netEnter(); }
     resize(true); fade.classList.remove('on');
   }, TEST ? 0 : 260);
   closePlaces();
@@ -226,6 +227,7 @@ function update(dt) {
   camera.rotation.set(P.pitch, P.yaw, 0);
   if (input.moved && !hintGone) { hintGone = true; $('hint').classList.add('gone'); }
   soundFollows();
+  visitorsFrame(dt);
 }
 
 // Slower GPUs give things up one at a time, in the order they are least missed; resolution comes back when there is headroom.
@@ -289,7 +291,7 @@ async function main() {
   scene.updateMatrixWorld(true);
   tune.msaa0 = composer ? composer.renderTarget1.samples : 0; tune.mirror0 = mirrorEvery;
   resize(true);
-  bindInput(); bindUI();
+  bindInput(); bindUI(); bindNet();
   addEventListener('resize', () => resize());
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(canvas);
   document.body.dataset.ready = '1'; document.body.dataset.mode = 'intro';
@@ -328,6 +330,7 @@ function installDebug() {                                  // hooks for the head
       out.push({ to: pts[i], at: [+P.x.toFixed(2), +P.z.toFixed(2), +P.gy.toFixed(2)], ok: Math.hypot(pts[i][0] - P.x, pts[i][1] - P.z) < 0.3 }); } return out; },
     stats: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, colliders: colliders.length, floors: floors.length, lamps: lamps.length, programs: renderer.info.programs.length, post: !!composer, msaa: composer ? composer.renderTarget1.samples : -1, jp: HAS_JP }),
     instances: () => scene.children.filter((o) => o.isInstancedMesh).map((o) => { const out = [], m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < Math.min(o.count, 6); i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); out.push(v.toArray().map((x) => +x.toFixed(1))); } return { n: o.count, tris: o.geometry.index.count / 3, first: out }; }),
+    PLACES, net, visitors: () => [...visitors.values()].map((v) => ({ id: v.id, name: v.name, colour: v.colour, at: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)], target: v.person.p, shown: v.el.style.display !== 'none' })),
     tune, giveUp, walkers, setRatio, P, THREE, scene, camera, renderer, standAt, floorAt, get composer() { return composer; }, get bloom() { return bloomPass; }, get ground() { return ground; },
   };
 }
