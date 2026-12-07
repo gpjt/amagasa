@@ -34,9 +34,12 @@ const ROOT = path.resolve(__dirname, '..'), CDN = 'https://cdn.jsdelivr.net/npm/
   check('the view fills the window', s.css[0] === vp.width && s.css[1] === vp.height, s);
   if (!touch) {
     await page.keyboard.down('KeyW'); await page.waitForTimeout(2000); await page.keyboard.up('KeyW');
+    await page.mouse.move(400, 260); await page.mouse.down(); await page.mouse.move(480, 270, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(500);
+    s = await st(); console.log('after W and a drag on the view', JSON.stringify(s));
+    check('dragging looks around without taking pointer lock', s.lock === false, s);
     await page.mouse.click(450, 260); await page.waitForTimeout(800);
-    s = await st(); console.log('after W and a click on the view', JSON.stringify(s));
-    check('clicking the view takes pointer lock', s.lock === true, s);
+    s = await st(); console.log('after a plain click on the view', JSON.stringify(s));
+    check('a plain click takes pointer lock', s.lock === true, s);
     check('the hint fades once you move', /\bgone\b/.test(s.hint), s);
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   } else {
