@@ -258,6 +258,9 @@ function buildSignAtlas() {
       drawText(g, n, 14, 58 + i * 46, 104, 36, { font: HAS_JP ? JP : LAT, weight: 800, pad: 2, vertical: false }); drawText(g, '¥' + pr, 122, 58 + i * 46, 58, 36, { font: LAT, weight: 700, pad: 4, vertical: false }); }); });
   [['colAcid', K.amb, '酸性雨警報', 'ACID RAIN'], ['colDrone', K.cyan, '頭上注意無人機', 'DRONES ABOVE'], ['colSale', K.pink, '義体割引今夜限り', 'AUGMENT SALE']].forEach(([key, col, jp, lat]) =>
     holo(key, 96, 384, col, (w, h) => { g.fillRect(8, 6, w - 16, 3); g.fillRect(8, h - 9, w - 16, 3); drawText(g, HAS_JP ? jp : lat, 6, 16, w - 12, h - 32, { font: HAS_JP ? JP : LAT, weight: 900, pad: 4, vertical: true }); }));
+  holo('palazzo', 256, 64, '#ffd9a0', (w, h) => { g.lineWidth = 3; g.beginPath(); g.moveTo(10, h - 8); g.lineTo(10, 28); g.arc(26, 28, 16, PI, 0); g.lineTo(42, h - 8); g.stroke(); g.fillRect(4, h - 9, 44, 3);       // an arch, and the name of the place through it
+    if (HAS_JP) drawText(g, '宮殿', 54, 8, 62, h - 16, { font: JPM, weight: 800, pad: 2, vertical: false });
+    drawText(g, 'PALAZZO', HAS_JP ? 120 : 56, 10, w - (HAS_JP ? 128 : 64), h - 20, { font: LAT, weight: 800, pad: 2, vertical: false }); });
 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Q.anisotropy; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   T.signs = t;

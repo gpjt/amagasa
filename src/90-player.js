@@ -287,7 +287,7 @@ async function main() {
   await stage('Mixing concrete and rust', () => { buildSurfaces(); buildFacades(); buildShops(); buildMaterials(); });
   await stage('Putting up the buildings', buildCity);
   await stage('Switching on the lights', flushBatches);
-  await stage('Making it rain', () => { buildSky(); buildGround(); buildRain(); buildPoints(); buildTrain(); buildKoi(); buildScreen(); buildFlames(); buildPeople(); buildFlyers(); buildPost(); });
+  await stage('Making it rain', () => { buildSky(); buildGround(); buildRain(); buildPoints(); buildTrain(); buildKoi(); buildScreen(); buildFlames(); buildPeople(); buildPortal(); buildFlyers(); buildPost(); });
   scene.updateMatrixWorld(true);
   tune.msaa0 = composer ? composer.renderTarget1.samples : 0; tune.mirror0 = mirrorEvery;
   resize(true);

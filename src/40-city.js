@@ -194,5 +194,5 @@ function buildCity() {
   megaTower(-420, -180, 80, 400);
   megaTower(-120, -265, 58, 520); megaTower(150, -215, 54, 470, SIGN.mega[3]); megaTower(-205, -95, 60, 430, SIGN.mega[1]); megaTower(195, 85, 56, 480, SIGN.mega[0]); megaTower(-135, 245, 60, 450); megaTower(112, 305, 54, 520, SIGN.mega[2]);
 
-  buildAvenue(); buildNorthEnd(); buildNoodleBar(); buildArcade(); buildShrineAlley(); buildDrinkingAlley(); buildCatwalk(); buildPlaza(); buildStreetDetail(); buildOverhead(); buildMarket(); buildHolos();
+  buildAvenue(); buildNorthEnd(); buildNoodleBar(); buildArcade(); buildShrineAlley(); buildDrinkingAlley(); buildCatwalk(); buildPlaza(); buildStreetDetail(); buildOverhead(); buildMarket(); buildHolos(); planPortal();
 }
