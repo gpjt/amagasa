@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const root = path.dirname(new URL(import.meta.url).pathname);
 const parts = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js')).sort();
-const client = fs.readFileSync(path.join(root, '..', '..', 'client', 'wwwad.js'), 'utf8');     // the shared presence and chat client
+const client = ['wwwad.js', 'wwwad-chat.js'].map((f) => fs.readFileSync(path.join(root, '..', '..', 'client', f), 'utf8')).join('\n');     // the shared client and chat box
 const code = [client, ...parts.map((f) => fs.readFileSync(path.join(root, 'src', f), 'utf8'))].join('\n');
 const page = fs.readFileSync(path.join(root, 'src', 'page.html'), 'utf8');
 if (!page.includes('/*__CODE__*/')) throw new Error('placeholder missing');
