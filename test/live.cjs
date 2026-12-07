@@ -1,0 +1,52 @@
+// Live-loop check: the page runs its own frame loop; we press the real button and feed real input events.
+const { chromium } = require('playwright'); const THREE_DIR = require('path').resolve(require('path').dirname(require.resolve('three')), '..'); require('fs').mkdirSync(require('path').resolve(__dirname, '..', 'shots'), { recursive: true }); const fs = require('fs'); const path = require('path');
+const ROOT = path.resolve(__dirname, '..'), CDN = 'https://cdn.jsdelivr.net/npm/three@0.185.1/';
+(async () => {
+  const touch = process.argv[2] === 'touch';
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true, args: ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
+  const ctx = await browser.newContext(touch ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1024, height: 576 } });
+  const page = await ctx.newPage(); const errs = [];
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { const t = m.text(); if (!/GPU stall|ERR_FAILED|Failed to load resource/.test(t)) errs.push(m.type() + ': ' + t); } });
+  page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+  await page.route('**/*', (route) => { const url = route.request().url();
+    if (url.startsWith(CDN)) return route.fulfill({ path: path.join(THREE_DIR, url.slice(CDN.length)), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
+    if (url.startsWith('https://amagasa.test/')) return route.fulfill({ path: path.join(ROOT, 'dist/index.html'), contentType: 'text/html; charset=utf-8' });
+    return route.abort(); });
+  await page.addInitScript((CFG) => { window.__SCENE_TEST__ = Object.assign({ manual: false, q: { reflection: 256 } }, JSON.parse(CFG)); }, process.argv[3] || '{}');
+  await page.goto('https://amagasa.test/index.html');
+  await page.waitForFunction('window.__ready === true', null, { timeout: 120000 });
+  const state = () => page.evaluate(() => ({ t: +performance.now().toFixed(0), mode: document.body.dataset.mode, x: +__dbg.P.x.toFixed(2), z: +__dbg.P.z.toFixed(2), yaw: +(__dbg.P.yaw * 180 / Math.PI).toFixed(1), pitch: +(__dbg.P.pitch * 180 / Math.PI).toFixed(1), hint: document.getElementById('hint').className, enterDisabled: document.getElementById('enter').disabled }));
+  console.log('after load', JSON.stringify(await state()));
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: path.join(ROOT, 'shots', touch ? 'live_touch_intro.jpg' : 'live_intro.jpg'), type: 'jpeg', quality: 85 });
+  if (touch) await page.tap('#enter'); else await page.click('#enter');
+  await page.waitForTimeout(1200);
+  console.log('after enter', JSON.stringify(await state()));
+  if (!touch) {
+    await page.keyboard.down('KeyW'); await page.waitForTimeout(2500); await page.keyboard.up('KeyW');
+    console.log('after W 2.5s', JSON.stringify(await state()));
+    await page.mouse.move(500, 300); await page.mouse.down(); await page.mouse.move(620, 330, { steps: 6 }); await page.mouse.up();
+    await page.waitForTimeout(400);
+    console.log('after drag right/down', JSON.stringify(await state()));
+    await page.click('#placesBtn'); await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(ROOT, 'shots/live_menu.jpg'), type: 'jpeg', quality: 85 });
+    await page.click('#places button:nth-child(3)'); await page.waitForTimeout(1500);
+    console.log('after Places > third entry', JSON.stringify(await state()));
+  } else {
+    // synthetic touch pointers: a left-thumb joystick push forward, then a right-thumb look drag
+    const fire = (type, id, x, y) => page.evaluate(([type, id, x, y]) => { document.getElementById('view').dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true, isPrimary: id === 11 })); }, [type, id, x, y]);
+    await fire('pointerdown', 11, 150, 280); await fire('pointermove', 11, 150, 230);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(ROOT, 'shots/live_touch_walk.jpg'), type: 'jpeg', quality: 85 });
+    await page.waitForTimeout(2000);
+    console.log('after joystick forward 2.4s', JSON.stringify(await state()));
+    await fire('pointerdown', 12, 600, 200); await fire('pointermove', 12, 660, 200); await fire('pointerup', 12, 660, 200);
+    await fire('pointerup', 11, 150, 230);
+    await page.waitForTimeout(300);
+    console.log('after look drag', JSON.stringify(await state()));
+  }
+  const fps = await page.evaluate(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 > 3000) res(+(n / 3).toFixed(1)); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+  console.log('software-rendered fps (not representative of a GPU):', fps);
+  console.log('errors/warnings:', errs.length ? errs.join(' | ') : 'none');
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });

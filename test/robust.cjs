@@ -1,0 +1,41 @@
+// Robustness check: live loop, walkers, every step of the quality ladder, a resize, the sound toggle.
+const { chromium } = require('playwright'); const THREE_DIR = require('path').resolve(require('path').dirname(require.resolve('three')), '..'); require('fs').mkdirSync(require('path').resolve(__dirname, '..', 'shots'), { recursive: true }); const path = require('path');
+const ROOT = path.resolve(__dirname, '..'), CDN = 'https://cdn.jsdelivr.net/npm/three@0.185.1/';
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true, args: ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
+  const page = await ctx.newPage(); const errs = [];
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { const t = m.text(); if (!/GPU stall|ERR_FAILED|Failed to load resource/.test(t)) errs.push(m.type() + ': ' + t); } });
+  page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+  await page.route('**/*', (route) => { const url = route.request().url();
+    if (url.startsWith(CDN)) return route.fulfill({ path: path.join(THREE_DIR, url.slice(CDN.length)), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
+    if (url.startsWith('https://amagasa.test/')) return route.fulfill({ path: path.join(ROOT, 'dist/index.html'), contentType: 'text/html; charset=utf-8' });
+    return route.abort(); });
+  await page.addInitScript(() => { window.__SCENE_TEST__ = { manual: false, q: { reflection: 256 } }; });
+  await page.goto('https://amagasa.test/index.html');
+  await page.waitForFunction('window.__ready === true', null, { timeout: 120000 });
+  await page.click('#enter'); await page.waitForTimeout(1500);
+  const ws = () => page.evaluate(() => __dbg.walkers.map((w) => [+w.z.toFixed(1), w.dir, +w.v.toFixed(2), +w.wait.toFixed(1)]));
+  const a = await ws(); await page.waitForTimeout(6000); const b = await ws();
+  console.log('walkers moved (m):', a.map((w, i) => +(b[i][0] - w[0]).toFixed(1)).join(' '), '| range', Math.min(...b.map((w) => w[0])), Math.max(...b.map((w) => w[0])));
+  const sizes = () => page.evaluate(() => ({ canvas: [__dbg.renderer.domElement.width, __dbg.renderer.domElement.height], rt: __dbg.composer ? [__dbg.composer.renderTarget1.width, __dbg.composer.renderTarget1.height, __dbg.composer.renderTarget1.samples] : null, fov: +__dbg.camera.fov.toFixed(1), bloom: __dbg.bloom && __dbg.bloom.enabled, mem: __dbg.renderer.info.memory }));
+  console.log('start', JSON.stringify(await sizes()));
+  const steps = [];
+  for (let i = 0; i < 12; i++) { const s = await page.evaluate(() => __dbg.giveUp()); if (!s) break; steps.push(s); await page.waitForTimeout(700); }
+  console.log('ladder:', steps.join(' > '));
+  console.log('after ladder', JSON.stringify(await sizes()));
+  await page.screenshot({ path: path.join(ROOT, 'shots/r01-ladder.jpg'), type: 'jpeg', quality: 85 });
+  await page.setViewportSize({ width: 420, height: 700 }); await page.waitForTimeout(1500);
+  console.log('after resize', JSON.stringify(await sizes()));
+  await page.evaluate(() => __dbg.setRatio(1)); await page.waitForTimeout(800);
+  await page.click('#soundBtn'); await page.waitForTimeout(300);
+  await page.click('#placesBtn'); await page.click('#places button:nth-child(5)'); await page.waitForTimeout(1500);
+  console.log('sound:', await page.evaluate(() => document.getElementById('soundBtn').textContent), '| place:', JSON.stringify(await page.evaluate(() => [__dbg.P.x, __dbg.P.z])));
+  await page.screenshot({ path: path.join(ROOT, 'shots/r02-resized.jpg'), type: 'jpeg', quality: 85 });
+  await page.click('#placesBtn'); await page.click('#places button.alt'); await page.waitForTimeout(1500);
+  console.log('mode after "Back to the title":', await page.evaluate(() => document.body.dataset.mode), JSON.stringify(await sizes()));
+  await page.waitForTimeout(4000);
+  console.log('end mem', JSON.stringify(await page.evaluate(() => __dbg.renderer.info.memory)));
+  console.log('errors/warnings:', errs.length ? errs.join(' | ') : 'none');
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });

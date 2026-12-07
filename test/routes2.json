@@ -1,0 +1,14 @@
+{"w":800,"h":600,"eval":[
+"JSON.stringify(window.__dbg.route([[0.6,58],[0.6,10],[0.6,-8],[0.6,-80],[0.6,-84.6]]))",
+"JSON.stringify(window.__dbg.route([[0,32],[-10,31.9],[-20,31.9],[-26,31.9],[-27,29],[-31.4,27.2],[-31.4,37],[-22.5,36.5]]))",
+"JSON.stringify(window.__dbg.route([[0,-38.7],[10,-38.7],[29,-38.7]]))",
+"JSON.stringify(window.__dbg.route([[2,11],[6,11],[8.8,11],[8.8,8],[14,8],[14,21],[8,21.3],[6,18],[2,18]]))",
+"JSON.stringify(window.__dbg.route([[-3.9,43],[-3.9,46],[-3.9,51],[-3.9,53],[-3.6,60],[-3.6,69.5]]))",
+"JSON.stringify(window.__dbg.route([[0,0.5],[-11.5,3],[-14.6,1.2],[-20,0.5],[-30,0.5],[-31.5,-5],[-20,-4.9],[-5,-4.9]]))",
+"JSON.stringify(window.__dbg.route([[-20,0.5],[-20,-1.2],[-20,-2.4]]))",
+"JSON.stringify(window.__dbg.route([[-11,1.5],[-9.4,1.5]]))",
+"JSON.stringify(window.__dbg.route([[0,80],[0,90],[5,95],[-5,97],[-12,86]]))",
+"JSON.stringify(window.__dbg.route([[0,-17.5],[-3,-17.5],[-5,-17.5]]))",
+"JSON.stringify(window.__dbg.route([[0,0],[5,4],[20,4.5],[31,4.5]]))",
+"JSON.stringify([0,1,2,3,4,5,6,7,8].map((i) => { const v = window.__dbg.view({ place: i }); return [i, window.__dbg.standAt(window.__dbg.P.x, window.__dbg.P.z, window.__dbg.P.gy)]; }))"
+]}
