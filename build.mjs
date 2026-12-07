@@ -4,7 +4,11 @@ import path from 'node:path';
 const root = path.dirname(new URL(import.meta.url).pathname);
 const parts = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js')).sort();
 const client = ['wwwad.js', 'wwwad-chat.js'].map((f) => fs.readFileSync(path.join(root, '..', '..', 'client', f), 'utf8')).join('\n');     // the shared client and chat box
-const code = [client, ...parts.map((f) => fs.readFileSync(path.join(root, 'src', f), 'utf8'))].join('\n');
+// The view through the gate to the palace: a small picture of that scene, carried in the page. To remake it after the palace changes:
+//   cd scenes/palazzo/test && node shot.cjs '{"w":216,"h":450,"shots":[{"out":"shots/portal_view.jpg","ui":0,"intro":0,"fov":40}]}'
+// and copy shots/portal_view.jpg over src/portal-palazzo.jpg here.
+const picture = `const PORTAL_PICTURE = 'data:image/jpeg;base64,${fs.readFileSync(path.join(root, 'src', 'portal-palazzo.jpg')).toString('base64')}';`;
+const code = [client, picture, ...parts.map((f) => fs.readFileSync(path.join(root, 'src', f), 'utf8'))].join('\n');
 const page = fs.readFileSync(path.join(root, 'src', 'page.html'), 'utf8');
 if (!page.includes('/*__CODE__*/')) throw new Error('placeholder missing');
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
