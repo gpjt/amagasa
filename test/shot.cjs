@@ -1,6 +1,11 @@
 // Headless render harness.
-// usage: node test/shot.cjs '<json spec>'
-// spec: { html, w, h, touch, mobile, cfg, shots:[{out, ...view}], eval:[js...], timeout }
+// usage: node test/shot.cjs <spec.json>      or      node test/shot.cjs '<json spec>'
+// spec: { html, w, h, touch, mobile, cfg, shots:[{out, ...view}], eval:[...], after:[...], tol, timeout }
+// An eval entry is a JS string, or { js, expect } to assert on the result. Numbers match within
+// `tol` (default 0.15); objects need only contain the expected keys. Any failed expectation or
+// page error makes the exit code 1.
+// RECORD=1 with a spec file rewrites the file with the results just seen as the expectations.
+// Do that only after checking by eye that the new behaviour is what you want.
 const { chromium } = require('playwright'); const THREE_DIR = require('path').resolve(require('path').dirname(require.resolve('three')), '..'); require('fs').mkdirSync(require('path').resolve(__dirname, '..', 'shots'), { recursive: true });
 const fs = require('fs');
 const path = require('path');
@@ -10,7 +15,16 @@ const CDN = 'https://cdn.jsdelivr.net/npm/three@0.185.1/';
 const ORIGIN = 'https://amagasa.test/';
 
 (async () => {
-  const spec = JSON.parse(process.argv[2] || '{}');
+  const arg = process.argv[2] || '{}';
+  const specFile = arg.trim().startsWith('{') ? null : path.resolve(arg);
+  const spec = JSON.parse(specFile ? fs.readFileSync(specFile, 'utf8') : arg);
+  const RECORD = !!process.env.RECORD && !!specFile;
+  const tol = spec.tol === undefined ? 0.15 : spec.tol;
+  const fails = []; let checked = 0;
+  const near = (a, e) => typeof e === 'number' ? typeof a === 'number' && Math.abs(a - e) <= tol
+    : Array.isArray(e) ? Array.isArray(a) && a.length === e.length && e.every((v, i) => near(a[i], v))
+    : e && typeof e === 'object' ? !!a && typeof a === 'object' && Object.keys(e).every((k) => near(a[k], e[k]))
+    : a === e;
   const html = path.resolve(ROOT, spec.html || 'dist/index.html');
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH || undefined,
@@ -28,7 +42,7 @@ const ORIGIN = 'https://amagasa.test/';
   const t0 = Date.now();
   const stamp = () => ((Date.now() - t0) / 1000).toFixed(1) + 's';
   page.on('console', (m) => console.log(`[${stamp()} console.${m.type()}]`, m.text()));
-  page.on('pageerror', (e) => console.log(`[${stamp()} pageerror]`, e.message, '\n', e.stack || ''));
+  page.on('pageerror', (e) => { fails.push('page error: ' + e.message); console.log(`[${stamp()} pageerror]`, e.message, '\n', e.stack || ''); });
   page.on('requestfailed', (r) => console.log(`[${stamp()} requestfailed]`, r.url(), r.failure() && r.failure().errorText));
 
   await page.route('**/*', (route) => {
@@ -44,7 +58,9 @@ const ORIGIN = 'https://amagasa.test/';
     if (url.startsWith(ORIGIN)) {
       return route.fulfill({ path: html, contentType: 'text/html; charset=utf-8' });
     }
-    // Everything else (fonts etc.) is offline in the sandbox: fail it the way a blocked host would.
+    // Web fonts come from the network, as deployed. NO_FONTS=1 blocks them to exercise the fallback.
+    if (!process.env.NO_FONTS && /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url)) return route.continue();
+    // Everything else fails the way a blocked host would.
     return route.abort();
   });
 
@@ -60,18 +76,34 @@ const ORIGIN = 'https://amagasa.test/';
   }
   console.log(`[${stamp()} harness] ready`);
 
-  for (const js of spec.eval || []) {
-    const r = await page.evaluate(js);
-    console.log('[eval]', js.slice(0, 70), '=>', JSON.stringify(r));
-  }
+  const runEvals = async (list) => {
+    for (let i = 0; i < (list || []).length; i++) {
+      const item = list[i], js = typeof item === 'string' ? item : item.js;
+      let r = await page.evaluate(js);
+      if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { /* a plain string result */ } }
+      if (RECORD) { list[i] = { js, expect: r }; console.log('[recorded]', js.slice(0, 70), '=>', JSON.stringify(r)); continue; }
+      if (typeof item === 'string' || item.expect === undefined) { console.log('[eval]', js.slice(0, 70), '=>', JSON.stringify(r)); continue; }
+      checked++;
+      if (near(r, item.expect)) { console.log('[ok]', js.slice(0, 70), '=>', JSON.stringify(r)); continue; }
+      fails.push(js);
+      console.log('[FAIL]', js, '\n   got      ', JSON.stringify(r), '\n   expected ', JSON.stringify(item.expect));
+    }
+  };
+  await runEvals(spec.eval);
   for (const shot of spec.shots || []) {
     const info = await page.evaluate((s) => window.__dbg.view(s), shot);
     await page.screenshot({ path: path.resolve(ROOT, shot.out), type: shot.out.endsWith('.jpg') ? 'jpeg' : 'png', quality: shot.out.endsWith('.jpg') ? 88 : undefined });
     console.log(`[${stamp()} shot]`, shot.out, JSON.stringify(info));
   }
-  for (const js of spec.after || []) {
-    const r = await page.evaluate(js);
-    console.log('[eval]', js.slice(0, 70), '=>', JSON.stringify(r));
-  }
+  await runEvals(spec.after);
   await browser.close();
+  if (RECORD) {
+    const { eval: ev, after, ...rest } = spec;
+    const lines = (name, list) => list ? [`"${name}":[\n` + list.map((x) => JSON.stringify(x)).join(',\n') + '\n]'] : [];
+    const head = JSON.stringify(rest).slice(1, -1);
+    fs.writeFileSync(specFile, '{' + [...(head ? [head] : []), ...lines('eval', ev), ...lines('after', after)].join(',') + '}\n');
+    console.log('[harness] expectations written to', specFile);
+  }
+  console.log(`[harness] ${checked} expectations checked, ${fails.length} problems` + (checked || RECORD ? '' : ' (this spec asserts nothing)'));
+  if (fails.length) process.exit(1);
 })().catch((e) => { console.error('[harness error]', e); process.exit(1); });

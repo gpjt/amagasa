@@ -70,6 +70,9 @@ body[data-mode="walk"] #intro { display: none; }
 body[data-mode="walk"] .hud { display: flex; }
 #mark { top: 12px; left: 14px; font-size: 0.95rem; pointer-events: none; }
 #tools { top: 10px; right: 12px; gap: 6px; align-items: flex-start; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 70px); }
+/* The Latin name-plate is wide; on a narrow screen it drops below the buttons. The vertical Japanese plate fits beside them. */
+@media (max-width: 480px) { [data-jp="0"] #mark { top: 56px; } }
+@media (max-width: 350px) { [data-jp="0"] #mark { top: 100px; } } /* the buttons wrap onto two rows here */
 .chip { border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-weight: 700; font-size: 14px; }
 #places { position: fixed; top: 54px; right: 12px; display: grid; min-width: 12.5rem; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); max-height: calc(100% - 70px); overflow-y: auto; }
 #places[hidden] { display: none; }
