@@ -108,9 +108,8 @@ function buildGate(G) {
 }
 
 // Called every frame while walking: say where a gate leads as the visitor comes up to it, and take them there when they walk in.
-let portalLeaving = null; const portalUrls = {};
 function portalFrame() {
-  if (portalLeaving) return;
+  if (portalWays.leaving) return;
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);       // the way the visitor is facing
   let near = null, through = null;
   for (const G of GATES) {
@@ -119,28 +118,13 @@ function portalFrame() {
     if (ahead < 6 && ahead > 0 && fx * G.dx + fz * G.dz > 0.2) near = G;       // near it and facing it
     if (ahead < 0.6 && ahead > -0.2 && aside < G.w / 2 + 0.05) through = G;
   }
-  const door = $('door'), shown = door.classList.contains('on') ? door.dataset.to : '';
-  if ((near ? near.key : '') !== shown) {
-    if (near) {
-      if (portalUrls[near.key] === undefined) portalUrls[near.key] = wwwadPortalUrl(near.href, {});
-      const url = portalUrls[near.key];
-      door.textContent = url ? 'To ' + near.label + ' \u00b7 ' + url.host : 'The way to ' + near.label + ' is closed';       // as a browser shows where a link goes
-      door.dataset.to = near.key;
-    }
-    door.classList.toggle('on', !!near);
-  }
-  if (through) stepThrough(through);
+  portalWays.frame(near, through);
 }
-function stepThrough(G) {
-  const who = net.identity(), url = wwwadPortalUrl(G.href, { arrive: G.arrive, name: who.name, colour: who.colour });
-  if (!url) return;                                         // this page was opened from a file: there is no other site to go to
-  portalLeaving = G;
-  if (TEST) window.__dbg.portalTaken = url.href;
-  if (TEST && !TEST.portals) return;                        // under test, only go when the test asks for it
-  $('fade').classList.add('on');
-  if (document.pointerLockElement) document.exitPointerLock();
-  net.leave();
-  setTimeout(() => location.assign(url.href), 280);
-}
-// Coming back with the browser's Back button can bring this page back exactly as it was left: faded out, at the gate.
-addEventListener('pageshow', (e) => { if (e.persisted && portalLeaving) { const back = portalLeaving.back; portalLeaving = null; $('fade').classList.remove('on'); goTo(PLACES.findIndex((p) => p[0] === back)); } });
+// What happens on walking in is the shared code's (client/wwwad-links.js); this is what it needs from the street.
+const portalWays = wwwadPortals({
+  sign: document.getElementById('door'),
+  identity: () => net.identity(),
+  onStep(portal, url) { if (TEST) window.__dbg.portalTaken = url.href; return !(TEST && !TEST.portals); },       // under test, only go when the test asks for it
+  onLeave() { $('fade').classList.add('on'); if (document.pointerLockElement) document.exitPointerLock(); net.leave(); },
+  onReturn(portal) { $('fade').classList.remove('on'); goTo(PLACES.findIndex((p) => p[0] === portal.back)); },
+});
