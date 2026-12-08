@@ -61,6 +61,8 @@ const ROOT = path.resolve(__dirname, '..'), CDN = 'https://cdn.jsdelivr.net/npm/
     const off = await lit();
     await page.click('#fsBtn'); await page.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(200);
     const on = await lit();
+    await page.keyboard.press('KeyW'); await page.waitForTimeout(100);
+    check('walking after clicking Full screen does not put the browser\'s focus ring on the button', await page.evaluate(() => document.activeElement.id === 'view' && !document.getElementById('fsBtn').matches(':focus-visible')));
     await page.evaluate(() => document.exitFullscreen()); await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(200);
     const after = await lit();
     check('the Full screen button is lit while full screen and not otherwise', off.pressed === 'false' && on.full && on.pressed === 'true' && on.border !== off.border && after.pressed === 'false' && after.border === off.border, { off, on, after });

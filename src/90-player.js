@@ -146,6 +146,9 @@ function bindUI() {
   if (!document.fullscreenEnabled) fs.hidden = true;
   const showFs = () => fs.setAttribute('aria-pressed', String(!!document.fullscreenElement)); showFs();      // the button stays lit while the page is full screen, however it got there or left
   document.addEventListener('fullscreenchange', showFs);
+  // After a mouse click or a tap on one of these, give the keyboard back to the view. Otherwise the button keeps the focus, and the
+  // browser rings it as soon as a walking key is pressed. Reached with Tab and pressed from the keyboard (detail 0), it keeps focus and its ring.
+  for (const id of ['soundBtn', 'fsBtn']) $(id).addEventListener('click', (e) => { if (e.detail > 0) canvas.focus({ preventScroll: true }); });
   fs.addEventListener('click', () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (err) { /* frame may refuse */ } });
   $('hint').textContent = TOUCH ? 'Left thumb walks, right thumb looks' : 'W A S D or arrows to walk, drag to look (or click to hold the view), Shift to hurry';
 }
