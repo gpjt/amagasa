@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 const root = path.dirname(new URL(import.meta.url).pathname);
 const parts = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js')).sort();
-const client = ['wwwad.js', 'wwwad-chat.js', 'wwwad-visitors.js', 'wwwad-links.js'].map((f) => fs.readFileSync(path.join(root, '..', '..', 'client', f), 'utf8')).join('\n');     // the shared client, chat box and portal links
+const shared = (...f) => fs.readFileSync(path.join(root, '..', '..', ...f), 'utf8');
+const client = [['client', 'wwwad.js'], ['client', 'wwwad-chat.js'], ['client', 'wwwad-visitors.js'], ['client', 'wwwad-links.js'], ['walk', 'wwwad-walk.js']].map((f) => shared(...f)).join('\n');     // the shared code: client, chat box, visitors, portal links, and walking
 // The view through the gate to the palace: a small picture of that scene, carried in the page. To remake it after the palace changes:
 //   node test/shot.cjs palazzo '{"w":216,"h":450,"shots":[{"out":"shots/portal_view.jpg","ui":0,"intro":0,"fov":40}]}'
 // and copy the scene's shots/portal_view.jpg over src/portal-palazzo.jpg here.
@@ -18,4 +19,4 @@ if (!page.includes('/*__CODE__*/')) throw new Error('placeholder missing');
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist', 'app.mjs'), code);                 // for `node --check`
 fs.writeFileSync(path.join(root, 'dist', 'index.html'), page.replace('/*__CODE__*/', () => code));
-console.log(`built dist/index.html from ${parts.length} parts and the client, ${(code.length / 1024).toFixed(1)} KB of script`);
+console.log(`built dist/index.html from ${parts.length} parts and the shared code, ${(code.length / 1024).toFixed(1)} KB of script`);

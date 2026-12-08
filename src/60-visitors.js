@@ -18,7 +18,7 @@ const net = wwwadVisitors({
   chatOptions: { buttonClass: 'chip',
     onOpen() { keys.clear(); closePlaces(); if (document.pointerLockElement) document.exitPointerLock(); },      // stop walking and free the mouse while typing
     onClose(byUser) { if (byUser) canvas.focus({ preventScroll: true }); } },                                      // and hand the keys back to walking afterwards
-  onStatus() { if (net.present && !TOUCH && !hintGone) $('hint').textContent = 'W A S D or arrows to walk, drag to look (or click to hold the view), Shift to hurry, Enter to chat'; },
+  onStatus() { walker.refreshHint(); },                    // while there is a server, the hint says how to chat
 });
 
 // With a server answering, do not put every arrival on exactly the same spot: step up to a metre aside, onto floor that can be stood on.
