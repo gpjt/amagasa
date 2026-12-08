@@ -13,7 +13,7 @@
 const PORTAL = { x0: -4.22, x1: -2.98, y: 4.4, h: 2.55, z: 69.72 };       // the opening: across the walkway, just short of the railing at its end
 // Where it leads. ":8766/" means "this host, port 8766": the palace served beside the street on one machine, which is how
 // both are run for now (npm run serve). When the palace has an address of its own, write that here instead.
-const PORTAL_LINK = { label: 'Palazzo', href: (TEST && TEST.portalHref) || ':8766/', arrive: null };       // arrive: null is the palace's default arrival point
+const PORTAL_LINK = { label: 'Palazzo', href: (TEST && TEST.portalHref) || ':8766/', arrive: 'amagasa-door' };       // out by the door that leads back here
 
 // The frame, its lights and its sign. Runs before the lights are baked, so the gate lights the walkway around it.
 function planPortal() {
@@ -91,7 +91,7 @@ let portalLeaving = false, portalUrl;
 function portalFrame() {
   if (portalLeaving) return;
   const { x0, x1, y, z } = PORTAL, ahead = z - P.z, onWalkway = Math.abs(P.gy - y) < 0.3 && P.x > x0 - 0.3 && P.x < x1 + 0.3;
-  const door = $('door'), close = onWalkway && ahead < 6 && ahead > 0;
+  const door = $('door'), close = onWalkway && ahead < 6 && ahead > 0 && Math.cos(P.yaw) < -0.2;       // near it and facing it
   if (close !== door.classList.contains('on')) {
     if (portalUrl === undefined) portalUrl = wwwadPortalUrl(PORTAL_LINK.href, {});
     door.textContent = portalUrl ? 'To the ' + PORTAL_LINK.label + ' \u00b7 ' + portalUrl.host : 'The way to the ' + PORTAL_LINK.label + ' is closed';       // as a browser shows where a link goes
