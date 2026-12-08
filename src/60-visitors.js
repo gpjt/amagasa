@@ -14,16 +14,17 @@ const net = wwwadVisitors({
   me: () => [P.x, P.gy, P.z, P.yaw],
   draw: (list) => drawVisitors(list),
   dress(v, n) { v.rgb = new THREE.Color(v.colour).toArray(); v.coat = COATS[n % COATS.length]; },       // the umbrella's colour as the shaders want it, and a coat (47-people.js)
-  ...((el) => ({ labels: el('labels'), who: el('who'), nameBox: el('name'), swatchRow: el('swatches'), enterButton: el('enter'), chat: el('chat') }))((id) => document.getElementById(id)),       // the page's elements
+  ...((el) => ({ labels: el('labels'), who: el('who'), nameBox: el('name'), swatchRow: el('swatches'), chat: el('chat') }))((id) => document.getElementById(id)),       // the page's elements
   chatOptions: { buttonClass: 'chip',
     onOpen() { keys.clear(); closePlaces(); if (document.pointerLockElement) document.exitPointerLock(); },      // stop walking and free the mouse while typing
     onClose(byUser) { if (byUser) canvas.focus({ preventScroll: true }); } },                                      // and hand the keys back to walking afterwards
+  onJoin() { standAside(); },
   onStatus() { walker.refreshHint(); },                    // while there is a server, the hint says how to chat
 });
 
 // With a server answering, do not put every arrival on exactly the same spot: step up to a metre aside, onto floor that can be stood on.
 function standAside() {
-  if (net.state !== 'open' && !net.present) return;
+  if (!net.joined || (net.state !== 'open' && !net.present)) return;       // a watcher has no body to be in anyone's way
   for (let tries = 0; tries < 10; tries++) {
     const a = Math.random() * TAU, r = 0.4 + Math.random() * 0.6, [x, z] = resolve(P.x + Math.cos(a) * r, P.z + Math.sin(a) * r, P.gy), g = standAt(x, z, P.gy);
     if (g !== null && Math.abs(g - P.gy) < 0.3 && Math.hypot(x - P.x, z - P.z) < 1.2) { P.x = x; P.z = z; P.gy = P.y = g; return; }
