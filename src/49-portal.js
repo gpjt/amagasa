@@ -1,43 +1,63 @@
-
 // ===========================================================================
-// The way to the palace: a gate of hard light at the north end of the catwalk,
-// past the door of Snack Gekko. Street hardware in cyan around a field that
-// falls away like a tunnel toward an arched doorway, and through the mist in
-// that doorway the palace itself, in daylight: a small picture of the other
-// scene, built into the page (see build.mjs). Lights run along the walkway floor toward it.
+// The ways out of the street: gates of hard light. One stands at the north end
+// of the catwalk, past the door of Snack Gekko, and leads to the palace; one
+// closes the dead end of the drinking alley and leads to the moor. Both are the
+// same street hardware in cyan around a field that falls away like a tunnel
+// toward an arched doorway, and through the mist in that doorway the other
+// place: a small picture of that scene, built into the page (see build.mjs).
+// The palace's shows daylight; the moor's shows fog, and some of it gets out.
+// Lights run along the ground toward each.
 //
-// Walking into it navigates the browser to the palace's site, as clicking a
-// link would (client/wwwad-links.js). The link is written once, here.
+// Walking into one navigates the browser to that site, as clicking a link
+// would (client/wwwad-links.js). The links are written once, here.
 // ===========================================================================
 
-const PORTAL = { x0: -4.22, x1: -2.98, y: 4.4, h: 2.55, z: 69.72 };       // the opening: across the walkway, just short of the railing at its end
-// Where it leads. ":8766/" means "this host, port 8766": the palace served beside the street on one machine, which is how
-// both are run for now (npm run serve). When the palace has an address of its own, write that here instead.
-const PORTAL_LINK = { label: 'Palazzo', href: (TEST && TEST.portalHref) || ':8766/', arrive: 'amagasa-door' };       // out by the door that leads back here
+// ":8766/" means "this host, port 8766": the sites served side by side on one machine, which is how they are run for now
+// (npm run serve). When a site has an address of its own, write that here instead.
+const PORTAL_HREF = TEST && TEST.portalHref ? (typeof TEST.portalHref === 'string' ? { palazzo: TEST.portalHref } : TEST.portalHref) : {};
+// A gate: the middle of its sill (x, y, z), the way a visitor walks into it (dx, dz), its opening (w by h), the colour of
+// what comes through (glow for the lamps, day for the field; dim turns the lamps down, con raises the picture's contrast), how much mist is in the doorway, and its link: label, href, where to arrive there, and the Place here that is just outside it.
+const GATES = [
+  { key: 'palazzo', x: -3.6, y: 4.4, z: 69.72, dx: 0, dz: 1, w: 1.24, h: 2.55, glow: '#ffd9a0', day: [1.0, 0.8, 0.52], mist: 0.6, gain: 0.72,       // across the walkway, just short of the railing at its end
+    label: 'the Palazzo', href: PORTAL_HREF.palazzo || ':8766/', arrive: 'amagasa-door', back: 'Catwalk' },
+  { key: 'hainmoor', x: 30.2, y: 0, z: -38.7, dx: 1, dz: 0, w: 1.24, h: 2.55, glow: '#cfdcdc', day: [0.5, 0.57, 0.57], mist: 0.55, gain: 0.8, con: 1.9, fill: 1.3, fog: true, signUp: 0.95, dim: 0.5,       // across the end of the drinking alley, in front of the machines on its back wall
+    label: 'Hainmoor', href: PORTAL_HREF.hainmoor || ':8767/', arrive: 'barrow-chamber', back: 'Hainmoor gate' },
+];
+for (const G of GATES) { G.ax = G.dz; G.az = -G.dx; }       // the way across the gate: toward the left of someone walking in
 
-// The frame, its lights and its sign. Runs before the lights are baked, so the gate lights the walkway around it.
-function planPortal() {
-  const { x0, x1, y, h, z } = PORTAL, mid = (x0 + x1) / 2, steel = { tint: [1.6, 1.6, 1.9] }, daylight = '#ffd9a0';
-  for (const [a, b, inner] of [[x0 - 0.18, x0, x0], [x1, x1 + 0.18, x1]]) {                              // two pylons, each with a line of light down its inner edge
-    prop('black', a, b, y, y + h + 0.22, z - 0.13, z + 0.13, steel); collideBox(a, b, z - 0.13, z + 0.13, y, y + h);
-    tube('cyan', inner - 0.02, inner + 0.02, y + 0.08, y + h, z - 0.15, z - 0.11, 2.0, { d: true });
-    prop('black', a - 0.03, b + 0.03, y, y + 0.16, z - 0.2, z + 0.16, { d: true, tint: [1.2, 1.2, 1.5] });
-    for (const v of [0.7, 1.4, 2.1]) led(V((a + b) / 2, y + v, z - 0.135), 'cyan', 0, 0.02);
+// The frames, their lights and their signs. Runs before the lights are baked, so each gate lights the ground around it.
+function planPortal() { GATES.forEach(planGate); }
+function planGate(G) {
+  const { y, w, h, glow } = G, hw = w / 2, steel = { tint: [1.6, 1.6, 1.9] };
+  // u: metres to the left of the middle of the gate; v: up from its sill; n: beyond its plane (negative is in front of it)
+  const at = (u, v, n) => V(G.x + u * G.ax + n * G.dx, y + v, G.z + u * G.az + n * G.dz);
+  const span = (u0, u1, v0, v1, n0, n1) => { const a = at(u0, v0, n0), b = at(u1, v1, n1); return [Math.min(a.x, b.x), Math.max(a.x, b.x), a.y, b.y, Math.min(a.z, b.z), Math.max(a.z, b.z)]; };
+  const solid = (u0, u1, v1) => { const s = span(u0, u1, 0, v1, -0.13, 0.13); collideBox(s[0], s[1], s[4], s[5], y, y + v1); };
+  for (const [a, b, inner] of [[-hw - 0.18, -hw, -hw], [hw, hw + 0.18, hw]]) {                           // two pylons, each with a line of light down its inner edge
+    prop('black', ...span(a, b, 0, h + 0.22, -0.13, 0.13), steel); solid(a, b, h);
+    tube('cyan', ...span(inner - 0.02, inner + 0.02, 0.08, h, -0.15, -0.11), 2.0, { d: true });
+    prop('black', ...span(a - 0.03, b + 0.03, 0, 0.16, -0.2, 0.16), { d: true, tint: [1.2, 1.2, 1.5] });
+    for (const v of [0.7, 1.4, 2.1]) led(at((a + b) / 2, v, -0.135), 'cyan', 0, 0.02);
   }
-  prop('black', x0 - 0.18, x1 + 0.18, y + h, y + h + 0.22, z - 0.13, z + 0.13, steel);                   // lintel
-  tube('cyan', x0, x1, y + h - 0.02, y + h + 0.02, z - 0.15, z - 0.11, 2.0, { d: true });
-  for (const x of [x0 + 0.1, mid, x1 - 0.1]) led(V(x, y + h + 0.11, z - 0.135), 'cyan', x === mid ? 1 : 0, 0.025);
-  hologram(SIGN.holo.palazzo, V(x1 + 0.2, y + h + 0.34, z - 0.14), V(-(x1 - x0 + 0.4), 0, 0), V(0, (x1 - x0 + 0.4) / 4, 0), { both: true, glitch: 0.4, gain: 1.7 });       // where it goes
-  lamp(mid, y + 1.5, z - 0.9, daylight, 2.4, 6.5); lamp(mid, y + 1.4, z + 1.2, daylight, 1.2, 6);        // the light that comes through
-  haloQuad(V(mid, y + h / 2, z - 0.05), V(3.4, 0, 0), V(0, 4.2, 0), new THREE.Color(daylight), 0.16);
-  for (const x of [x0 + 0.02, x1 - 0.02]) runner(V(x, y + 0.012, z - 7.2), V(x, y + 0.012, z - 0.2), 0.07, UP, { color: daylight, count: 9, speed: 0.32, len: 0.3, gain: 1.9, d: true });       // this way
+  prop('black', ...span(-hw - 0.18, hw + 0.18, h, h + 0.22, -0.13, 0.13), steel);                         // lintel
+  tube('cyan', ...span(-hw, hw, h - 0.02, h + 0.02, -0.15, -0.11), 2.0, { d: true });
+  for (const u of [-hw + 0.1, 0, hw - 0.1]) led(at(u, h + 0.11, -0.135), 'cyan', u === 0 ? 1 : 0, 0.025);
+  if (G.fill) {                                                                                           // where the way is wider than the gate, plain panels close the rest
+    for (const s of [-1, 1]) { prop('black', ...span(s * (hw + 0.18), s * G.fill, 0, h + 0.22, -0.05, 0.05), { tint: [1.1, 1.1, 1.35] }); solid(Math.min(s * (hw + 0.18), s * G.fill), Math.max(s * (hw + 0.18), s * G.fill), h); }
+  }
+  hologram(SIGN.holo[G.key], at(hw + 0.2, h + 0.34 + (G.signUp || 0), -0.14), V(-(w + 0.4) * G.ax, 0, -(w + 0.4) * G.az), V(0, (w + 0.4) / 4, 0), { both: true, glitch: 0.4, gain: 1.7 });       // where it goes
+  const c1 = at(0, 1.5, -0.9), c2 = at(0, 1.4, 1.2); const dim = G.dim || 1; lamp(c1.x, c1.y, c1.z, glow, 2.4 * dim, 6.5); lamp(c2.x, c2.y, c2.z, glow, 1.2 * dim, 6);        // the light that comes through
+  haloQuad(at(0, h / 2, -0.05), V(3.4 * G.ax, 0, 3.4 * G.az), V(0, 4.2, 0), new THREE.Color(glow), 0.16 * dim);
+  for (const u of [-hw + 0.02, hw - 0.02]) runner(at(u, 0.012, -7.2), at(u, 0.012, -0.2), 0.07, UP, { color: glow, count: 9, speed: 0.32, len: 0.3, gain: 1.9, d: true });       // this way
+  if (G.fog) for (const [u, n, s] of [[-0.3, -0.35, 1.0], [0.35, -0.6, 0.9], [0, -1.5, 1.1]]) { const p = at(u, 0.05, n); steamSpots.push([p.x, p.y, p.z, s]); }       // the moor's fog, creeping out along the ground
 }
 
-// The field in the gate. Runs with the other effects, after the bake.
-function buildPortal() {
-  const { x0, x1, y, h, z } = PORTAL, w = x1 - x0;
+// The field in each gate. Runs with the other effects, after the bake.
+function buildPortal() { GATES.forEach(buildGate); }
+function buildGate(G) {
+  const { y, w, h } = G;
   const mat = new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uSize: { value: new THREE.Vector2(w, h) }, uPic: { value: null }, uHas: { value: 0 } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uSize: { value: new THREE.Vector2(w, h) }, uPic: { value: null }, uHas: { value: 0 }, uDay: { value: new THREE.Vector3(...G.day) }, uMist: { value: G.mist }, uGain: { value: G.gain }, uCon: { value: G.con || 1 } }]),
     vertexShader: /* glsl */`
       varying vec2 vUv;
       #include <common>
@@ -46,7 +66,7 @@ function buildPortal() {
         #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */`
-      uniform float uTime; uniform vec2 uSize; uniform sampler2D uPic; uniform float uHas; varying vec2 vUv;
+      uniform float uTime; uniform vec2 uSize; uniform sampler2D uPic; uniform float uHas; uniform vec3 uDay; uniform float uMist; uniform float uGain; uniform float uCon; varying vec2 vUv;
       #include <common>
       #include <fog_pars_fragment>
       float hashP(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -54,7 +74,7 @@ function buildPortal() {
       void main() {
         vec2 p = (vUv - 0.5) * uSize, q = abs(vUv - 0.5) * 2.0;                 // p in metres from the middle; q is 0 in the middle and 1 at the frame
         float r = pow(pow(q.x, 4.0) + pow(q.y, 4.0), 0.25), far = 1.0 / max(r, 0.05);       // a square-shouldered tunnel: the middle is far away
-        const vec3 cyan = vec3(0.18, 0.9, 1.0), violet = vec3(0.45, 0.25, 1.0), day = vec3(1.0, 0.8, 0.52);
+        const vec3 cyan = vec3(0.18, 0.9, 1.0), violet = vec3(0.45, 0.25, 1.0); vec3 day = uDay;       // the colour of the light that comes through
         vec3 col = mix(vec3(0.03, 0.012, 0.07), vec3(0.004, 0.003, 0.012), smoothstep(1.0, 0.2, r));
         float ring = fract(far * 2.2 - uTime * 0.5);                             // hoops of light that fall away from you, one after another
         col += mix(day, mix(violet, cyan, smoothstep(0.5, 1.0, r)), smoothstep(0.2, 0.6, r)) * smoothstep(0.0, 0.06, ring) * smoothstep(0.34, 0.06, ring) * (0.1 + 0.75 * r) * smoothstep(0.3, 0.5, r);
@@ -68,7 +88,8 @@ function buildPortal() {
         vec3 pic = texture2D(uPic, clamp((d + arch) / (2.0 * arch) + ripple, 0.004, 0.996)).rgb;
         float mist = mistP(d * 3.2 + vec2(uTime * 0.09, -uTime * 0.14)) * 0.6 + mistP(d * 7.0 - vec2(uTime * 0.2, uTime * 0.05)) * 0.4;       // mist drifting across the doorway,
         mist = clamp(mist * mist * 0.7 + smoothstep(-0.22, 0.0, sd) * 0.7, 0.0, 1.0);                                        // thickest round its edge
-        vec3 through = mix(day * 1.1, mix(pic * 0.72, day * 0.6, mist * 0.6), uHas);                                // until the picture has loaded, plain daylight
+        pic = clamp((pic - 0.5) * uCon + 0.5, 0.0, 1.0);                                                                // a picture of fog is flat: uCon draws what is in it out again
+        vec3 through = mix(day * 1.1, mix(pic * uGain, day * 0.6, mist * uMist), uHas);                                // until the picture has loaded, only its light
         col = mix(col, through * flick, inside);
         col += day * (exp(-max(sd, 0.0) * 9.0) * 0.16 + exp(-max(sd, 0.0) * 2.2) * 0.04) * step(0.0, sd) * flick;                      // and the glow of it on the tunnel
         col += cyan * (smoothstep(0.93, 1.0, r) * 0.6 + step(0.992, hashP(floor(vUv * vec2(26.0, 54.0)) + floor(uTime * 12.0) * 5.0)) * 1.3);       // the edge of the field, and rain sparking on it
@@ -80,29 +101,40 @@ function buildPortal() {
     fog: true, side: THREE.DoubleSide,
   });
   mat.uniforms.uTime = clockU;
-  const pic = new THREE.TextureLoader().load(PORTAL_PICTURE, () => { mat.uniforms.uHas.value = 1; });
+  const pic = new THREE.TextureLoader().load(G.key === 'palazzo' ? PICTURE_PALAZZO : PICTURE_HAINMOOR, () => { mat.uniforms.uHas.value = 1; });
   pic.colorSpace = THREE.SRGBColorSpace; mat.uniforms.uPic.value = pic;
-  const gate = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(PI).translate((x0 + x1) / 2, y + h / 2, z), mat);       // faces down the walkway; seen from behind, from the plaza, it looks the same
+  const gate = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(Math.atan2(-G.dx, -G.dz)).translate(G.x, y + h / 2, G.z), mat);       // faces whoever walks up to it; seen from behind it looks the same
   scene.add(gate);
 }
 
-// Called every frame while walking: say where the gate leads as the visitor comes up to it, and take them there when they walk in.
-let portalLeaving = false, portalUrl;
+// Called every frame while walking: say where a gate leads as the visitor comes up to it, and take them there when they walk in.
+let portalLeaving = null; const portalUrls = {};
 function portalFrame() {
   if (portalLeaving) return;
-  const { x0, x1, y, z } = PORTAL, ahead = z - P.z, onWalkway = Math.abs(P.gy - y) < 0.3 && P.x > x0 - 0.3 && P.x < x1 + 0.3;
-  const door = $('door'), close = onWalkway && ahead < 6 && ahead > 0 && Math.cos(P.yaw) < -0.2;       // near it and facing it
-  if (close !== door.classList.contains('on')) {
-    if (portalUrl === undefined) portalUrl = wwwadPortalUrl(PORTAL_LINK.href, {});
-    door.textContent = portalUrl ? 'To the ' + PORTAL_LINK.label + ' \u00b7 ' + portalUrl.host : 'The way to the ' + PORTAL_LINK.label + ' is closed';       // as a browser shows where a link goes
-    door.classList.toggle('on', close);
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);       // the way the visitor is facing
+  let near = null, through = null;
+  for (const G of GATES) {
+    const rx = P.x - G.x, rz = P.z - G.z, ahead = -(rx * G.dx + rz * G.dz), aside = Math.abs(rx * G.ax + rz * G.az);       // ahead: how far short of the gate
+    if (Math.abs(P.gy - G.y) > 0.3 || aside > G.w / 2 + 0.3) continue;
+    if (ahead < 6 && ahead > 0 && fx * G.dx + fz * G.dz > 0.2) near = G;       // near it and facing it
+    if (ahead < 0.6 && ahead > -0.2 && aside < G.w / 2 + 0.05) through = G;
   }
-  if (onWalkway && ahead < 0.6 && ahead > -0.2 && P.x > x0 - 0.05 && P.x < x1 + 0.05) stepThrough();
+  const door = $('door'), shown = door.classList.contains('on') ? door.dataset.to : '';
+  if ((near ? near.key : '') !== shown) {
+    if (near) {
+      if (portalUrls[near.key] === undefined) portalUrls[near.key] = wwwadPortalUrl(near.href, {});
+      const url = portalUrls[near.key];
+      door.textContent = url ? 'To ' + near.label + ' \u00b7 ' + url.host : 'The way to ' + near.label + ' is closed';       // as a browser shows where a link goes
+      door.dataset.to = near.key;
+    }
+    door.classList.toggle('on', !!near);
+  }
+  if (through) stepThrough(through);
 }
-function stepThrough() {
-  const who = netIdentity(), url = wwwadPortalUrl(PORTAL_LINK.href, { arrive: PORTAL_LINK.arrive, name: who.name, colour: who.colour });
+function stepThrough(G) {
+  const who = netIdentity(), url = wwwadPortalUrl(G.href, { arrive: G.arrive, name: who.name, colour: who.colour });
   if (!url) return;                                         // this page was opened from a file: there is no other site to go to
-  portalLeaving = true;
+  portalLeaving = G;
   if (TEST) window.__dbg.portalTaken = url.href;
   if (TEST && !TEST.portals) return;                        // under test, only go when the test asks for it
   $('fade').classList.add('on');
@@ -111,4 +143,4 @@ function stepThrough() {
   setTimeout(() => location.assign(url.href), 280);
 }
 // Coming back with the browser's Back button can bring this page back exactly as it was left: faded out, at the gate.
-addEventListener('pageshow', (e) => { if (e.persisted && portalLeaving) { portalLeaving = false; $('fade').classList.remove('on'); goTo(PLACES.findIndex((p) => p[0] === 'Catwalk')); } });
+addEventListener('pageshow', (e) => { if (e.persisted && portalLeaving) { const back = portalLeaving.back; portalLeaving = null; $('fade').classList.remove('on'); goTo(PLACES.findIndex((p) => p[0] === back)); } });

@@ -261,6 +261,9 @@ function buildSignAtlas() {
   holo('palazzo', 256, 64, '#ffd9a0', (w, h) => { g.lineWidth = 3; g.beginPath(); g.moveTo(10, h - 8); g.lineTo(10, 28); g.arc(26, 28, 16, PI, 0); g.lineTo(42, h - 8); g.stroke(); g.fillRect(4, h - 9, 44, 3);       // an arch, and the name of the place through it
     if (HAS_JP) drawText(g, '宮殿', 54, 8, 62, h - 16, { font: JPM, weight: 800, pad: 2, vertical: false });
     drawText(g, 'PALAZZO', HAS_JP ? 120 : 56, 10, w - (HAS_JP ? 128 : 64), h - 20, { font: LAT, weight: 800, pad: 2, vertical: false }); });
+  holo('hainmoor', 256, 64, '#cfe4e4', (w, h) => { g.fillRect(8, 20, 8, h - 28); g.fillRect(36, 20, 8, h - 28); g.fillRect(4, 10, 44, 8); g.fillRect(2, h - 9, 48, 3);       // two stones and a lintel, and the name of the place through them
+    if (HAS_JP) drawText(g, '荒野', 54, 8, 62, h - 16, { font: JPM, weight: 800, pad: 2, vertical: false });
+    drawText(g, 'HAINMOOR', HAS_JP ? 120 : 56, 10, w - (HAS_JP ? 128 : 64), h - 20, { font: LAT, weight: 800, pad: 2, vertical: false }); });
 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Q.anisotropy; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   T.signs = t;

@@ -124,6 +124,7 @@ const PLACES = [   // name, x, z, heading (0 = up the street toward the railway,
   ['The street', 0.6, 58, 0, 5], ['Crossing', 0.4, 10.5, 0, 8], ['Market under the tracks', -14.6, 1.2, 80, 4], ['Noodle counter', -1.6, -17.4, 82, 3],
   ['Game arcade', 6.4, 11.2, 262, 0], ['Shrine alley', -19.5, 31.9, 90, 3], ['Drinking alley', 6.2, -38.7, 270, 4], ['Catwalk', -3.6, 62.5, 325, -9],
   ['Big screen', 0, 85.5, 180, 15],
+  ['Hainmoor gate', 27.6, -38.7, 90, 4],                   // at the end of the drinking alley with the gate to the moor behind, as if having stepped out of it
 ];
 let startPlace = 0;                                        // where Enter puts you: the first place, unless the page's link names another
 function goTo(i) {
