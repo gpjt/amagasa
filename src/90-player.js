@@ -144,6 +144,8 @@ function bindUI() {
   $('soundBtn').addEventListener('click', toggleSound);
   const fs = $('fsBtn');
   if (!document.fullscreenEnabled) fs.hidden = true;
+  const showFs = () => fs.setAttribute('aria-pressed', String(!!document.fullscreenElement)); showFs();      // the button stays lit while the page is full screen, however it got there or left
+  document.addEventListener('fullscreenchange', showFs);
   fs.addEventListener('click', () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (err) { /* frame may refuse */ } });
   $('hint').textContent = TOUCH ? 'Left thumb walks, right thumb looks' : 'W A S D or arrows to walk, drag to look (or click to hold the view), Shift to hurry';
 }

@@ -55,6 +55,16 @@ const ROOT = path.resolve(__dirname, '..'), CDN = 'https://cdn.jsdelivr.net/npm/
   s = await st(); console.log('after 6s more', JSON.stringify(s));
   check('still in walk mode with a drawable view after 6 s', s.mode === 'walk' && s.canvas[0] > 0 && s.canvas[1] > 0, s);
   await page.screenshot({ path: path.join(ROOT, 'shots', touch ? 'prod_touch_walk.jpg' : 'prod_walk.jpg'), type: 'jpeg', quality: 85 });
+  if (!touch) {                                             // the Full screen button stays lit for as long as the page is full screen
+    const lit = () => page.evaluate(() => ({ pressed: document.getElementById('fsBtn').getAttribute('aria-pressed'), full: !!document.fullscreenElement, border: getComputedStyle(document.getElementById('fsBtn')).borderTopColor }));
+    await page.evaluate(() => document.exitPointerLock()); await page.waitForTimeout(300);       // headless, Escape does not give the mouse back
+    const off = await lit();
+    await page.click('#fsBtn'); await page.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(200);
+    const on = await lit();
+    await page.evaluate(() => document.exitFullscreen()); await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(200);
+    const after = await lit();
+    check('the Full screen button is lit while full screen and not otherwise', off.pressed === 'false' && on.full && on.pressed === 'true' && on.border !== off.border && after.pressed === 'false' && after.border === off.border, { off, on, after });
+  }
   check('no page errors or warnings', errs.length === 0, errs);
   await browser.close();
   if (fails.length) { console.log(fails.length + ' check(s) FAILED: ' + fails.join('; ')); process.exit(1); }
