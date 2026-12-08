@@ -100,12 +100,10 @@ body[data-mode="walk"] .hud { display: flex; }
 #hint.gone { opacity: 0; }
 body[data-net="on"] #hint { bottom: 62px; }
 /* Other visitors: a name over each head, and for a few seconds what they last said. Positioned by the script every frame. */
-#labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; display: none; }
+/* Names over heads come from client/wwwad-visitors.js, which brings their layout. Here: the street's colours, and only while walking. */
+#labels { display: none; --wwwad-panel: var(--glass); --wwwad-edge: var(--line); --wwwad-bubble: rgba(245, 240, 228, 0.93); --wwwad-bubble-text: var(--ink); }
 body[data-mode="walk"] #labels { display: block; }
-.tag { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 3px; white-space: nowrap; will-change: transform; transform-origin: 50% 100%; }
-.tag .nm { font-size: 12.5px; font-weight: 700; line-height: 1.5; padding: 0 8px; border-radius: 999px; background: var(--glass); border: 1px solid var(--c, var(--line)); }
-.tag .say { max-width: 15rem; white-space: normal; text-align: center; font-size: 13px; line-height: 1.35; padding: 4px 10px; border-radius: 12px; background: rgba(245, 240, 228, 0.93); color: var(--ink); overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
-.tag .say:empty { display: none; }
+.wwwad-tag .wwwad-name { font-weight: 700; }
 /* Chat is the shared box from client/wwwad-chat.js, which brings its own layout. Here: the street's colours, and only while walking. */
 #chat { --wwwad-panel: var(--glass); --wwwad-text: var(--paper); --wwwad-dim: var(--mist); --wwwad-edge: var(--line); --wwwad-accent: var(--lantern); }
 body:not([data-mode="walk"]) #chat { display: none; }

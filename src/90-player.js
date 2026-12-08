@@ -130,8 +130,8 @@ let startPlace = 0;                                        // where Enter puts y
 function goTo(i) {
   const fade = $('fade'); fade.classList.add('on');
   setTimeout(() => {
-    if (i < 0) { mode = 'intro'; document.body.dataset.mode = 'intro'; if (document.pointerLockElement) document.exitPointerLock(); netLeave(); }
-    else { const p = PLACES[i]; placeAt(p[1], p[2], p[3], p[4]); standAside(); mode = 'walk'; document.body.dataset.mode = 'walk'; netEnter(); }
+    if (i < 0) { mode = 'intro'; document.body.dataset.mode = 'intro'; if (document.pointerLockElement) document.exitPointerLock(); net.leave(); }
+    else { const p = PLACES[i]; placeAt(p[1], p[2], p[3], p[4]); standAside(); mode = 'walk'; document.body.dataset.mode = 'walk'; net.enter(); }
     resize(true); fade.classList.remove('on');
   }, TEST ? 0 : 260);
   closePlaces();
@@ -234,7 +234,7 @@ function update(dt) {
   camera.rotation.set(P.pitch, P.yaw, 0);
   if (input.moved && !hintGone) { hintGone = true; $('hint').classList.add('gone'); }
   soundFollows();
-  visitorsFrame(dt);
+  net.frame(dt);
   portalFrame();
 }
 
@@ -299,10 +299,10 @@ async function main() {
   scene.updateMatrixWorld(true);
   tune.msaa0 = composer ? composer.renderTarget1.samples : 0; tune.mirror0 = mirrorEvery;
   resize(true);
-  bindInput(); bindUI(); bindNet();
+  bindInput(); bindUI(); net.bind();
   const arrival = wwwadArrival();                           // did the link that brought them here say where to appear, or who they are?
   startPlace = Math.max(0, PLACES.findIndex((p) => wwwadSlug(p[0]) === arrival.arrive));
-  netArrive(arrival);
+  net.arrive(arrival);
   addEventListener('resize', () => resize());
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(canvas);
   document.body.dataset.ready = '1'; document.body.dataset.mode = 'intro';
@@ -342,7 +342,7 @@ function installDebug() {                                  // hooks for the head
       out.push({ to: pts[i], at: [+P.x.toFixed(2), +P.z.toFixed(2), +P.gy.toFixed(2)], ok: Math.hypot(pts[i][0] - P.x, pts[i][1] - P.z) < 0.3 }); } return out; },
     stats: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, colliders: colliders.length, floors: floors.length, lamps: lamps.length, programs: renderer.info.programs.length, post: !!composer, msaa: composer ? composer.renderTarget1.samples : -1, jp: HAS_JP }),
     instances: () => scene.children.filter((o) => o.isInstancedMesh).map((o) => { const out = [], m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < Math.min(o.count, 6); i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); out.push(v.toArray().map((x) => +x.toFixed(1))); } return { n: o.count, tris: o.geometry.index.count / 3, first: out }; }),
-    PLACES, net, visitors: () => [...visitors.values()].map((v) => ({ id: v.id, name: v.name, colour: v.colour, at: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)], target: v.person.p, shown: v.el.style.display !== 'none' })),
+    PLACES, net, visitors: () => [...net.visitors.values()].map((v) => ({ id: v.id, name: v.name, colour: v.colour, at: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)], target: v.person.p, shown: v.el.style.display !== 'none' })),
     tune, giveUp, setRatio, P, THREE, scene, camera, renderer, standAt, floorAt, get composer() { return composer; }, get bloom() { return bloomPass; }, get ground() { return ground; },
   };
 }
