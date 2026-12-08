@@ -6,10 +6,14 @@
 // that doorway the palace itself, in daylight: a small picture of the other
 // scene, built into the page (see build.mjs). Lights run along the walkway floor toward it.
 //
-// For now it is only something to look at: walking into it does nothing yet.
+// Walking into it navigates the browser to the palace's site, as clicking a
+// link would (client/wwwad-links.js). The link is written once, here.
 // ===========================================================================
 
 const PORTAL = { x0: -4.22, x1: -2.98, y: 4.4, h: 2.55, z: 69.72 };       // the opening: across the walkway, just short of the railing at its end
+// Where it leads. ":8766/" means "this host, port 8766": the palace served beside the street on one machine, which is how
+// both are run for now (npm run serve). When the palace has an address of its own, write that here instead.
+const PORTAL_LINK = { label: 'Palazzo', href: (TEST && TEST.portalHref) || ':8766/', arrive: null };       // arrive: null is the palace's default arrival point
 
 // The frame, its lights and its sign. Runs before the lights are baked, so the gate lights the walkway around it.
 function planPortal() {
@@ -81,3 +85,30 @@ function buildPortal() {
   const gate = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(PI).translate((x0 + x1) / 2, y + h / 2, z), mat);       // faces down the walkway; seen from behind, from the plaza, it looks the same
   scene.add(gate);
 }
+
+// Called every frame while walking: say where the gate leads as the visitor comes up to it, and take them there when they walk in.
+let portalLeaving = false, portalUrl;
+function portalFrame() {
+  if (portalLeaving) return;
+  const { x0, x1, y, z } = PORTAL, ahead = z - P.z, onWalkway = Math.abs(P.gy - y) < 0.3 && P.x > x0 - 0.3 && P.x < x1 + 0.3;
+  const door = $('door'), close = onWalkway && ahead < 6 && ahead > 0;
+  if (close !== door.classList.contains('on')) {
+    if (portalUrl === undefined) portalUrl = wwwadPortalUrl(PORTAL_LINK.href, {});
+    door.textContent = portalUrl ? 'To the ' + PORTAL_LINK.label + ' \u00b7 ' + portalUrl.host : 'The way to the ' + PORTAL_LINK.label + ' is closed';       // as a browser shows where a link goes
+    door.classList.toggle('on', close);
+  }
+  if (onWalkway && ahead < 0.6 && ahead > -0.2 && P.x > x0 - 0.05 && P.x < x1 + 0.05) stepThrough();
+}
+function stepThrough() {
+  const who = netIdentity(), url = wwwadPortalUrl(PORTAL_LINK.href, { arrive: PORTAL_LINK.arrive, name: who.name, colour: who.colour });
+  if (!url) return;                                         // this page was opened from a file: there is no other site to go to
+  portalLeaving = true;
+  if (TEST) window.__dbg.portalTaken = url.href;
+  if (TEST && !TEST.portals) return;                        // under test, only go when the test asks for it
+  $('fade').classList.add('on');
+  if (document.pointerLockElement) document.exitPointerLock();
+  netLeave();
+  setTimeout(() => location.assign(url.href), 280);
+}
+// Coming back with the browser's Back button can bring this page back exactly as it was left: faded out, at the gate.
+addEventListener('pageshow', (e) => { if (e.persisted && portalLeaving) { portalLeaving = false; $('fade').classList.remove('on'); goTo(PLACES.findIndex((p) => p[0] === 'Catwalk')); } });

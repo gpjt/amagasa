@@ -83,6 +83,13 @@ function standAside() {
     if (g !== null && Math.abs(g - P.gy) < 0.3 && Math.hypot(x - P.x, z - P.z) < 1.2) { P.x = x; P.z = z; P.gy = P.y = g; return; }
   }
 }
+// Who the visitor is, to hand on to the next site through a portal: the name they are known by here, or the one they last typed.
+function netIdentity() { return { name: net.wantIn ? net.name : wwwadCleanText($('name').value, WWWAD_NAME_LENGTH), colour: net.colour }; }
+// Who they were at the site they walked here from (already cleaned by wwwadArrival).
+function netArrive(arrival) {
+  if (arrival.name) $('name').value = arrival.name;
+  if (arrival.colour) { net.colour = arrival.colour; for (const b of $('swatches').children) b.setAttribute('aria-checked', String(b.dataset.colour === arrival.colour)); }
+}
 function netEnter() {
   if (!net.client || net.wantIn) return;
   net.wantIn = true;
@@ -100,9 +107,9 @@ function bindNet() {
   // the name box and the umbrella colours on the title card
   const box = $('name'), row = $('swatches');
   box.value = wwwadCleanText(remember('wwwad.name') || '', WWWAD_NAME_LENGTH);
-  const kept = remember('wwwad.colour'); net.colour = SWATCHES.includes(kept) ? kept : SWATCHES[Math.floor(Math.random() * SWATCHES.length)];
+  const kept = remember('wwwad.colour'); net.colour = wwwadCleanColour(kept, 'none') !== 'none' ? wwwadCleanColour(kept) : SWATCHES[Math.floor(Math.random() * SWATCHES.length)];
   SWATCHES.forEach((c, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', 'Colour ' + (i + 1)); b.style.setProperty('--c', c);
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', 'Colour ' + (i + 1)); b.style.setProperty('--c', c); b.dataset.colour = c;
     b.setAttribute('aria-checked', String(c === net.colour));
     b.addEventListener('click', () => { net.colour = c; for (const o of row.children) o.setAttribute('aria-checked', String(o === b)); });
     row.appendChild(b);

@@ -125,6 +125,7 @@ const PLACES = [   // name, x, z, heading (0 = up the street toward the railway,
   ['Game arcade', 6.4, 11.2, 262, 0], ['Shrine alley', -19.5, 31.9, 90, 3], ['Drinking alley', 6.2, -38.7, 270, 4], ['Catwalk', -3.6, 62.5, 325, -9],
   ['Big screen', 0, 85.5, 180, 15],
 ];
+let startPlace = 0;                                        // where Enter puts you: the first place, unless the page's link names another
 function goTo(i) {
   const fade = $('fade'); fade.classList.add('on');
   setTimeout(() => {
@@ -140,7 +141,7 @@ function bindUI() {
   PLACES.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p[0]; b.addEventListener('click', () => goTo(i)); menu.appendChild(b); });
   const over = document.createElement('button'); over.type = 'button'; over.textContent = 'Back to the title'; over.className = 'alt'; over.addEventListener('click', () => goTo(-1)); menu.appendChild(over);
   $('placesBtn').addEventListener('click', () => { menu.hidden = !menu.hidden; $('placesBtn').setAttribute('aria-expanded', String(!menu.hidden)); });
-  $('enter').addEventListener('click', () => { goTo(0); canvas.focus({ preventScroll: true }); });
+  $('enter').addEventListener('click', () => { goTo(startPlace); canvas.focus({ preventScroll: true }); });
   $('soundBtn').addEventListener('click', toggleSound);
   const fs = $('fsBtn');
   if (!document.fullscreenEnabled) fs.hidden = true;
@@ -233,6 +234,7 @@ function update(dt) {
   if (input.moved && !hintGone) { hintGone = true; $('hint').classList.add('gone'); }
   soundFollows();
   visitorsFrame(dt);
+  portalFrame();
 }
 
 // Slower GPUs give things up one at a time, in the order they are least missed; resolution comes back when there is headroom.
@@ -297,10 +299,14 @@ async function main() {
   tune.msaa0 = composer ? composer.renderTarget1.samples : 0; tune.mirror0 = mirrorEvery;
   resize(true);
   bindInput(); bindUI(); bindNet();
+  const arrival = wwwadArrival();                           // did the link that brought them here say where to appear, or who they are?
+  startPlace = Math.max(0, PLACES.findIndex((p) => wwwadSlug(p[0]) === arrival.arrive));
+  netArrive(arrival);
   addEventListener('resize', () => resize());
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(canvas);
   document.body.dataset.ready = '1'; document.body.dataset.mode = 'intro';
   status.textContent = ''; $('enter').disabled = false;
+  if (arrival.from) { goTo(startPlace); canvas.focus({ preventScroll: true }); }       // they walked here through a portal: no title card, straight in
 
   if (TEST) installDebug();
   if (!TEST || !TEST.manual) requestAnimationFrame((t) => { lastT = t; frame_(t); });

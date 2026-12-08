@@ -109,6 +109,10 @@ body[data-mode="walk"] #labels { display: block; }
 /* Chat is the shared box from client/wwwad-chat.js, which brings its own layout. Here: the street's colours, and only while walking. */
 #chat { --wwwad-panel: var(--glass); --wwwad-text: var(--paper); --wwwad-dim: var(--mist); --wwwad-edge: var(--line); --wwwad-accent: var(--lantern); }
 body:not([data-mode="walk"]) #chat { display: none; }
+/* Where the gate on the catwalk leads, shown as the visitor comes up to it. */
+#door { position: fixed; left: 50%; top: 62px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 7px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--lantern); font-size: 13px; font-weight: 700; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
+#door.on { opacity: 1; }
+body:not([data-mode="walk"]) #door { display: none; }
 #joy { position: fixed; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 1px solid var(--line); background: rgba(14, 11, 30, 0.3); display: none; pointer-events: none; }
 #joy.on { display: block; }
 #knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%; background: rgba(245, 240, 228, 0.72); transform: translate(-50%, -50%); }
@@ -121,6 +125,7 @@ body:not([data-mode="walk"]) #chat { display: none; }
 </div>
 <nav id="places" class="ui" aria-label="Jump to a place" hidden></nav>
 <div id="hint" class="hud ui"></div>
+<div id="door" class="ui" aria-live="polite"></div>
 <div id="joy" class="ui"><div id="knob"></div></div>
 <div id="labels" class="ui" aria-hidden="true"></div>
 <div id="chat" class="ui"></div>
