@@ -19,13 +19,12 @@ const walker = wwwadWalk({
   body: { radius: 0.36, step: 0.5, drop: 0.95, eye: 1.66 }, speed: { walk: 2.6, run: 5.4 }, start: { x: 0.6, z: 58, yaw: 0 },
   ground(x, z, y) { const g = floorAt(x, z, y); return g === -Infinity ? 0 : g; },       // for putting the visitor somewhere: the floor there
   stand: (x, z, y) => standAt(x, z, y),                    // for walking: only where the whole body has floor under it
-  places: PLACES, overview: 'Back to the title',
-  elements: { enter: $('enter'), placesBtn: $('placesBtn'), places: $('places'), fsBtn: $('fsBtn'), hint: $('hint'), fade: $('fade'), joy: $('joy'), knob: $('knob') },
+  places: PLACES,
+  elements: { placesBtn: $('placesBtn'), places: $('places'), fsBtn: $('fsBtn'), hint: $('hint'), fade: $('fade'), joy: $('joy'), knob: $('knob') },
   alsoButtons: [$('soundBtn')],
   canChat: () => net.present, openChat: () => net.chat.open(),
   onPlace() { standAside(); net.enter(); },                 // step aside from anyone already there, and tell the server
-  onIntro() { net.leave(); },
-  onMode() { resize(true); },                                   // the title and the walk have different fields of view
+  onMode() { resize(true); },                                   // the overview and the walk have different fields of view
 });
 const { P, keys, placeAt, tryMove, resolve, goTo, closePlaces } = walker;
 const floorAt = walker.floorAt;                            // highest floor here that a step from height y could reach, or -Infinity
@@ -87,7 +86,7 @@ function update(dt) {
   clock += dt; clockU.value = clock;
   for (const fn of animated) fn(clock, dt);
 
-  if (walker.mode === 'intro') {                                  // a slow glide along the south half of the street, looking toward the railway
+  if (walker.mode === 'intro') {                                  // an overview nobody reaches by walking: the test hooks use it, to remake the picture in another scene's portal. a slow glide along the south half of the street, looking toward the railway
     const a = REDUCED ? 0.6 : clock * 0.05 + 0.6, z = 50 + 15 * Math.cos(a);
     camera.position.set(0.9 * Math.sin(a * 1.7), 3.1 + 0.5 * Math.sin(a * 0.9), z);
     camera.lookAt(0.3, camera.aspect >= 1.2 ? 5.2 : 9.5, z - 44);
@@ -151,8 +150,9 @@ async function main() {
     g.putImageData(img, 0, 0);
     try { document.documentElement.style.setProperty('--grain', 'url(' + c.toDataURL('image/png') + ')'); } catch (err) { /* no grain, no harm */ }
   }
-  const status = $('status'), pause = () => new Promise((r) => (TEST ? r() : requestAnimationFrame(() => setTimeout(r, 0))));
-  const stage = async (label, fn) => { status.textContent = label; await pause(); fn(); };
+  window.__boot('three.js loaded, WebGL context ok');
+  const pause = () => new Promise((r) => (TEST ? r() : requestAnimationFrame(() => setTimeout(r, 0))));
+  const stage = async (label, fn) => { window.__boot(label.toLowerCase() + ' ...'); await pause(); fn(); };
   await stage('Lettering the signs', buildSignAtlas);
   await stage('Mixing concrete and rust', () => { buildSurfaces(); buildFacades(); buildShops(); buildMaterials(); });
   await stage('Putting up the buildings', buildCity);
@@ -167,9 +167,8 @@ async function main() {
   net.arrive(arrival);
   addEventListener('resize', () => resize());
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(canvas);
-  document.body.dataset.ready = '1'; walker.setMode('intro');
-  status.textContent = ''; $('enter').disabled = false;
-  if (arrival.from) { goTo(walker.startPlace); canvas.focus({ preventScroll: true }); }       // they walked here through a portal: no title card, straight in
+  window.__boot('ready'); document.body.dataset.ready = '1';
+  walker.land(walker.startPlace); canvas.focus({ preventScroll: true });       // straight in: there is no title card (decision 20 in the design note)
 
   if (TEST) installDebug();
   if (!TEST || !TEST.manual) requestAnimationFrame((t) => { lastT = t; frame_(t); });

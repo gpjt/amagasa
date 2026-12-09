@@ -42,15 +42,6 @@ button:focus-visible { outline: 2px solid var(--lantern); outline-offset: 2px; }
 .plate.lat { display: none; padding: 0.45em 0.8em; letter-spacing: 0.04em; }
 [data-jp="0"] .plate.jp { display: none; }
 [data-jp="0"] .plate.lat { display: inline-block; }
-#intro { position: fixed; left: 0; right: 0; bottom: 0; padding: 20px 20px 26px; display: grid; gap: 12px; justify-items: start;
-  background: linear-gradient(transparent, rgba(8, 5, 20, 0.86) 46%); }
-#intro .title { display: flex; align-items: flex-end; gap: 14px; }
-#intro .plate.jp { font-size: clamp(1.05rem, 4.4vw, 1.5rem); }
-#intro h1 { font: 900 clamp(2.5rem, 11.5vw, 4.8rem)/0.94 var(--type); margin: 0; letter-spacing: -0.02em; text-shadow: 0 2px 26px rgba(6, 3, 16, 0.7); }
-#intro h1 small { display: block; font-size: 0.3em; font-weight: 700; letter-spacing: 0.02em; line-height: 1.5; color: var(--lantern); }
-#intro p { margin: 0; max-width: 34rem; color: var(--mist); text-wrap: pretty; }
-#enter { border: 0; border-radius: 999px; padding: 12px 22px; background: var(--lantern); color: var(--ink); font-weight: 700; margin-top: 4px; box-shadow: 0 0 26px rgba(255, 150, 60, 0.35); }
-#enter:disabled { background: var(--line); color: var(--mist); cursor: progress; box-shadow: none; }
 #who { display: grid; gap: 8px; justify-items: start; }
 #who[hidden] { display: none; }
 #who label { font-size: 13px; color: var(--mist); }
@@ -60,24 +51,13 @@ button:focus-visible { outline: 2px solid var(--lantern); outline-offset: 2px; }
 #swatches { display: flex; gap: 8px; }
 #swatches button { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--c); }
 #swatches button[aria-checked="true"] { border-color: var(--paper); box-shadow: 0 0 14px var(--c); }
-#status { min-height: 1.5em; color: var(--mist); font-size: 13px; font-variant-numeric: tabular-nums; }
-body[data-mode="walk"] #intro { display: none; }
-@media (min-width: 760px) { #intro { padding: 36px 44px 40px; } }
 </style>
-<section id="intro" class="ui">
-  <div class="title">
-    <span class="plate jp" lang="ja" aria-hidden="true">雨傘通り</span>
-    <h1><small>Umbrella Street</small>Amagasa-dōri</h1>
-  </div>
-  <p>A backstreet at the bottom of a city that never quite existed: noodle steam and hard-light umbrellas, a market under the maglev, drones overhead, and acid rain on all of it. The page draws the lot when it opens, with no photographs or model files.</p>
-  <div id="who" hidden>
-    <label for="name">Your name, as others here will see it</label>
-    <input id="name" type="text" maxlength="24" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Guest">
-    <div id="swatches" role="radiogroup" aria-label="Colour of your umbrella"></div>
-  </div>
-  <button id="enter" type="button" disabled>Step into the rain</button>
-  <div id="status" role="status">Preparing the view</div>
-</section>
+<!-- The panel that asks for a name and a colour. The shared code (client/wwwad-visitors.js) moves it into the chat box and shows it when "Join in" is pressed. -->
+<div id="who" hidden>
+  <label for="name">Your name, as others here will see it</label>
+  <input id="name" type="text" maxlength="24" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Guest">
+  <div id="swatches" role="radiogroup" aria-label="Colour of your umbrella"></div>
+</div>
 
 <style>
 /* The colours of everything the shared code draws (chat box, names, Places menu, hint, joystick). */
@@ -122,10 +102,31 @@ body:not([data-mode="walk"]) #door { display: none; }
 <div id="chat" class="ui"></div>
 <div id="fade"></div>
 
+<style>
+/* While the scene is being made: a black screen with a log of the steps, as an old terminal would show it. It goes when the scene is ready. */
+#boot { position: fixed; inset: 0; z-index: 10; margin: 0; padding: 18px 20px; box-sizing: border-box; overflow: hidden; background: #000; color: #3dff6e;
+  font: 14px/1.55 ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; text-shadow: 0 0 7px rgba(61, 255, 110, 0.45);
+  -webkit-user-select: text; user-select: text; transition: opacity 0.45s ease, visibility 0s linear 0.45s; }
+#boot::after { content: "\2588"; animation: boot-cursor 1s steps(1) infinite; }
+#boot[data-failed]::after { content: none; }
+@keyframes boot-cursor { 50% { opacity: 0; } }
+body[data-ready] #boot { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #boot { transition: none; } #boot::after { animation: none; } }
+</style>
+<pre id="boot" role="status" aria-live="polite"></pre>
 <script>
-// If the 3D view cannot start (no WebGL 2, or the library did not arrive), say so instead of waiting for ever.
-window.__fail = function (why) { var s = document.getElementById('status'); if (s && !document.body.dataset.ready) s.textContent = 'This device could not start the 3D view (' + String(why).replace(/^Uncaught (Error: )?/, '') + ').'; };
-addEventListener('error', function (e) { window.__fail(e && e.message ? e.message : 'script error'); });
+// The log on the black screen. __boot(text) adds a line. __fail(why) adds the last one, if the 3D view cannot start (no WebGL 2, or the
+// library did not arrive), so that the page says so instead of waiting for ever.
+(function () {
+  var el = document.getElementById('boot'), t0 = performance.now();
+  window.__boot = function (text) { el.textContent += '[' + ('     ' + ((performance.now() - t0) / 1000).toFixed(2)).slice(-6) + '] ' + text + '\n'; };
+  window.__fail = function (why) {
+    if (document.body.dataset.ready || el.dataset.failed) return;
+    window.__boot('ERROR: this device could not start the 3D view (' + String(why).replace(/^Uncaught (Error: )?/, '') + ').'); el.dataset.failed = '1';
+  };
+  addEventListener('error', function (e) { window.__fail(e && e.message ? e.message : 'script error'); });
+  window.__boot('amagasa-dori'); window.__boot('fetching three.js 0.185.1 ...');
+})();
 </script>
 <script type="module" onerror="window.__fail('the 3D library did not load')">
 /*__CODE__*/

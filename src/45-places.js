@@ -184,7 +184,6 @@ function buildDrinkingAlley() {                         // east side: a dead-end
   }
   for (const [x, z, n] of [[9.5, -39.7, 3], [17.2, -37.75, 2], [24.6, -39.7, 2]]) for (let k = 0; k < n; k++) prop('white', x - 0.23, x + 0.23, k * 0.31, k * 0.31 + 0.29, z - 0.17, z + 0.17, { d: true, tint: pick([[0.62, 0.48, 0.1], [0.55, 0.14, 0.1], [0.12, 0.22, 0.5]]) });
   const FE = frame(31.5, 0, -40, '-x'); vending(FE, 0.72, 2); vending(FE, 1.86, 1);
-  FE.sign(SIGN.board[9], 1.3, 3.3, 2.4, 0.6, 0.1);
   // the lane's own sign over its mouth
   const e = SIGN.blade[1]; signQuad(e, V(SW - 0.12, 3.0, -39.95), V(0, 0, 0.62), V(0, 2.5, 0), 1.7); signQuad(SIGN.blade[5], V(SW - 0.12, 3.0, -38.05), V(0, 0, 0.62), V(0, 2.5, 0), 1.7);
   lamp(SW - 1.2, 4, -38.7, '#ffb02e', 2.2, 8);
