@@ -169,6 +169,7 @@ async function main() {
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(canvas);
   window.__boot('ready'); document.body.dataset.ready = '1';
   walker.land(walker.startPlace); canvas.focus({ preventScroll: true });       // straight in: there is no title card (decision 20 in the design note)
+  if (net.returning) { const [x, y, z, yaw] = net.returning; placeAt(x, z, yaw * 180 / PI, 0, y + 1); }       // back from signing in: put them where they stood
 
   if (TEST) installDebug();
   if (!TEST || !TEST.manual) requestAnimationFrame((t) => { lastT = t; frame_(t); });
