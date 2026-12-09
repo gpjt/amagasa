@@ -22,9 +22,10 @@ const net = wwwadVisitors({
   onStatus() { walker.refreshHint(); },                    // while there is a server, the hint says how to chat
 });
 
-// With a server answering, do not put every arrival on exactly the same spot: step up to a metre aside, onto floor that can be stood on.
+// With a server answering, do not put an arrival on top of someone: if anyone is within a metre, step up to a metre aside, onto floor that can be stood on.
 function standAside() {
   if (!net.joined || (net.state !== 'open' && !net.present)) return;       // a watcher has no body to be in anyone's way
+  if (![...net.visitors.values()].some((v) => Math.hypot(v.person.p[0] - P.x, v.person.p[2] - P.z) < 1 && Math.abs(v.person.p[1] - P.gy) < 2)) return;       // and only if someone is standing here already
   for (let tries = 0; tries < 10; tries++) {
     const a = Math.random() * TAU, r = 0.4 + Math.random() * 0.6, [x, z] = resolve(P.x + Math.cos(a) * r, P.z + Math.sin(a) * r, P.gy), g = standAt(x, z, P.gy);
     if (g !== null && Math.abs(g - P.gy) < 0.3 && Math.hypot(x - P.x, z - P.z) < 1.2) { P.x = x; P.z = z; P.gy = P.y = g; return; }
