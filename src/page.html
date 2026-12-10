@@ -15,7 +15,7 @@
   --line: rgba(245, 240, 228, 0.24); --lantern: #ffb347; --ink: #1d1104; color-scheme: dark;
   --type: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Avenir Next", "Segoe UI", system-ui, sans-serif; }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-html, body { height: 100%; margin: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }      /* the page never scrolls, and a drag past its edge is not a gesture for the browser (see the touch listeners in walk/wwwad-walk.js) */
 body { background: linear-gradient(#120d26 0%, #2b1238 44%, #170d28 60%, #0a0814 100%); color: var(--paper); font: 500 15px/1.5 var(--type); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; opacity: 0; transition: opacity 1.2s ease; }
 body[data-ready] #view { opacity: 1; }
