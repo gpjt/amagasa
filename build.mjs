@@ -1,6 +1,7 @@
 // Assemble the single-file page: src/*.js in name order, inlined into src/page.html.
 import fs from 'node:fs';
 import path from 'node:path';
+import { sitesConstant } from '../../scripts/sites.mjs';
 const root = path.dirname(new URL(import.meta.url).pathname);
 const parts = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js')).sort();
 const shared = (...f) => fs.readFileSync(path.join(root, '..', '..', ...f), 'utf8');
@@ -13,7 +14,7 @@ const client = [['client', 'wwwad.js'], ['client', 'wwwad-chat.js'], ['client', 
 // and copy the scene's shots/portal_view_tall.jpg over src/portal-hainmoor.jpg here.
 const data = (f) => `'data:image/jpeg;base64,${fs.readFileSync(path.join(root, 'src', f)).toString('base64')}'`;
 const picture = `const PICTURE_PALAZZO = ${data('portal-palazzo.jpg')};\nconst PICTURE_HAINMOOR = ${data('portal-hainmoor.jpg')};`;
-const code = [client, picture, ...parts.map((f) => fs.readFileSync(path.join(root, 'src', f), 'utf8'))].join('\n');
+const code = [client, sitesConstant(), picture, ...parts.map((f) => fs.readFileSync(path.join(root, 'src', f), 'utf8'))].join('\n');
 const page = fs.readFileSync(path.join(root, 'src', 'page.html'), 'utf8');
 if (!page.includes('/*__CODE__*/')) throw new Error('placeholder missing');
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });

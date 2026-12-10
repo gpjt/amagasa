@@ -12,16 +12,15 @@
 // would (client/wwwad-links.js). The links are written once, here.
 // ===========================================================================
 
-// ":8766/" means "this host, port 8766": the sites served side by side on one machine, which is how they are run for now
-// (npm run serve). When a site has an address of its own, write that here instead.
+// Where each portal leads comes from WWWAD_SITES, written into the page when it is built (scripts/sites.mjs): the other sites' ports on this machine by default, their real addresses for the deployed build.
 const PORTAL_HREF = TEST && TEST.portalHref ? (typeof TEST.portalHref === 'string' ? { palazzo: TEST.portalHref } : TEST.portalHref) : {};
 // A gate: the middle of its sill (x, y, z), the way a visitor walks into it (dx, dz), its opening (w by h), the colour of
 // what comes through (glow for the lamps, day for the field; dim turns the lamps down, con raises the picture's contrast), how much mist is in the doorway, and its link: label, href, where to arrive there, and the Place here that is just outside it.
 const GATES = [
   { key: 'palazzo', x: -3.6, y: 4.4, z: 69.72, dx: 0, dz: 1, w: 1.24, h: 2.55, glow: '#ffd9a0', day: [1.0, 0.8, 0.52], mist: 0.6, gain: 0.72,       // across the walkway, just short of the railing at its end
-    label: 'the Palazzo', href: PORTAL_HREF.palazzo || ':8766/', arrive: 'amagasa-door', back: 'Catwalk' },
+    label: 'the Palazzo', href: PORTAL_HREF.palazzo || WWWAD_SITES.palazzo, arrive: 'amagasa-door', back: 'Catwalk' },
   { key: 'hainmoor', x: 30.2, y: 0, z: -38.7, dx: 1, dz: 0, w: 1.24, h: 2.55, glow: '#cfdcdc', day: [0.5, 0.57, 0.57], mist: 0.55, gain: 0.8, con: 1.9, fill: 1.3, fog: true, signUp: 0.95, dim: 0.5,       // across the end of the drinking alley, in front of the machines on its back wall
-    label: 'Hainmoor', href: PORTAL_HREF.hainmoor || ':8767/', arrive: 'barrow-chamber', back: 'Hainmoor gate' },
+    label: 'Hainmoor', href: PORTAL_HREF.hainmoor || WWWAD_SITES.hainmoor, arrive: 'barrow-chamber', back: 'Hainmoor gate' },
 ];
 for (const G of GATES) { G.ax = G.dz; G.az = -G.dx; }       // the way across the gate: toward the left of someone walking in
 
