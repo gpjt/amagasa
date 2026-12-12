@@ -12,6 +12,7 @@
     {"name": "Drinking alley", "p": [6.2, 0, -38.7], "yaw": 270},
     {"name": "Catwalk", "p": [-3.6, 4.4, 62.5], "yaw": 325},
     {"name": "Big screen", "p": [0, 0, 85.5], "yaw": 180},
-    {"name": "Hainmoor gate", "p": [27.6, 0, -38.7], "yaw": 90}
+    {"name": "Hainmoor gate", "p": [27.6, 0, -38.7], "yaw": 90},
+    {"name": "Nerathis gate", "p": [14.6, 0, 14.5], "yaw": 90}
   ]
 }

@@ -121,7 +121,8 @@ const SIGN = { blade: [], mega: [], board: [], warn: [], holo: {}, square: [], b
 const T = {};
 
 function buildSignAtlas() {
-  const W = 2048, H = 2560, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const W = 2048, H = 2640, c = document.createElement('canvas');       // 2560 until the sign for the gate to Nerathis needed one more row
+  c.width = W; c.height = H;
   const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
   let px = 0, py = 0, rowH = 0; const PAD = 8;
   const alloc = (w, h) => {
@@ -264,6 +265,9 @@ function buildSignAtlas() {
   holo('hainmoor', 256, 64, '#cfe4e4', (w, h) => { g.fillRect(8, 20, 8, h - 28); g.fillRect(36, 20, 8, h - 28); g.fillRect(4, 10, 44, 8); g.fillRect(2, h - 9, 48, 3);       // two stones and a lintel, and the name of the place through them
     if (HAS_JP) drawText(g, '荒野', 54, 8, 62, h - 16, { font: JPM, weight: 800, pad: 2, vertical: false });
     drawText(g, 'HAINMOOR', HAS_JP ? 120 : 56, 10, w - (HAS_JP ? 128 : 64), h - 20, { font: LAT, weight: 800, pad: 2, vertical: false }); });
+  holo('nerathis', 256, 64, '#8ff0e6', (w, h) => { g.lineWidth = 3; for (const y of [18, 32, 46]) { g.beginPath(); g.moveTo(4, y); g.bezierCurveTo(14, y - 9, 20, y + 9, 28, y); g.bezierCurveTo(36, y - 9, 42, y + 9, 50, y); g.stroke(); }       // three waves, and the name of the place under them
+    if (HAS_JP) drawText(g, '海底', 54, 8, 62, h - 16, { font: JPM, weight: 800, pad: 2, vertical: false });
+    drawText(g, 'NERATHIS', HAS_JP ? 120 : 56, 10, w - (HAS_JP ? 128 : 64), h - 20, { font: LAT, weight: 800, pad: 2, vertical: false }); });
 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Q.anisotropy; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   T.signs = t;

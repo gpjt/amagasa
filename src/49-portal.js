@@ -1,7 +1,8 @@
 // ===========================================================================
 // The ways out of the street: gates of hard light. One stands at the north end
 // of the catwalk, past the door of Snack Gekko, and leads to the palace; one
-// closes the dead end of the drinking alley and leads to the moor. Both are the
+// closes the dead end of the drinking alley and leads to the moor; one is in
+// the back wall of the game arcade, among the machines, and leads to Nerathis. All are the
 // same street hardware in cyan around a field that falls away like a tunnel
 // toward an arched doorway, and through the mist in that doorway the other
 // place: a small picture of that scene, built into the page (see build.mjs).
@@ -21,7 +22,10 @@ const GATES = [
     label: 'the Palazzo', href: PORTAL_HREF.palazzo || WWWAD_SITES.palazzo, arrive: 'amagasa-door', back: 'Catwalk' },
   { key: 'hainmoor', x: 30.2, y: 0, z: -38.7, dx: 1, dz: 0, w: 1.24, h: 2.55, glow: '#cfdcdc', day: [0.5, 0.57, 0.57], mist: 0.55, gain: 0.8, con: 1.9, fill: 1.3, fog: true, signUp: 0.95, dim: 0.5,       // across the end of the drinking alley, in front of the machines on its back wall
     label: 'Hainmoor', href: PORTAL_HREF.hainmoor || WWWAD_SITES.hainmoor, arrive: 'barrow-chamber', back: 'Hainmoor gate' },
+  { key: 'nerathis', x: SW + 12.2, y: 0.02, z: 14.5, dx: 1, dz: 0, w: 1.24, h: 2.55, glow: '#8ff0e6', day: [0.3, 0.85, 0.8], mist: 0.45, gain: 0.95, blind: true, run: 4.4,       // against the back wall of the arcade, in a gap in its row of machines; blind: there is a wall behind it
+    label: 'Nerathis', href: PORTAL_HREF.nerathis || WWWAD_SITES.nerathis, arrive: 'amagasa-door', back: 'Nerathis gate' },
 ];
+const GATE_PICTURE = { palazzo: PICTURE_PALAZZO, hainmoor: PICTURE_HAINMOOR, nerathis: PICTURE_NERATHIS };
 for (const G of GATES) { G.ax = G.dz; G.az = -G.dx; }       // the way across the gate: toward the left of someone walking in
 
 // The frames, their lights and their signs. Runs before the lights are baked, so each gate lights the ground around it.
@@ -45,9 +49,9 @@ function planGate(G) {
     for (const s of [-1, 1]) { prop('black', ...span(s * (hw + 0.18), s * G.fill, 0, h + 0.22, -0.05, 0.05), { tint: [1.1, 1.1, 1.35] }); solid(Math.min(s * (hw + 0.18), s * G.fill), Math.max(s * (hw + 0.18), s * G.fill), h); }
   }
   hologram(SIGN.holo[G.key], at(hw + 0.2, h + 0.34 + (G.signUp || 0), -0.14), V(-(w + 0.4) * G.ax, 0, -(w + 0.4) * G.az), V(0, (w + 0.4) / 4, 0), { both: true, glitch: 0.4, gain: 1.7 });       // where it goes
-  const c1 = at(0, 1.5, -0.9), c2 = at(0, 1.4, 1.2); const dim = G.dim || 1; lamp(c1.x, c1.y, c1.z, glow, 2.4 * dim, 6.5); lamp(c2.x, c2.y, c2.z, glow, 1.2 * dim, 6);        // the light that comes through
+  const c1 = at(0, 1.5, -0.9), c2 = at(0, 1.4, 1.2); const dim = G.dim || 1; lamp(c1.x, c1.y, c1.z, glow, 2.4 * dim, 6.5); if (!G.blind) lamp(c2.x, c2.y, c2.z, glow, 1.2 * dim, 6);        // the light that comes through
   haloQuad(at(0, h / 2, -0.05), V(3.4 * G.ax, 0, 3.4 * G.az), V(0, 4.2, 0), new THREE.Color(glow), 0.16 * dim);
-  for (const u of [-hw + 0.02, hw - 0.02]) runner(at(u, 0.012, -7.2), at(u, 0.012, -0.2), 0.07, UP, { color: glow, count: 9, speed: 0.32, len: 0.3, gain: 1.9, d: true });       // this way
+  for (const u of [-hw + 0.02, hw - 0.02]) runner(at(u, 0.012, -(G.run || 7.2)), at(u, 0.012, -0.2), 0.07, UP, { color: glow, count: 9, speed: 0.32, len: 0.3, gain: 1.9, d: true });       // this way
   if (G.fog) for (const [u, n, s] of [[-0.3, -0.35, 1.0], [0.35, -0.6, 0.9], [0, -1.5, 1.1]]) { const p = at(u, 0.05, n); steamSpots.push([p.x, p.y, p.z, s]); }       // the moor's fog, creeping out along the ground
 }
 
@@ -100,7 +104,7 @@ function buildGate(G) {
     fog: true, side: THREE.DoubleSide,
   });
   mat.uniforms.uTime = clockU;
-  const pic = new THREE.TextureLoader().load(G.key === 'palazzo' ? PICTURE_PALAZZO : PICTURE_HAINMOOR, () => { mat.uniforms.uHas.value = 1; });
+  const pic = new THREE.TextureLoader().load(GATE_PICTURE[G.key], () => { mat.uniforms.uHas.value = 1; });
   pic.colorSpace = THREE.SRGBColorSpace; mat.uniforms.uPic.value = pic;
   const gate = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(Math.atan2(-G.dx, -G.dz)).translate(G.x, y + h / 2, G.z), mat);       // faces whoever walks up to it; seen from behind it looks the same
   scene.add(gate);
