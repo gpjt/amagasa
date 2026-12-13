@@ -9,9 +9,10 @@ const client = [['client', 'wwwad.js'], ['client', 'wwwad-chat.js'], ['client', 
 // The view through the gate to the palace: a small picture of that scene, carried in the page. To remake it after the palace changes:
 //   node test/shot.cjs palazzo '{"w":216,"h":450,"shots":[{"out":"shots/portal_view.jpg","ui":0,"intro":0,"fov":40}]}'
 // and copy the scene's shots/portal_view.jpg over src/portal-palazzo.jpg here.
-// The view through the gate to the moor is made the same way. To remake it after the moor changes:
-//   node test/shot.cjs hainmoor '{"w":216,"h":450,"shots":[{"out":"shots/portal_view_tall.jpg","ui":0,"walk":[-0.5,27],"yaw":0,"pitch":9}]}'
-// and copy the scene's shots/portal_view_tall.jpg over src/portal-hainmoor.jpg here.
+// The view through the gate to the moor is a picture rendered from that site, which is in a repository of its own since 13 December 2026
+// (it was made here before that). To remake it after the moor changes, in that repository:
+//   node test/shot.cjs '{"w":216,"h":450,"shots":[{"out":"shots/portal_view_tall.jpg","ui":0,"walk":[-0.5,27],"yaw":0,"pitch":9}]}'
+// and copy its shots/portal_view_tall.jpg over src/portal-hainmoor.jpg here.
 // The view through the portal to Nerathis is a picture rendered from that site, which is in a repository of its own. To remake it after Nerathis changes,
 // in that repository:   node test/shot.cjs '{"out":"portal-view.jpg","w":328,"h":400,"at":[0,5.2,27],"yaw":0,"pitch":3,"t":3}'
 // and copy its shots/portal-view.jpg over src/portal-nerathis.jpg here.
