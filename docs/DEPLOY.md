@@ -14,10 +14,10 @@ solid. Which checks he ran is not recorded.
 
 The note was rewritten on 14 December 2026 as how the site is deployed,
 not how it was moved. **In this form it has not been followed from
-nothing.** Its commands are the ones that were run, apart from step 4:
-until that day the machine's nginx had every site in one file, kept in
-`world-wide-wad`, and whether step 4 has been carried out there is not
-recorded here.
+nothing.** Its commands are the ones that were run. Step 4 is new: until
+that day the machine's nginx had every site in one file, kept in
+`world-wide-wad`. Giles installed this site's file and switched nginx to
+include it the same day, and reports that it went smoothly.
 
 ## What it is
 
