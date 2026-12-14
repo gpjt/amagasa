@@ -32,12 +32,10 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   the tools in `world-wide-wad/test/`.
 - `docs/DEPLOY.md` and `deploy/amagasa.service`: how it is deployed at
   `amagasa.gpjt.dev`.
-- **Not yet deployed from this repository.** The copy in `world-wide-wad`
-  (`scenes/amagasa`) is the one deployed, until Giles swaps them
-  (`docs/DEPLOY.md`); after that it is to be removed from there. Until
-  then, change the street here and not there. Since the move the tests
-  have run in headless Chromium only; before it, Giles and friends
-  walked the deployed street on desktops and phones.
+- Deployed from this repository by Giles on 14 December 2026, who
+  reports that it all looks solid. The copy in `world-wide-wad` was then
+  removed; this is the only one. The tests run in headless Chromium
+  only.
 
 ## Commands
 

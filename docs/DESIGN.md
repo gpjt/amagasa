@@ -128,9 +128,21 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
   pass `"cfg": {"noJP": true}` to `shot.cjs` to see the Latin wording.
 - Never measured: frame rate on any particular device.
 
-## Still to do
+- Deployed from this repository: Giles swapped the services by
+  `docs/DEPLOY.md` on 14 December 2026 and reports that it all looks
+  solid. What he looked at, and on which devices, is not recorded.
 
-1. Deploying this repository's build in place of the one from
-   `world-wide-wad` (`docs/DEPLOY.md`).
-2. Then removing the street from `world-wide-wad`, with `walk/`,
-   `client/` and `server/`, which nothing there will use any more.
+## Done since the move
+
+1. This repository's build deployed in place of the one from
+   `world-wide-wad` (14 December 2026).
+2. The street removed from `world-wide-wad` the same day, with `walk/`,
+   `client/`, `server/` and the tests there, which nothing used any
+   more.
+
+## Open
+
+- **Places by gates: all or none** (Giles, 14 December 2026). The gates
+  to Hainmoor and Nerathis have places of their own in the Places menu;
+  the gate to the palace shares "Catwalk". Recorded with the other
+  sites' cases in `world-wide-wad`'s design note; not yet decided.

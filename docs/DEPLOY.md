@@ -4,8 +4,10 @@ How this repository's build takes over `amagasa.gpjt.dev` from the one
 that has run there since 10 December 2026, built from the
 `world-wide-wad` repository.
 
-Status: **written on 14 December 2026 and not yet carried out.** What it
-rests on: the same steps, with other names, were carried out by Giles
+Status: **carried out by Giles on 14 December 2026**, who reports that
+it all looks solid. Which of the checks he ran is not recorded. One
+thing found: reading a service's log needs `sudo` (now in step 2). What
+the steps rested on when written: the same steps, with other names, were carried out by Giles
 for Hainmoor and for the palace (`docs/DEPLOY.md` in those repositories;
 confirmed on 13 and 14 December 2026), and worked. Step 1 here (install,
 build, the server's start command) was rehearsed on a developer's
@@ -63,7 +65,7 @@ The shape of the whole thing, and what each nginx must do, are in
    sudo systemctl daemon-reload
    sudo systemctl disable --now wwwad@amagasa
    sudo systemctl enable --now amagasa
-   journalctl -u amagasa -n 20
+   sudo journalctl -u amagasa -n 20
    ```
 
    The two cannot run at once: they want the same port. The log should
@@ -94,22 +96,25 @@ Then in a browser:
 
 ## Going back
 
-If anything is wrong, the old build is still on the VM, for as long as
-`scenes/amagasa` is still in `world-wide-wad` and `/opt/wwwad` has not
-been updated past that:
+This worked only until `/opt/wwwad` was next updated: the street was
+taken out of `world-wide-wad` on 14 December 2026, and a `git pull`
+there removes the old build's files. Until then:
 
 ```
 sudo systemctl disable --now amagasa
 sudo systemctl enable --now wwwad@amagasa
 ```
 
+After it, going back means an earlier commit of this repository
+("Updating", below, with `git checkout <commit>` in place of `git pull`).
+
 ## Afterwards, in `/opt/wwwad`
 
-The street was the last site served from `/opt/wwwad`. After this swap
-no service runs from that folder, and `wwwad@.service` has no instance
-left. Nothing needs doing about either straight away; what becomes of
-them is for when `world-wide-wad` is made the project's front door. The
-VM's nginx configuration is still that repository's `deploy/nginx.conf`.
+The street was the last site served from `/opt/wwwad`. No service runs
+from that folder now, and `wwwad@.service` has no instance left; how to
+clear what is left over is in `docs/DEPLOY.md` of `world-wide-wad`. The
+folder stays: the VM's nginx configuration is still that repository's
+`deploy/nginx.conf`.
 
 ## Updating
 

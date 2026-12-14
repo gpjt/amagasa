@@ -19,8 +19,9 @@ from there at `amagasa.gpjt.dev` on 10 December 2026. On 14 December
 wwwad-walk; the place itself is unchanged. Three portals lead out, to
 the Palazzo Lariano, Hainmoor and Nerathis, and each of those has a
 portal here. See `docs/DESIGN.md`; `docs/DEPLOY.md` is how this
-repository's build takes the old one's place on the server, which has
-not been done yet.
+repository's build took the old one's place on the server, which Giles
+did on 14 December 2026; the copy in `world-wide-wad` has since been
+removed.
 
 ## Commands
 
