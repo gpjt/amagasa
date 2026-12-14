@@ -37,10 +37,9 @@ npm run serve                       # build, then serve it on http://127.0.0.1:8
 `git pull` that changes `package.json`, run `npm install` before
 building.
 
-`npm run build` writes the portals for sites on ports of this machine
-(the palace on 8766, the moor on 8767, Nerathis on 8768);
-`WWWAD_SITES=deploy/sites.json npm run build` writes the deployed
-addresses. The page is built to `dist/index.html`, one file that works
+The portals lead to the other sites' real addresses, which are written
+in the source as a link's is in a page; so do those of a page built on
+a developer's machine. The page is built to `dist/index.html`, one file that works
 alone: opened with no server it is the same place, empty of other people.
 
 The signs are painted in Japanese when the device has a Japanese font

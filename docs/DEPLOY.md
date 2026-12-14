@@ -51,14 +51,13 @@ once").
    sudo -u wwwad -H bash
    cd /opt/amagasa
    npm ci --omit=dev
-   WWWAD_SITES=deploy/sites.json npm run build
+   npm run build
    uv sync --project node_modules/wwwad-core/server --no-dev
    exit
    ```
 
-   `WWWAD_SITES=deploy/sites.json` makes the portals lead to the other
-   sites' real addresses. (`.npmrc` here sets `allow-git=all`, which
-   npm 12 needs before it will fetch a git dependency.)
+   (`.npmrc` here sets `allow-git=all`, which npm 12 needs before it
+   will fetch a git dependency.)
 
 2. **Settings.** `/etc/wwwad/amagasa.env`:
 
@@ -136,7 +135,7 @@ sudo -u wwwad -H bash
 cd /opt/amagasa
 git pull
 npm ci --omit=dev
-WWWAD_SITES=deploy/sites.json npm run build
+npm run build
 uv sync --project node_modules/wwwad-core/server --no-dev
 exit
 ```
