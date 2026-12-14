@@ -1,0 +1,8 @@
+node_modules/
+dist/
+shots/
+.DS_Store
+
+# keys and lists of people never belong in the repo
+.env
+*.env

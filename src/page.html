@@ -15,7 +15,7 @@
   --line: rgba(245, 240, 228, 0.24); --lantern: #ffb347; --ink: #1d1104; color-scheme: dark;
   --type: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Avenir Next", "Segoe UI", system-ui, sans-serif; }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }      /* the page never scrolls, and a drag past its edge is not a gesture for the browser (see the touch listeners in walk/wwwad-walk.js) */
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }      /* the page never scrolls, and a drag past its edge is not a gesture for the browser (see the touch listeners in wwwad-walk.js, from the wwwad-walk repository) */
 body { background: linear-gradient(#120d26 0%, #2b1238 44%, #170d28 60%, #0a0814 100%); color: var(--paper); font: 500 15px/1.5 var(--type); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; opacity: 0; transition: opacity 1.2s ease; }
 body[data-ready] #view { opacity: 1; }
@@ -52,7 +52,7 @@ button:focus-visible { outline: 2px solid var(--lantern); outline-offset: 2px; }
 #swatches button { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--c); }
 #swatches button[aria-checked="true"] { border-color: var(--paper); box-shadow: 0 0 14px var(--c); }
 </style>
-<!-- The panel that asks for a name and a colour. The shared code (client/wwwad-visitors.js) moves it into the chat box and shows it when "Join in" is pressed. -->
+<!-- The panel that asks for a name and a colour. The shared code (wwwad-visitors.js in wwwad-core) moves it into the chat box and shows it when "Join in" is pressed. -->
 <div id="who" hidden>
   <label for="name">Your name, as others here will see it</label>
   <input id="name" type="text" maxlength="24" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Guest">
@@ -72,16 +72,16 @@ body[data-mode="walk"] .hud { display: flex; }
 @media (max-width: 350px) { [data-jp="0"] #mark { top: 100px; } } /* the buttons wrap onto two rows here */
 .chip { border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-weight: 700; font-size: 14px; }
 #fsBtn[aria-pressed="true"] { border-color: var(--lantern); }
-/* The Places menu, the hint, the fade and the joystick are laid out by walk/wwwad-walk.js. */
+/* The Places menu, the hint, the fade and the joystick are laid out by wwwad-walk.js, from the wwwad-walk repository. */
 #places { min-width: 12.5rem; }
 #places button { padding: 8px 12px; }
 body[data-net="on"] #hint, body[data-net="watch"] #hint { bottom: 62px; }
 /* Other visitors: a name over each head, and for a few seconds what they last said. Positioned by the script every frame. */
-/* Names over heads come from client/wwwad-visitors.js, which brings their layout. Here: the colours of what is said, and only while walking. */
+/* Names over heads come from wwwad-visitors.js in wwwad-core, which brings their layout. Here: the colours of what is said, and only while walking. */
 #labels { display: none; --wwwad-bubble: rgba(245, 240, 228, 0.93); --wwwad-bubble-text: var(--ink); }
 body[data-mode="walk"] #labels { display: block; }
 .wwwad-tag .wwwad-name { font-weight: 700; }
-/* Chat is the shared box from client/wwwad-chat.js, which brings its own layout. Here: only while walking. */
+/* Chat is the shared box from wwwad-chat.js in wwwad-core, which brings its own layout. Here: only while walking. */
 body:not([data-mode="walk"]) #chat { display: none; }
 /* Where the gate on the catwalk leads, shown as the visitor comes up to it. */
 #door { position: fixed; left: 50%; top: 62px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 7px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--lantern); font-size: 13px; font-weight: 700; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }

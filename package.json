@@ -1,0 +1,25 @@
+{
+  "name": "amagasa",
+  "private": true,
+  "description": "Amagasa Street: a rain-wet neon backstreet at night. A World-wide WAD site.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "npm run build && node --check dist/app.mjs",
+    "serve": "npm run build && node scripts/serve.cjs",
+    "smoke": "npm run check && node test/prod.cjs desktop",
+    "test:page": "node test/prod.cjs desktop && node test/prod.cjs touch && node test/live.cjs desktop && node test/live.cjs touch && node test/fail.cjs && node test/robust.cjs",
+    "test:walk": "node test/shot.cjs routes.json && node test/shot.cjs routes2.json",
+    "test:presence": "node test/presence.cjs",
+    "test:portal": "node test/portal.cjs",
+    "test": "npm run check && npm run test:page && npm run test:walk && npm run test:presence && npm run test:portal"
+  },
+  "dependencies": {
+    "three": "0.185.1",
+    "wwwad-core": "github:gpjt/wwwad-core#3dd3309296779e15c471a26493e17bb96db7697a818a7896501d79c837d56338",
+    "wwwad-walk": "github:gpjt/wwwad-walk#c1971b329470d6d7d63dd8ee712b58751e90e2361dd9a6a9d073f2a96dddcf28"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

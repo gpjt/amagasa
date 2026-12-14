@@ -1,0 +1,106 @@
+# Amagasa Street
+
+A rain-wet neon backstreet at night: a World-wide WAD site, built on
+`wwwad-core` and `wwwad-walk`. Read `docs/DESIGN.md` before changing
+anything: it says what the place is, how it is built, and what to know
+before editing it. The project's wider decisions are in `docs/DESIGN.md`
+of the `world-wide-wad` repository (decision 24 is why this repository
+exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
+
+## State of the repo
+
+- The scene is one of the project's first two. It was kept in
+  `world-wide-wad` and moved here with its history on 14 December 2026,
+  the last of the walking sites to move. Nothing about the place changed
+  in the move: the same street, the same walking routes. What
+  changed is where the shared code comes from (`node_modules`) and that
+  the tests are this repository's own.
+- `src/*.js` the scene, joined in name order; `src/page.html` the page.
+  `build.mjs` joins wwwad-core's client files, wwwad-walk and the scene
+  into `dist/index.html`. `place.json` is what the server is told about
+  the place. `scripts/serve.cjs` runs the server from wwwad-core.
+- If the Places change (`PLACES` in `src/90-player.js`), change
+  `place.json` too: the server uses that list to tell a menu jump from an
+  impossible move. `test/portal.cjs` checks that the two agree.
+- `test/`: `browser.cjs` is what the tests share. `prod.cjs` the page as
+  published; `live.cjs` the page running its own frame loop under real
+  input; `fail.cjs` what it says when it cannot start; `shot.cjs`
+  pictures and walking routes (`routes.json`, `routes2.json`);
+  `robust.cjs` the quality ladder, a resize and the sound button; `presence.cjs` two browsers
+  against core's real server; `portal.cjs` this side of the three
+  portals, with stand-ins for the other sites. They were adapted from
+  the tools in `world-wide-wad/test/`.
+- `docs/DEPLOY.md` and `deploy/amagasa.service`: how it is deployed at
+  `amagasa.gpjt.dev`.
+- **Not yet deployed from this repository.** The copy in `world-wide-wad`
+  (`scenes/amagasa`) is the one deployed, until Giles swaps them
+  (`docs/DEPLOY.md`); after that it is to be removed from there. Until
+  then, change the street here and not there. Since the move the tests
+  have run in headless Chromium only; before it, Giles and friends
+  walked the deployed street on desktops and phones.
+
+## Commands
+
+```
+npm run check       # build + syntax check
+npm test            # check, then test:page, test:walk, test:presence, test:portal
+npm run serve       # http://127.0.0.1:8765/
+node test/shot.cjs '{"shots":[{"out":"shots/look.jpg","place":1}]}'     # a picture, to be looked at
+```
+
+The tests assert: a failed check prints `FAIL` and the exit code is 1.
+They check behaviour, not appearance, so pictures still have to be looked
+at. Run browser tests one at a time: several software-rendered browsers
+at once make screenshots time out. They need a network connection for the
+page's web fonts (`NO_FONTS=1` tests the fallback instead).
+
+`test/routes.json` and `test/routes2.json` hold the expected end point of
+every leg of the walking routes. They were recorded from the scene as it
+stood on 7 December 2026, not written from design intent. If a
+deliberate change to geometry moves them, check the new routes by eye
+and then re-record with `RECORD=1 node test/shot.cjs <file>`. Never
+re-record just to make a failure go away.
+
+The tests also want a Japanese system font (`fc-list :lang=ja`): the
+street paints its signs in Japanese only when the device has one, and
+without one the Japanese signage goes untested.
+
+## Rules for working here
+
+- **Look at what you build.** A 3D scene cannot be reviewed by reading
+  code. After any visual change, render pictures with `test/shot.cjs` and
+  view them. After any change to geometry or colliders, run
+  `npm run test:walk`.
+- **The page works alone.** With the server unreachable it must still
+  load and be walkable, empty of other people.
+- **What is shared lives in its own repository.** Presence, chat, portal
+  links and the server are `wwwad-core`'s; walking is `wwwad-walk`'s.
+  Change them there, test them there, then pin this site to the new
+  commit: `npm install "git+ssh://git@github.com/gpjt/<repo>.git#<commit>"`
+  (editing the commit in `package.json` and running `npm install` keeps
+  the old one, because the lock file still names it). Do not keep a
+  private copy here. Rendering code is this site's own.
+- **Names and chat are untrusted text.** Never put them into `innerHTML`,
+  a shader or a URL without escaping. Use `wwwadCleanName`,
+  `wwwadCleanText` and `wwwadCleanColour` from core.
+- **Keys and people's addresses never go in the repo.** Do not ask Giles
+  to paste a secret into a conversation.
+- **A change to the protocol is a design decision**, made in core and
+  raised with Giles first.
+- No real brands, people or copied artwork. Paint textures in code by
+  default. The three pictures in `src/` are the views through the
+  portals, rendered from the other sites' own scenes; `build.mjs` says
+  how each is remade.
+- One required runtime dependency: three.js 0.185.1 from jsDelivr. The
+  web font (Zen Maru Gothic, from Google Fonts) is optional: the page
+  must work and look acceptable without it.
+- Phones matter as much as desktops. Test touch as well as keyboard and
+  mouse.
+
+## Owner preferences
+
+- Giles reviews design decisions. If a change contradicts the design
+  note, stop and raise it; do not quietly redesign.
+- Say what a claim rests on: read in the source, shown by a test,
+  documented, or only plausible.
+- Commit or push only when asked. Commit directly to `main`.

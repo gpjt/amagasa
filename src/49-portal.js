@@ -10,10 +10,10 @@
 // Lights run along the ground toward each.
 //
 // Walking into one navigates the browser to that site, as clicking a link
-// would (client/wwwad-links.js). The links are written once, here.
+// would (wwwad-links.js in wwwad-core). The links are written once, here.
 // ===========================================================================
 
-// Where each portal leads comes from WWWAD_SITES, written into the page when it is built (scripts/sites.mjs): the other sites' ports on this machine by default, their real addresses for the deployed build.
+// Where each portal leads comes from WWWAD_SITES, written into the page when it is built (build.mjs): the other sites' ports on this machine by default, their real addresses for the deployed build.
 const PORTAL_HREF = TEST && TEST.portalHref ? (typeof TEST.portalHref === 'string' ? { palazzo: TEST.portalHref } : TEST.portalHref) : {};
 // A gate: the middle of its sill (x, y, z), the way a visitor walks into it (dx, dz), its opening (w by h), the colour of
 // what comes through (glow for the lamps, day for the field; dim turns the lamps down, con raises the picture's contrast), how much mist is in the doorway, and its link: label, href, where to arrive there, and the Place here that is just outside it.
@@ -123,7 +123,7 @@ function portalFrame() {
   }
   portalWays.frame(near, through);
 }
-// What happens on walking in is the shared code's (client/wwwad-links.js); this is what it needs from the street.
+// What happens on walking in is the shared code's (wwwad-links.js in wwwad-core); this is what it needs from the street.
 const portalWays = wwwadPortals({
   sign: document.getElementById('door'),
   identity: () => net.identity(),

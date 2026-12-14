@@ -1,0 +1,33 @@
+# Amagasa Street, as a service of its own on the VM that runs the World-wide WAD sites. It takes the place of
+# wwwad@amagasa, which ran the street from the world-wide-wad repository, on the same port and with the same settings file.
+# Install as /etc/systemd/system/amagasa.service, then:
+#
+#   systemctl enable --now amagasa
+#
+# It reads its settings from /etc/wwwad/amagasa.env. See docs/DEPLOY.md.
+
+[Unit]
+Description=World-wide WAD site: amagasa
+After=network.target
+
+[Service]
+User=wwwad
+Group=wwwad
+WorkingDirectory=/opt/amagasa
+# PORT and the WWWAD_ settings (the Google keys, the session secret, the list of allowed
+# emails, the site's public address).
+EnvironmentFile=/etc/wwwad/amagasa.env
+# The server is wwwad-core's, which `npm ci` puts in node_modules and `uv sync` installs there.
+# It listens on 127.0.0.1 only, which is the default: nginx on this machine is the way in.
+ExecStart=/opt/amagasa/node_modules/wwwad-core/server/.venv/bin/wwwad-server --place place.json --page dist/index.html --port ${PORT}
+Restart=on-failure
+RestartSec=2
+
+# The server needs to read its own files and nothing else.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
