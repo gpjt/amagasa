@@ -18,10 +18,8 @@ from there at `amagasa.gpjt.dev` on 10 December 2026. On 14 December
 2026 it was moved here, with its history, and rebuilt on wwwad-core and
 wwwad-walk; the place itself is unchanged. Three portals lead out, to
 the Palazzo Lariano, Hainmoor and Nerathis, and each of those has a
-portal here. See `docs/DESIGN.md`; `docs/DEPLOY.md` is how this
-repository's build took the old one's place on the server, which Giles
-did on 14 December 2026; the copy in `world-wide-wad` has since been
-removed.
+portal here. See `docs/DESIGN.md`; `docs/DEPLOY.md` is how it is
+deployed, at `amagasa.gpjt.dev`.
 
 ## Commands
 

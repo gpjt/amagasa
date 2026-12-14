@@ -8,7 +8,7 @@ overhead, and koi swim in the air. Other visitors are hooded figures,
 each under an umbrella of hard light in their own colour.
 
 It is a World-wide WAD site. The project's decisions are recorded in
-`docs/DESIGN.md` of the `world-wide-wad` repository, by number; this note
+`DESIGN.md` of the `world-wide-wad` repository, by number; this note
 is about this place only.
 
 ## Where it came from

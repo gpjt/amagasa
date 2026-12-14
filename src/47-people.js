@@ -6,7 +6,7 @@
 // one of domes, each figure lit from the same lamps as the walls around it.
 //
 // The street has no people of its own. If it is to have any, they will be bots
-// that connect to the server like anyone else (see docs/DESIGN.md).
+// that connect to the server like anyone else (milestone 6 in the world-wide-wad repository's DESIGN.md).
 // ===========================================================================
 
 const VISITOR_MAX = 32;                                    // how many visitors from the network are drawn at once

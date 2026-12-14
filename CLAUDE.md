@@ -3,7 +3,7 @@
 A rain-wet neon backstreet at night: a World-wide WAD site, built on
 `wwwad-core` and `wwwad-walk`. Read `docs/DESIGN.md` before changing
 anything: it says what the place is, how it is built, and what to know
-before editing it. The project's wider decisions are in `docs/DESIGN.md`
+before editing it. The project's wider decisions are in `DESIGN.md`
 of the `world-wide-wad` repository (decision 24 is why this repository
 exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
 
@@ -32,7 +32,8 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   need of the page. Until 14 December 2026 this repository had its own
   copies. A fix to a tool is made in its library, and this site pinned
   to the new commit.
-- `docs/DEPLOY.md` and `deploy/amagasa.service`: how it is deployed at
+- `docs/DEPLOY.md`, `deploy/amagasa.service` and `deploy/nginx.conf` (this
+  site's part of the web server's configuration): how it is deployed at
   `amagasa.gpjt.dev`.
 - Deployed from this repository by Giles on 14 December 2026, who
   reports that it all looks solid. The copy in `world-wide-wad` was then
