@@ -2,9 +2,9 @@
 // (In world-wide-wad this was the one test that was the street's alone: the other scenes there had no quality ladder.)
 //   node test/robust.cjs
 const path = require('path');
-const { sceneArg, launch, serve, watch, checker } = require('./browser.cjs');
+const { site, launch, serve, watch, checker } = require('wwwad-core/test/tools/browser.cjs');
 (async () => {
-  const scene = sceneArg();
+  const scene = site();
   const browser = await launch();
   const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
   const page = await ctx.newPage(); const errs = [];

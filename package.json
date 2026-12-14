@@ -6,18 +6,19 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "npm run build && node --check dist/app.mjs",
-    "serve": "npm run build && node scripts/serve.cjs",
-    "smoke": "npm run check && node test/prod.cjs desktop",
-    "test:page": "node test/prod.cjs desktop && node test/prod.cjs touch && node test/live.cjs desktop && node test/live.cjs touch && node test/fail.cjs && node test/robust.cjs",
-    "test:walk": "node test/shot.cjs routes.json && node test/shot.cjs routes2.json",
-    "test:presence": "node test/presence.cjs",
-    "test:portal": "node test/portal.cjs",
-    "test": "npm run check && npm run test:page && npm run test:walk && npm run test:presence && npm run test:portal"
+    "serve": "npm run build && node node_modules/wwwad-core/scripts/serve.cjs --port 8765",
+    "smoke": "npm run check && node node_modules/wwwad-walk/test/tools/prod.cjs desktop",
+    "test:page": "node node_modules/wwwad-walk/test/tools/prod.cjs desktop && node node_modules/wwwad-walk/test/tools/prod.cjs touch && node node_modules/wwwad-walk/test/tools/live.cjs desktop && node node_modules/wwwad-walk/test/tools/live.cjs touch && node node_modules/wwwad-core/test/tools/fail.cjs && node test/robust.cjs",
+    "test:walk": "node node_modules/wwwad-core/test/tools/shot.cjs routes.json && node node_modules/wwwad-core/test/tools/shot.cjs routes2.json",
+    "test:presence": "node node_modules/wwwad-walk/test/tools/presence.cjs",
+    "test:portal": "node node_modules/wwwad-walk/test/tools/portal.cjs",
+    "test": "npm run check && npm run test:page && npm run test:walk && npm run test:presence && npm run test:portal",
+    "shot": "node node_modules/wwwad-core/test/tools/shot.cjs"
   },
   "dependencies": {
     "three": "0.185.1",
-    "wwwad-core": "github:gpjt/wwwad-core#3dd3309296779e15c471a26493e17bb96db7697a818a7896501d79c837d56338",
-    "wwwad-walk": "github:gpjt/wwwad-walk#c1971b329470d6d7d63dd8ee712b58751e90e2361dd9a6a9d073f2a96dddcf28"
+    "wwwad-core": "github:gpjt/wwwad-core#06314d81dc2760d42a56dcd5eb8384ccc7818ae532bbfb7eaba23cadca86bc7e",
+    "wwwad-walk": "github:gpjt/wwwad-walk#1ed953ef8c35c18fa6d9a6eae0622491c06eef31b413f45434c4122426f16f07"
   },
   "devDependencies": {
     "playwright": "1.65.2"

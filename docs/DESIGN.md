@@ -43,6 +43,14 @@ apart from comments and two test hooks; its walking routes
    standing in for the other three sites. No test anywhere walks a
    browser from one real site into another.
 
+**Since then (14 December 2026):** the copied test tools are gone from
+this repository. They are shared: wwwad-core's `test/tools/` and
+wwwad-walk's, run from `node_modules` and told about this site by
+`test/site.cjs`. The checks are the ones the copies made, by name, apart
+from two in the published-page test that were each split in two. What
+the tools need of a page is now written down, in each library's
+`docs/TESTING.md`.
+
 ## The files
 
 Test flag `window.__SCENE_TEST__`; served on port 8765. No lights at
@@ -125,7 +133,7 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
   December 2026. Nothing states the intent, so they guard against change
   but do not prove that every blocked leg was meant to be blocked.
 - The Japanese signage is drawn only on a machine with a Japanese font;
-  pass `"cfg": {"noJP": true}` to `shot.cjs` to see the Latin wording.
+  pass `"cfg": {"noJP": true}` to `npm run shot` to see the Latin wording.
 - Never measured: frame rate on any particular device.
 
 - Deployed from this repository: Giles swapped the services by
