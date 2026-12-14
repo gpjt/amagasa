@@ -29,6 +29,7 @@ include it the same day, and reports that it went smoothly.
 | Port | 8765, on `127.0.0.1` |
 | Settings | `/etc/wwwad/amagasa.env` |
 | nginx | `/etc/nginx/wwwad/amagasa.conf`, from `deploy/nginx.conf` |
+| Bot | service `amagasa-echo`, from `deploy/amagasa-echo.service`; key in `/etc/wwwad/amagasa-echo.env`; listed in `/etc/wwwad/amagasa-bots.txt` |
 
 It runs as the user `wwwad`. Its server is `wwwad-core`'s, which
 `npm ci` fetches at the commit `package.json` names.
@@ -105,6 +106,61 @@ once").
    https://amagasa.gpjt.dev/auth/google/callback
    ```
 
+## The bot
+
+A bot stands behind the counter of the noodle bar and repeats what is
+said to it: wwwad-core's echo bot (`docs/BOTS.md` there), run as a
+service of its own, `amagasa-echo`. Added on 14 December 2026. **These
+steps have not been carried out.** What they rest on: `test/bot.cjs`
+here starts the bot with the settings in the service file, against the
+real server, and talks to it; nothing has tried the service itself.
+
+1. **A key, and the name the bot goes by.** This makes a key and writes
+   it to the two files that need it, without showing it. Change `Echo`
+   to whatever the bot should be called (24 characters at most):
+
+   ```
+   KEY=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
+   echo "Echo: $KEY" | sudo tee /etc/wwwad/amagasa-bots.txt > /dev/null
+   echo "WWWAD_BOT_KEY=$KEY" | sudo tee /etc/wwwad/amagasa-echo.env > /dev/null
+   unset KEY
+   sudo chown root:wwwad /etc/wwwad/amagasa-bots.txt /etc/wwwad/amagasa-echo.env
+   sudo chmod 640 /etc/wwwad/amagasa-bots.txt /etc/wwwad/amagasa-echo.env
+   ```
+
+2. **Tell the street's server where its list of bots is**, and restart
+   it (after "Updating", below, if this is the first time: the server
+   must be the one that knows about bots):
+
+   ```
+   echo "WWWAD_ALLOWED_BOTS=/etc/wwwad/amagasa-bots.txt" | sudo tee -a /etc/wwwad/amagasa.env > /dev/null
+   sudo systemctl restart amagasa
+   sudo journalctl -u amagasa -n 5
+   ```
+
+   The log should say that bots are let in by the keys in that file.
+
+3. **The bot's service.**
+
+   ```
+   sudo cp /opt/amagasa/deploy/amagasa-echo.service /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now amagasa-echo
+   sudo journalctl -u amagasa-echo -n 5
+   ```
+
+   The log should say `Echo is standing at -5.9, 0, -17.5`, with
+   whatever name was chosen.
+
+Then in a browser: Places, "Noodle counter". A figure stands behind the
+counter with **BOT** beside its name. Signed in and joined, say
+something: it repeats it, with your name in front. From further off,
+begin with its name: "Echo, hello".
+
+To rename it, change the name in `/etc/wwwad/amagasa-bots.txt` and
+restart the bot (`sudo systemctl restart amagasa-echo`). To take it
+away: `sudo systemctl disable --now amagasa-echo`.
+
 ## Checking it
 
 From anywhere:
@@ -160,4 +216,12 @@ To go back to an earlier build, do the same with
 `git checkout <commit>` in place of `git pull`.
 
 If `deploy/nginx.conf` or `deploy/amagasa.service` has changed, copy it
-again as in steps 3 and 4.
+again as in steps 3 and 4. After an update that changed `package.json`
+or `deploy/amagasa-echo.service`, restart the bot too, so that it runs
+the new code:
+
+```
+sudo cp /opt/amagasa/deploy/amagasa-echo.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl restart amagasa-echo
+```

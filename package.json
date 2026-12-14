@@ -12,12 +12,13 @@
     "test:walk": "node node_modules/wwwad-core/test/tools/shot.cjs routes.json && node node_modules/wwwad-core/test/tools/shot.cjs routes2.json",
     "test:presence": "node node_modules/wwwad-walk/test/tools/presence.cjs",
     "test:portal": "node node_modules/wwwad-walk/test/tools/portal.cjs",
-    "test": "npm run check && npm run test:page && npm run test:walk && npm run test:presence && npm run test:portal",
-    "shot": "node node_modules/wwwad-core/test/tools/shot.cjs"
+    "shot": "node node_modules/wwwad-core/test/tools/shot.cjs",
+    "test:bot": "node test/bot.cjs",
+    "test": "npm run check && npm run test:page && npm run test:walk && npm run test:presence && npm run test:portal && npm run test:bot"
   },
   "dependencies": {
     "three": "0.185.1",
-    "wwwad-core": "github:gpjt/wwwad-core#1f1c79ab318cd3e229602f8ac28685936195f69dcb730c0dce2506d86597b840",
+    "wwwad-core": "github:gpjt/wwwad-core#9dc4cfda0a06cd2ee0f6fc6b77dd43a7b965293871e9e919aa4ac424456ea110",
     "wwwad-walk": "github:gpjt/wwwad-walk#2b2777403721668097e1e7c0251f720ab94f2098cc5ec9bb87d987b4fb747cc1"
   },
   "devDependencies": {

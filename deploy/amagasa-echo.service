@@ -1,0 +1,35 @@
+# The street's bot: wwwad-core's echo bot, standing behind the noodle counter. Install as
+# /etc/systemd/system/amagasa-echo.service, then:
+#
+#   systemctl daemon-reload
+#   systemctl enable --now amagasa-echo
+#
+# It reads its key from /etc/wwwad/amagasa-echo.env (WWWAD_BOT_KEY=...). The same key, with the
+# name the bot goes by, is in the street's list of bots. See docs/DEPLOY.md, "The bot".
+
+[Unit]
+Description=World-wide WAD bot: the echo bot on Amagasa Street
+After=network.target amagasa.service
+
+[Service]
+User=wwwad
+Group=wwwad
+WorkingDirectory=/opt/amagasa
+EnvironmentFile=/etc/wwwad/amagasa-echo.env
+# It talks to the street's server on this machine directly, not out through the web server.
+# --at is behind the counter of the noodle bar, between the counter and the stock pots, and
+# --yaw 270 faces the street. --near 4.5 reaches the stools and the "Noodle counter" place,
+# and stops short of the middle of the street. test/bot.cjs reads this line and tries it.
+ExecStart=/usr/bin/node node_modules/wwwad-core/bots/echo.cjs --url ws://127.0.0.1:8765/ws --at -5.9,0,-17.5 --yaw 270 --near 4.5 --colour "#ffb02e"
+# The bot keeps trying by itself while the street's server is away; this is for if it stops.
+Restart=always
+RestartSec=5
+
+# It needs to read its own files and nothing else.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

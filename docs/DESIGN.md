@@ -152,6 +152,30 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
    `client/`, `server/` and the tests there, which nothing used any
    more.
 
+## The bot
+
+Since 14 December 2026 the street has a bot: wwwad-core's echo bot,
+standing behind the counter of the noodle bar at (-5.9, 0, -17.5),
+facing the street. It repeats what is said by anyone within 4.5 m, which
+takes in the stools and the "Noodle counter" place and stops short of
+the middle of the street, and what is said to it by name from anywhere.
+It is the project's first bot (milestone 6; decision 27 in
+`world-wide-wad`'s design note), put here to show what one is.
+
+- Nothing in `src/` knows about it. It is a visitor like any other, and
+  is drawn as one, umbrella and all, though it stands under a roof.
+  Core's page code puts **BOT** beside its name. `dress` and `draw` are
+  told `bot: true` if the street should ever draw bots differently.
+- Its settings are the `ExecStart` line of
+  `deploy/amagasa-echo.service`, and `test/bot.cjs` reads that line, so
+  what is tested is what is deployed. Its name and key are not in this
+  repository: the owner sets them on the machine (`docs/DEPLOY.md`).
+- It stands on the kitchen floor, where visitors cannot walk: the
+  counter's collider keeps them out. The server does not know about
+  walls, so nothing but the service file keeps the bot there.
+- Friends talking to each other at the counter will be repeated by it.
+  That is what an echo bot does; a bot with more sense is for later.
+
 ## Open
 
 Nothing at present.
