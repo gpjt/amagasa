@@ -19,9 +19,9 @@ const PORTAL_HREF = TEST && TEST.portalHref ? (typeof TEST.portalHref === 'strin
 // what comes through (glow for the lamps, day for the field; dim turns the lamps down, con raises the picture's contrast), how much mist is in the doorway, and its link: label, href, where to arrive there, and the Place here that is just outside it.
 const GATES = [
   { key: 'palazzo', x: -3.6, y: 4.4, z: 69.72, dx: 0, dz: 1, w: 1.24, h: 2.55, glow: '#ffd9a0', day: [1.0, 0.8, 0.52], mist: 0.6, gain: 0.72,       // across the walkway, just short of the railing at its end
-    label: 'the Palazzo', href: PORTAL_HREF.palazzo || WWWAD_SITES.palazzo, arrive: 'amagasa-door', back: 'Catwalk' },
+    label: 'the Palazzo', href: PORTAL_HREF.palazzo || WWWAD_SITES.palazzo, arrive: 'amagasa-door', back: 'Palazzo gate' },
   { key: 'hainmoor', x: 30.2, y: 0, z: -38.7, dx: 1, dz: 0, w: 1.24, h: 2.55, glow: '#cfdcdc', day: [0.5, 0.57, 0.57], mist: 0.55, gain: 0.8, con: 1.9, fill: 1.3, fog: true, signUp: 0.95, dim: 0.5,       // across the end of the drinking alley, in front of the machines on its back wall
-    label: 'Hainmoor', href: PORTAL_HREF.hainmoor || WWWAD_SITES.hainmoor, arrive: 'barrow-chamber', back: 'Hainmoor gate' },
+    label: 'Hainmoor', href: PORTAL_HREF.hainmoor || WWWAD_SITES.hainmoor, arrive: 'amagasa-gate', back: 'Hainmoor gate' },
   { key: 'nerathis', x: SW + 12.2, y: 0.02, z: 14.5, dx: 1, dz: 0, w: 1.24, h: 2.55, glow: '#8ff0e6', day: [0.3, 0.85, 0.8], mist: 0.45, gain: 0.95, blind: true, run: 4.4,       // against the back wall of the arcade, in a gap in its row of machines; blind: there is a wall behind it
     label: 'Nerathis', href: PORTAL_HREF.nerathis || WWWAD_SITES.nerathis, arrive: 'amagasa-door', back: 'Nerathis gate' },
 ];

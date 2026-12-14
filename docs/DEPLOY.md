@@ -120,9 +120,11 @@ Then in a browser:
 1. The page loads and you are walking on the street. If you were signed in
    and had joined in before, you are a denizen again without being asked.
 2. See yourself from a second browser; say something.
-3. Walk through each of the three portals (Places has an entry by each:
-   "Catwalk", "Hainmoor gate", "Nerathis gate"), and come back
-   through the portal that leads back from each site.
+3. Walk through each of the three portals, and come back through the
+   portal that leads back from each site. They are not in the Places
+   menu: the gate to the palace is at the far end of the catwalk, the
+   one to Hainmoor at the end of the drinking alley, and the one to
+   Nerathis at the back of the game arcade.
 4. On a phone: walk, look, and open the chat.
 
 ## Updating

@@ -13,14 +13,18 @@ const PLACES = [   // name, x, z, heading (0 = up the street toward the railway,
   ['Big screen', 0, 85.5, 180, 15],
   ['Hainmoor gate', 27.6, -38.7, 90, 4],                   // at the end of the drinking alley with the gate to the moor behind, as if having stepped out of it
   ['Nerathis gate', 14.6, 14.5, 90, 0],                    // in the arcade with the gate to Nerathis behind, facing the street
+  ['Palazzo gate', -3.6, 67.2, 0, 0],                      // on the catwalk with the gate to the palace behind, looking back along the walkway
 ];
+// Places by portals are left out of the Places menu, so that portals are found by walking. They are still places: the site at
+// the other end of each portal asks for its one by name, and place.json lists them all.
+const OFF_MENU = ['Hainmoor gate', 'Nerathis gate', 'Palazzo gate'];
 
 const walker = wwwadWalk({
   view: canvas, camera, colliders, floors, reduced: REDUCED, test: !!TEST,
   body: { radius: 0.36, step: 0.5, drop: 0.95, eye: 1.66 }, speed: { walk: 2.6, run: 5.4 }, start: { x: 0.6, z: 58, yaw: 0 },
   ground(x, z, y) { const g = floorAt(x, z, y); return g === -Infinity ? 0 : g; },       // for putting the visitor somewhere: the floor there
   stand: (x, z, y) => standAt(x, z, y),                    // for walking: only where the whole body has floor under it
-  places: PLACES,
+  places: PLACES, offMenu: OFF_MENU,
   elements: { placesBtn: $('placesBtn'), places: $('places'), fsBtn: $('fsBtn'), hint: $('hint'), fade: $('fade'), joy: $('joy'), knob: $('knob') },
   alsoButtons: [$('soundBtn')],
   canChat: () => net.present, openChat: () => net.chat.open(),

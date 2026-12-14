@@ -112,7 +112,11 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
   the picture of the street that the palace shows is made here).
 - **A gate names the place it leads back to** (`back` in `GATES`), and
   each other site's portal here asks for that place by name
-  (`#arrive=catwalk`, `#arrive=hainmoor-gate`, `#arrive=nerathis-gate`).
+  (`#arrive=palazzo-gate`, `#arrive=hainmoor-gate`, `#arrive=nerathis-gate`).
+  Those three places are left out of the Places menu (`OFF_MENU` in
+  `src/90-player.js`), so that the gates are found by walking: decision
+  25 in `world-wide-wad`'s design note, 14 December 2026. Until then the
+  gate to the palace had no place of its own and shared "Catwalk".
   Renaming one of those three places breaks the way in from another
   site, which no test here can see.
 - All signage is invented: no real brands.
@@ -150,7 +154,4 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 
 ## Open
 
-- **Places by gates: all or none** (Giles, 14 December 2026). The gates
-  to Hainmoor and Nerathis have places of their own in the Places menu;
-  the gate to the palace shares "Catwalk". Recorded with the other
-  sites' cases in `world-wide-wad`'s design note; not yet decided.
+Nothing at present.
