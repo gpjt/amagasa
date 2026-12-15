@@ -13,8 +13,7 @@
     "test:presence": "node node_modules/wwwad-walk/test/tools/presence.cjs",
     "test:portal": "node node_modules/wwwad-walk/test/tools/portal.cjs",
     "shot": "node node_modules/wwwad-core/test/tools/shot.cjs",
-    "test:bot": "node test/bot.cjs",
-    "test": "npm run check && npm run test:page && npm run test:walk && npm run test:presence && npm run test:portal && npm run test:bot"
+    "test": "npm run check && npm run test:page && npm run test:walk && npm run test:presence && npm run test:portal"
   },
   "dependencies": {
     "three": "0.185.1",

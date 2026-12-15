@@ -152,37 +152,23 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
    `client/`, `server/` and the tests there, which nothing used any
    more.
 
-## The bot
+## Bots
 
-**To move out of this repository** (decision 29 in `world-wide-wad`'s
-design note, 15 December 2026): a site's repository holds nothing about
-a bot. The service file, the deploy steps and `test/bot.cjs` stay here
-only until a bot's repository exists to take them. Add nothing more
-about bots here.
+This repository holds nothing about a bot (decision 29 in
+`world-wide-wad`'s design note, 15 December 2026). A bot is a visitor
+like any other: nothing in `src/` knows about one, it is drawn as a
+visitor is, umbrella and all, and core's page code puts **BOT** beside
+its name. `dress` and `draw` are told `bot: true` if the street should
+ever draw bots differently. What lets a bot in is a line in the list of
+bots on the machine the street runs on, which is the owner's to keep.
 
-Since 14 December 2026 the street has a bot: wwwad-core's echo bot,
-standing behind the counter of the noodle bar at (-5.9, 0, -17.5),
-facing the street. It repeats what is said by anyone within 4.5 m, which
-takes in the stools and the "Noodle counter" place and stops short of
-the middle of the street, and what is said to it by name from anywhere.
-It is the project's first bot (milestone 6; decision 27 in
-`world-wide-wad`'s design note), put here to show what one is.
-
-- Nothing in `src/` knows about it. It is a visitor like any other, and
-  is drawn as one, umbrella and all, though it stands under a roof.
-  Giles, 15 December 2026: left so until avatars are thought about
-  ("Someday, maybe" in `world-wide-wad`'s design note).
-  Core's page code puts **BOT** beside its name. `dress` and `draw` are
-  told `bot: true` if the street should ever draw bots differently.
-- Its settings are the `ExecStart` line of
-  `deploy/amagasa-echo.service`, and `test/bot.cjs` reads that line, so
-  what is tested is what is deployed. Its name and key are not in this
-  repository: the owner sets them on the machine (`docs/DEPLOY.md`).
-- It stands on the kitchen floor, where visitors cannot walk: the
-  counter's collider keeps them out. The server does not know about
-  walls, so nothing but the service file keeps the bot there.
-- Friends talking to each other at the counter will be repeated by it.
-  That is what an echo bot does; a bot with more sense is for later.
+From 14 to 15 December 2026 this repository had wwwad-core's echo bot
+behind the noodle counter, with a service file, deploy steps and a test
+(`test/bot.cjs`) of its own: the project's first bot (milestone 6).
+They were removed on 15 December 2026, when Ivo (`gpjt/ivo-bot`) took
+its place at the counter from his own repository. Nothing here tests
+that the spot a bot is told to stand on still makes sense on the
+street; decision 29 accepted that.
 
 ## Open
 

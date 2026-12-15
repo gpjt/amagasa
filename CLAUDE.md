@@ -32,11 +32,10 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   need of the page. Until 14 December 2026 this repository had its own
   copies. A fix to a tool is made in its library, and this site pinned
   to the new commit.
-- `deploy/amagasa-echo.service` runs wwwad-core's echo bot behind the
-  noodle counter, and `test/bot.cjs` tests the bot with that file's
-  settings: change where it stands in the service file, then run
-  `npm run test:bot` and look at `shots/bot.jpg`. The bot's name and key
-  are set on the machine and are never in this repository.
+- Nothing about a bot is here (decision 29 in `world-wide-wad`'s design
+  note). A bot has a repository of its own, and what lets it in is a
+  line in the list of bots on the machine. Do not add bot code, service
+  files or tests to this repository.
 - `docs/DEPLOY.md`, `deploy/amagasa.service` and `deploy/nginx.conf` (this
   site's part of the web server's configuration): how it is deployed at
   `amagasa.gpjt.dev`.
