@@ -154,6 +154,12 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 
 ## The bot
 
+**To move out of this repository** (decision 29 in `world-wide-wad`'s
+design note, 15 December 2026): a site's repository holds nothing about
+a bot. The service file, the deploy steps and `test/bot.cjs` stay here
+only until a bot's repository exists to take them. Add nothing more
+about bots here.
+
 Since 14 December 2026 the street has a bot: wwwad-core's echo bot,
 standing behind the counter of the noodle bar at (-5.9, 0, -17.5),
 facing the street. It repeats what is said by anyone within 4.5 m, which
