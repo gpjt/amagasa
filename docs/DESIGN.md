@@ -164,6 +164,8 @@ It is the project's first bot (milestone 6; decision 27 in
 
 - Nothing in `src/` knows about it. It is a visitor like any other, and
   is drawn as one, umbrella and all, though it stands under a roof.
+  Giles, 15 December 2026: left so until avatars are thought about
+  ("Someday, maybe" in `world-wide-wad`'s design note).
   Core's page code puts **BOT** beside its name. `dress` and `draw` are
   told `bot: true` if the street should ever draw bots differently.
 - Its settings are the `ExecStart` line of
