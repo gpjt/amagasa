@@ -82,7 +82,7 @@ without one the Japanese signage goes untested.
 - **What is shared lives in its own repository.** Presence, chat, portal
   links and the server are `wwwad-core`'s; walking is `wwwad-walk`'s.
   Change them there, test them there, then pin this site to the new
-  commit: `npm install "git+ssh://git@github.com/gpjt/<repo>.git#<commit>"`
+  commit: `npm install "git+https://github.com/gpjt/<repo>.git#<commit>"`
   (editing the commit in `package.json` and running `npm install` keeps
   the old one, because the lock file still names it). Do not keep a
   private copy here. Rendering code is this site's own.
