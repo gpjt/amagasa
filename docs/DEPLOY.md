@@ -110,10 +110,10 @@ once").
 
 A bot stands behind the counter of the noodle bar and repeats what is
 said to it: wwwad-core's echo bot (`docs/BOTS.md` there), run as a
-service of its own, `amagasa-echo`. Added on 14 December 2026. **These
-steps have not been carried out.** What they rest on: `test/bot.cjs`
-here starts the bot with the settings in the service file, against the
-real server, and talks to it; nothing has tried the service itself.
+service of its own, `amagasa-echo`. Added on 14 December 2026. Giles
+carried these steps out and confirmed the bot working on 15 December
+2026. `test/bot.cjs` here starts the bot with the settings in the
+service file, against the real server, and talks to it.
 
 1. **A key, and the name the bot goes by.** This makes a key and writes
    it to the two files that need it, without showing it. Change `Echo`
