@@ -92,8 +92,9 @@ without one the Japanese signage goes untested.
   to paste a secret into a conversation.
 - **A change to the protocol is a design decision**, made in core and
   raised with Giles first.
-- No real brands, people or copied artwork. Paint textures in code by
-  default. The three pictures in `src/` are the views through the
+- No real brands, people or copied artwork. At present, textures
+  are painted in code; a picture of our own (a photograph Giles took,
+  say) may be used where it is the better way (decision 17). The three pictures in `src/` are the views through the
   portals, rendered from the other sites' own scenes; `build.mjs` says
   how each is remade.
 - One required runtime dependency: three.js 0.185.1 from jsDelivr. The
