@@ -29,6 +29,10 @@ checked: "How the pictures were brought out of the page", near the
 end, is the record. "Installing", as it stands with those pieces in
 it, has not been followed from nothing.
 
+A fourth picture, for the gate to Tallowwick, went out the same
+evening by "Updating" alone: nginx serves the folder, so a new file in
+it needs nothing done to nginx.
+
 ## What it is
 
 | | |

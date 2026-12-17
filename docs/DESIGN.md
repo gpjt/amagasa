@@ -326,9 +326,15 @@ street from the day it was made; this is the way back.
   compared: the three looked at closely (the big screen, the shrine
   alley and the far end of the market) differ only in where the rain
   falls, and the other nine were compared by number only, which cannot
-  tell rain from anything else. **Not checked:** on a real phone or
-  desktop; the journey to the real Tallowwick and back, which no test
-  here makes.
+  tell rain from anything else.
+- The same, deployed (`471c7b2`, 17 December 2026, by the ordinary
+  update, with nothing to change in nginx): Giles went through the
+  gate to the real Tallowwick and back, and reports that it all works
+  and looks as it should. On which devices is not recorded. Coming
+  back, he was put at "The street" and not by the gate, as expected
+  ("Open", 1). From another machine: the public page is the one built
+  from that commit, and a headless browser got all four pictures, the
+  new one sent by nginx like the rest.
 
 ## Done since the move
 
@@ -344,6 +350,7 @@ street from the day it was made; this is the way back.
    (`docs/DEPLOY.md` has the record).
 4. A fourth gate, to Tallowwick (17 December 2026): "The gate to
    Tallowwick", above. With it the site moved to wwwad-core `d974173`.
+   Deployed the same day.
 
 ## Bots
 
@@ -367,7 +374,10 @@ street; decision 29 accepted that.
 
 1. Tallowwick's portal to this street asks for "The street", not for
    the place by the gate that leads back ("Tallowwick gate",
-   `#arrive=tallowwick-gate`). That is a change in `gpjt/tallowwick`.
+   `#arrive=tallowwick-gate`). That is a change in `gpjt/tallowwick`,
+   which Giles is passing to the agent that keeps it (17 December
+   2026). Until it is made and deployed there, a visitor coming back
+   from Tallowwick starts at "The street".
 2. With nginx's `proxy_buffering` on, which the machine has had since
    17 December 2026 (`docs/DEPLOY.md`), chat between two signed-in
    visitors has not been reported on. Signing out and in works

@@ -57,6 +57,11 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   had served a site's files by wwwad-core's lines. `docs/DEPLOY.md`
   has the record of it, and of nginx's `proxy_buffering` being turned
   on for the machine the same day.
+- A fourth gate, to Tallowwick, was built and deployed the same day
+  (`docs/DESIGN.md`, "The gate to Tallowwick"). Giles went through it
+  and back on the deployed site and reports that it works and looks
+  right. Tallowwick's own portal still sends visitors to "The street",
+  not to the place by that gate: a change for Tallowwick's repository.
 
 ## Commands
 
