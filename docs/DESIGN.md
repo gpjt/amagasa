@@ -70,9 +70,10 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 - `47-people.js` the instanced figure a visitor is drawn as (the street
   has no people of its own)
 - `48-flyers.js` drones and a patrol craft with searchlights
-- `49-portal.js` the three gates of hard light: to the palace at the
+- `49-portal.js` the four gates of hard light: to the palace at the
   north end of the catwalk, to Hainmoor across the dead end of the
-  drinking alley, to Nerathis against the back wall of the arcade.
+  drinking alley, to Nerathis against the back wall of the arcade, to
+  Tallowwick in a shop doorway on the avenue, opposite the market.
   `GATES` holds each one's position, the way it faces, its colours and
   its link; one set of code draws them all, and names the destination as
   the visitor comes up. The view through each is a picture, asked for as
@@ -86,7 +87,7 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
   street (its ground rule: floors only), then sound, the quality tuner,
   the frame loop, start-up and the tests' hooks
 
-Beside `src/`, `static/pictures/` holds the three views through the
+Beside `src/`, `static/pictures/` holds the four views through the
 gates. They are not built into the page: the server sends them.
 
 ## Things to know before editing it
@@ -118,20 +119,24 @@ gates. They are not built into the page: the server sends them.
 - **A gate names the place it leads back to** (`back` in `GATES`), and
   each other site's portal here asks for that place by name
   (`#arrive=palazzo-gate`, `#arrive=hainmoor-gate`, `#arrive=nerathis-gate`).
-  Those three places are left out of the Places menu (`OFF_MENU` in
+  Tallowwick's does not yet: it was built before this street had a gate
+  to it, and asks for "The street" (`#arrive=the-street`). The place
+  "Tallowwick gate" is here for it to ask for (`#arrive=tallowwick-gate`).
+  Those four places are left out of the Places menu (`OFF_MENU` in
   `src/90-player.js`), so that the gates are found by walking: decision
   25 in `world-wide-wad`'s design note, 14 December 2026. Until then the
   gate to the palace had no place of its own and shared "Catwalk".
-  Renaming one of those three places breaks the way in from another
+  Renaming one of those four places, or "The street", breaks the way in from another
   site, which no test here can see.
 - All signage is invented: no real brands.
 
 ## The views through the gates
 
 Each gate shows the place it leads to: a small picture of that site's
-scene, because code here cannot draw another site's scene. The three
-are `portal-palazzo.jpg` (30 kB), `portal-hainmoor.jpg` (7 kB) and
-`portal-nerathis.jpg` (21 kB), in `static/pictures/`.
+scene, because code here cannot draw another site's scene. The four
+are `portal-palazzo.jpg` (30 kB), `portal-hainmoor.jpg` (7 kB),
+`portal-nerathis.jpg` (21 kB) and `portal-tallowwick.jpg` (28 kB), in
+`static/pictures/`.
 
 **They are files beside the page, since 17 December 2026** (decision 30
 in `world-wide-wad`'s design note; wwwad-core's `docs/STATIC.md` is the
@@ -163,7 +168,7 @@ themselves are drawn exactly as before.
   and no sign-in that way either.
 - **The tests' hooks.** `__dbg.loaded()` settles when every picture has
   come or been given up, and says which came; `__dbg.gates()` says
-  which gates are showing theirs. `test/gates.json` requires all three
+  which gates are showing theirs. `test/gates.json` requires all four
   and pictures each gate; `test/gates-without.json` has the tools
   withhold the files, requires none, and takes the same pictures
   (`npm run test:pictures`). `test/robust.cjs` waits for `loaded()`
@@ -200,6 +205,19 @@ run again since.
 
   and copy its `shots/portal-view.jpg` over
   `static/pictures/portal-nerathis.jpg` here.
+- Tallowwick, in `gpjt/tallowwick` (made on 17 December 2026 at its
+  commit `920cdb8`, in a copy of that repository, so as to leave
+  nothing behind in a repository another agent keeps):
+
+  ```
+  npm run build
+  npm run shot -- '{"w":216,"h":450,"shots":[{"out":"shots/portal_view.jpg","ui":0,"place":7,"pitch":7,"fov":44,"t":3}]}'
+  ```
+
+  and copy its `shots/portal_view.jpg` over
+  `static/pictures/portal-tallowwick.jpg` here. Place 7 there is
+  "Amagasa door", where a visitor from this street arrives: the
+  picture is what they will see on stepping through.
 
 A replaced picture needs no build: the page holds only its name.
 
@@ -215,6 +233,45 @@ and the one in the doorway of `wwwad-site-template`'s courtyard:
 ```
 npm run shot -- '{"w":320,"h":440,"shots":[{"out":"shots/portal_view_for_template.jpg","ui":0,"walk":[0.8,30],"yaw":0,"pitch":14,"t":4}]}'
 ```
+
+## The gate to Tallowwick
+
+Added on 17 December 2026. Tallowwick (`gpjt/tallowwick`, a market
+town, built by Giles with another coding agent) had a portal to this
+street from the day it was made; this is the way back.
+
+- **Where.** Giles chose the spot: the doorway of the shop with the
+  mugs in its window, on the avenue wall across from the market under
+  the tracks, in place of the shop's door. The gate's sill is at
+  (-16, 6.36), and a visitor walks north into it.
+- **That door is paint, not geometry.** The shopfronts along a wall are
+  one textured panel a module (`flank` in `40-city.js`), laid out by
+  the seeded stream, and the door is the module at -17.5 to -14.5: a
+  painted door 2.3 m wide and 3.26 m high. Nothing there was changed.
+  The gate stands 0.14 m in front of the wall, and plain dark panels
+  cover the rest of the painted door: one each side (`fill`, as the
+  gate to the moor has) and one above, behind the gate's sign (`head`,
+  new with this gate). They reach back to the wall, so that no edge of
+  the door shows from the side. The shop's hazard stripe and its sign
+  above are as they were. The lamp that `flank` gives the door still
+  lights the pavement there.
+- **It is the same gate as the others**: the same frame, field and
+  size, a sign that says 市場 TALLOWWICK beside a candle, a light the
+  colour of straw in sunshine, and lights along the ground toward it
+  from the middle of the avenue.
+- **The place "Tallowwick gate"** is 2.4 m in front of it, facing the
+  market, and is left out of the Places menu like the other gates'.
+  `place.json` lists it. Tallowwick's portal still asks for "The
+  street": changing it to ask for `tallowwick-gate` is for that site's
+  repository.
+- **It asks Tallowwick for `amagasa-door`**, the place there that is
+  just inside its portal to this street.
+- **The seeded layout.** A gate draws from the stream (its light tubes
+  and its sign), and the gates are the last things the city builds, so
+  nothing that stands on the street moved. What the effects code draws
+  afterwards is re-rolled (`50-fx.js`): where each raindrop falls, the
+  timing of each puff of steam, and the distant air traffic. "What has
+  and has not been checked" says what comparing pictures showed.
 
 ## What has and has not been checked
 
@@ -257,6 +314,21 @@ npm run shot -- '{"w":320,"h":440,"shots":[{"out":"shots/portal_view_for_templat
   the public address. `docs/DEPLOY.md` has what was checked of nginx.
   **Not checked:** a connection slow enough for a gate to be seen
   before its picture comes.
+- The gate to Tallowwick (17 December 2026), in headless Chromium
+  only, at wwwad-core `d974173`. The whole suite passes, with the gate
+  added to the gates' two specs, three new walking routes (straight in
+  to the wall; to the gate from the market; along the wall past it,
+  which it does not block), and the shared portal test's five checks
+  for it. Every route that was there before ends where it did. The
+  gate was looked at from in front, from both sides, from the market,
+  from where a visitor arrives, at a phone's size, and without its
+  picture. Pictures of all twelve places from before and after were
+  compared: the three looked at closely (the big screen, the shrine
+  alley and the far end of the market) differ only in where the rain
+  falls, and the other nine were compared by number only, which cannot
+  tell rain from anything else. **Not checked:** on a real phone or
+  desktop; the journey to the real Tallowwick and back, which no test
+  here makes.
 
 ## Done since the move
 
@@ -270,6 +342,8 @@ npm run shot -- '{"w":320,"h":440,"shots":[{"out":"shots/portal_view_for_templat
    sites to do so: decision 30 in `world-wide-wad`'s design note.
    Deployed the same day, with nginx serving the pictures
    (`docs/DEPLOY.md` has the record).
+4. A fourth gate, to Tallowwick (17 December 2026): "The gate to
+   Tallowwick", above. With it the site moved to wwwad-core `d974173`.
 
 ## Bots
 
@@ -291,7 +365,10 @@ street; decision 29 accepted that.
 
 ## Open
 
-1. With nginx's `proxy_buffering` on, which the machine has had since
+1. Tallowwick's portal to this street asks for "The street", not for
+   the place by the gate that leads back ("Tallowwick gate",
+   `#arrive=tallowwick-gate`). That is a change in `gpjt/tallowwick`.
+2. With nginx's `proxy_buffering` on, which the machine has had since
    17 December 2026 (`docs/DEPLOY.md`), chat between two signed-in
    visitors has not been reported on. Signing out and in works
    (Giles). It concerns every site on the machine, not this place

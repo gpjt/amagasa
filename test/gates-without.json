@@ -1,8 +1,9 @@
 {"w":900,"h":600,"noStatic":true,"eval":[
-{"js":"window.__dbg.loaded()","expect":[false,false,false]},
-{"js":"window.__dbg.gates()","expect":{"palazzo":false,"hainmoor":false,"nerathis":false}}
+{"js":"window.__dbg.loaded()","expect":[false,false,false,false]},
+{"js":"window.__dbg.gates()","expect":{"palazzo":false,"hainmoor":false,"nerathis":false,"tallowwick":false}}
 ],"shots":[
 {"out":"shots/gate_palazzo_without.png","ui":0,"place":11,"yaw":180,"pitch":0,"t":4},
 {"out":"shots/gate_hainmoor_without.png","ui":0,"walk":[27.6,-38.7],"yaw":270,"t":4},
-{"out":"shots/gate_nerathis_without.png","ui":0,"walk":[14.6,14.5],"yaw":270,"t":4}
+{"out":"shots/gate_nerathis_without.png","ui":0,"walk":[14.6,14.5],"yaw":270,"t":4},
+{"out":"shots/gate_tallowwick_without.png","ui":0,"walk":[-16,4.0],"yaw":180,"pitch":4,"t":4}
 ]}

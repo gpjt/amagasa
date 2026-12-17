@@ -10,5 +10,7 @@
 {"js":"JSON.stringify(window.__dbg.route([[0,80],[0,90],[5,95],[-5,97],[-12,86]]))","expect":[{"to":[0,90],"at":[0,89.75,0],"ok":true},{"to":[5,95],"at":[4.84,94.83,0],"ok":true},{"to":[-5,97],"at":[-4.77,96.95,0],"ok":true},{"to":[-12,86],"at":[-11.88,86.17,0],"ok":true}]},
 {"js":"JSON.stringify(window.__dbg.route([[0,-17.5],[-3,-17.5],[-5,-17.5]]))","expect":[{"to":[-3,-17.5],"at":[-2.77,-17.5,0],"ok":true},{"to":[-5,-17.5],"at":[-3.78,-17.53,0],"ok":false}]},
 {"js":"JSON.stringify(window.__dbg.route([[0,0],[5,4],[20,4.5],[31,4.5]]))","expect":[{"to":[5,4],"at":[4.8,3.84,0],"ok":true},{"to":[20,4.5],"at":[19.78,4.49,0],"ok":true},{"to":[31,4.5],"at":[30.79,4.5,0],"ok":true}]},
+{"js":"JSON.stringify(window.__dbg.route([[-14.6,1.2],[-16,4],[-16,6.3]]))","expect":[{"to":[-16,4],"at":[-15.9,3.8,0],"ok":true},{"to":[-16,6.3],"at":[-15.99,6.09,0],"ok":true}]},
+{"js":"JSON.stringify(window.__dbg.route([[-18.5,5.9],[-16.9,5.9],[-16,5.9],[-13.5,5.9]]))","expect":[{"to":[-16.9,5.9],"at":[-17.12,5.87,0],"ok":true},{"to":[-16,5.9],"at":[-16.21,5.89,0],"ok":true},{"to":[-13.5,5.9],"ok":true}]},
 {"js":"JSON.stringify([0,1,2,3,4,5,6,7,8].map((i) => { const v = window.__dbg.view({ place: i }); return [i, window.__dbg.standAt(window.__dbg.P.x, window.__dbg.P.z, window.__dbg.P.gy)]; }))","expect":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,4.4],[8,0]]}
 ]}

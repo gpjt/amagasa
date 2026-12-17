@@ -14,7 +14,8 @@
     {"name": "Big screen", "p": [0, 0, 85.5], "yaw": 180},
     {"name": "Hainmoor gate", "p": [27.6, 0, -38.7], "yaw": 90},
     {"name": "Nerathis gate", "p": [14.6, 0, 14.5], "yaw": 90},
-    {"name": "Palazzo gate", "p": [-3.6, 4.4, 67.2], "yaw": 0}
+    {"name": "Palazzo gate", "p": [-3.6, 4.4, 67.2], "yaw": 0},
+    {"name": "Tallowwick gate", "p": [-16, 0, 4.0], "yaw": 0}
   ],
   "static": [
     {"name": "pictures", "url": "/static/pictures/", "dir": "static/pictures"}

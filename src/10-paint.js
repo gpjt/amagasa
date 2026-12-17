@@ -268,6 +268,9 @@ function buildSignAtlas() {
   holo('nerathis', 256, 64, '#8ff0e6', (w, h) => { g.lineWidth = 3; for (const y of [18, 32, 46]) { g.beginPath(); g.moveTo(4, y); g.bezierCurveTo(14, y - 9, 20, y + 9, 28, y); g.bezierCurveTo(36, y - 9, 42, y + 9, 50, y); g.stroke(); }       // three waves, and the name of the place under them
     if (HAS_JP) drawText(g, '海底', 54, 8, 62, h - 16, { font: JPM, weight: 800, pad: 2, vertical: false });
     drawText(g, 'NERATHIS', HAS_JP ? 120 : 56, 10, w - (HAS_JP ? 128 : 64), h - 20, { font: LAT, weight: 800, pad: 2, vertical: false }); });
+  holo('tallowwick', 256, 64, '#ffe6a0', (w, h) => { g.fillRect(19, 30, 14, h - 39); g.fillRect(4, h - 9, 44, 3); g.fillRect(25, 23, 2, 8); g.beginPath(); g.ellipse(26, 15, 5, 9, 0, 0, TAU); g.fill();       // a candle, for the town's name, and the name
+    if (HAS_JP) drawText(g, '市場', 54, 8, 62, h - 16, { font: JPM, weight: 800, pad: 2, vertical: false });
+    drawText(g, 'TALLOWWICK', HAS_JP ? 120 : 56, 10, w - (HAS_JP ? 128 : 64), h - 20, { font: LAT, weight: 800, pad: 2, vertical: false }); });
 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Q.anisotropy; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   T.signs = t;

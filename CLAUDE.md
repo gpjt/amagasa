@@ -19,7 +19,7 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   `build.mjs` joins wwwad-core's client files, wwwad-walk and the scene
   into `dist/index.html`. `place.json` is what the server is told about
   the place. `npm run serve` runs wwwad-core's server (its `scripts/serve.cjs`).
-- `static/pictures/`: the views through the three gates. They are files
+- `static/pictures/`: the views through the four gates. They are files
   served beside the page, not part of it (since 17 December 2026;
   wwwad-core's `docs/STATIC.md`). `place.json` lists the folder under
   `static`, and the page asks for each picture by name (`wwwadStatic`)
@@ -117,7 +117,7 @@ without one the Japanese signage goes untested.
   raised with Giles first.
 - No real brands, people or copied artwork. At present, textures
   are painted in code; a picture of our own (a photograph Giles took,
-  say) may be used where it is the better way (decision 17). The three
+  say) may be used where it is the better way (decision 17). The four
   pictures in `static/pictures/` are the views through the gates,
   rendered from the other sites' own scenes; `docs/DESIGN.md` says how
   each is remade.

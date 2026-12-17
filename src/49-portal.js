@@ -2,14 +2,16 @@
 // The ways out of the street: gates of hard light. One stands at the north end
 // of the catwalk, past the door of Snack Gekko, and leads to the palace; one
 // closes the dead end of the drinking alley and leads to the moor; one is in
-// the back wall of the game arcade, among the machines, and leads to Nerathis. All are the
+// the back wall of the game arcade, among the machines, and leads to Nerathis;
+// one stands in the doorway of the shop with the mugs, across the avenue from
+// the market under the tracks, and leads to the market town of Tallowwick. All are the
 // same street hardware in cyan around a field that falls away like a tunnel
 // toward an arched doorway, and through the mist in that doorway the other
 // place: a small picture of that scene. The pictures are files beside the
 // page, in static/pictures (docs/DESIGN.md says where each comes from): each
 // is asked for as its gate is made, and until it has come the doorway shows
 // only the light of the place beyond. It stays so if the picture never comes.
-// The palace's shows daylight; the moor's shows fog, and some of it gets out.
+// The palace's and the town's show daylight; the moor's shows fog, and some of it gets out.
 // Lights run along the ground toward each.
 //
 // Walking into one navigates the browser to that site, as clicking a link
@@ -29,8 +31,10 @@ const GATES = [
     label: 'Hainmoor', href: PORTAL_HREF.hainmoor || 'https://hainmoor.gpjt.dev/', arrive: 'amagasa-gate', back: 'Hainmoor gate' },
   { key: 'nerathis', x: SW + 12.2, y: 0.02, z: 14.5, dx: 1, dz: 0, w: 1.24, h: 2.55, glow: '#8ff0e6', day: [0.3, 0.85, 0.8], mist: 0.45, gain: 0.95, blind: true, run: 4.4,       // against the back wall of the arcade, in a gap in its row of machines; blind: there is a wall behind it
     label: 'Nerathis', href: PORTAL_HREF.nerathis || 'https://nerathis.gpjt.dev/', arrive: 'amagasa-door', back: 'Nerathis gate' },
+  { key: 'tallowwick', x: -16, y: 0, z: AV - 0.14, dx: 0, dz: 1, w: 1.24, h: 2.55, glow: '#ffe6a0', day: [1.0, 0.88, 0.56], mist: 0.42, gain: 0.8, con: 1.25, fill: 1.15, head: 3.36, blind: true, run: 5.2,       // in place of the door of the shop with the mugs, on the avenue wall opposite the market: the door is painted on that wall, 2.3 m wide and 3.26 m high, and fill and head are the plain panels that cover the rest of it
+    label: 'Tallowwick', href: PORTAL_HREF.tallowwick || 'https://tallowwick.gpjt.dev/', arrive: 'amagasa-door', back: 'Tallowwick gate' },
 ];
-const GATE_PICTURE = { palazzo: 'portal-palazzo.jpg', hainmoor: 'portal-hainmoor.jpg', nerathis: 'portal-nerathis.jpg' };       // in static/pictures
+const GATE_PICTURE = { palazzo: 'portal-palazzo.jpg', hainmoor: 'portal-hainmoor.jpg', nerathis: 'portal-nerathis.jpg', tallowwick: 'portal-tallowwick.jpg' };       // in static/pictures
 for (const G of GATES) { G.ax = G.dz; G.az = -G.dx; }       // the way across the gate: toward the left of someone walking in
 
 // The frames, their lights and their signs. Runs before the lights are baked, so each gate lights the ground around it.
@@ -51,7 +55,9 @@ function planGate(G) {
   tube('cyan', ...span(-hw, hw, h - 0.02, h + 0.02, -0.15, -0.11), 2.0, { d: true });
   for (const u of [-hw + 0.1, 0, hw - 0.1]) led(at(u, h + 0.11, -0.135), 'cyan', u === 0 ? 1 : 0, 0.025);
   if (G.fill) {                                                                                           // where the way is wider than the gate, plain panels close the rest
-    for (const s of [-1, 1]) { prop('black', ...span(s * (hw + 0.18), s * G.fill, 0, h + 0.22, -0.05, 0.05), { tint: [1.1, 1.1, 1.35] }); solid(Math.min(s * (hw + 0.18), s * G.fill), Math.max(s * (hw + 0.18), s * G.fill), h); }
+    const back = G.head ? 0.13 : 0.05;                                                                    // a gate set in a wall has panels that reach back to it, so that nothing behind them shows from the side
+    for (const s of [-1, 1]) { prop('black', ...span(s * (hw + 0.18), s * G.fill, 0, h + 0.22, -0.05, back), { tint: [1.1, 1.1, 1.35] }); solid(Math.min(s * (hw + 0.18), s * G.fill), Math.max(s * (hw + 0.18), s * G.fill), h); }
+    if (G.head) prop('black', ...span(-G.fill, G.fill, h + 0.22, G.head, -0.05, back), { tint: [1.1, 1.1, 1.35] });                    // and one above, up to the height head, behind the sign
   }
   hologram(SIGN.holo[G.key], at(hw + 0.2, h + 0.34 + (G.signUp || 0), -0.14), V(-(w + 0.4) * G.ax, 0, -(w + 0.4) * G.az), V(0, (w + 0.4) / 4, 0), { both: true, glitch: 0.4, gain: 1.7 });       // where it goes
   const c1 = at(0, 1.5, -0.9), c2 = at(0, 1.4, 1.2); const dim = G.dim || 1; lamp(c1.x, c1.y, c1.z, glow, 2.4 * dim, 6.5); if (!G.blind) lamp(c2.x, c2.y, c2.z, glow, 1.2 * dim, 6);        // the light that comes through

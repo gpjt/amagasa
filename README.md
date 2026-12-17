@@ -16,11 +16,11 @@ published as a single page; it was then kept in the `world-wide-wad`
 repository, where presence and chat were first built in it, and deployed
 from there at `amagasa.gpjt.dev` on 10 December 2026. On 14 December
 2026 it was moved here, with its history, and rebuilt on wwwad-core and
-wwwad-walk; the place itself is unchanged. Three portals lead out, to
-the Palazzo Lariano, Hainmoor and Nerathis, and each of those has a
-portal here. Since 17 December 2026 the views through its gates are
-three pictures served beside the page, where they used to be written
-into it, and nginx serves them on the deployed site. See `docs/DESIGN.md`;
+wwwad-walk; the place itself is unchanged. Four portals lead out, to
+the Palazzo Lariano, Hainmoor, Nerathis and Tallowwick, and each of
+those has a portal here. Since 17 December 2026 the views through its
+gates are pictures served beside the page, where they used to be
+written into it, and nginx serves them on the deployed site. See `docs/DESIGN.md`;
 `docs/DEPLOY.md` is how it is deployed, at `amagasa.gpjt.dev`.
 
 ## Commands
@@ -43,7 +43,7 @@ The portals lead to the other sites' real addresses, which are written
 in the source as a link's is in a page; so do those of a page built on
 a developer's machine.
 
-The page is built to `dist/index.html`, one file. Beside it go three
+The page is built to `dist/index.html`, one file. Beside it go four
 pictures, the views through the gates (`static/pictures/`, which
 `place.json` lists): the page asks for them once it has started, and
 `npm run serve` sends them. The page works alone. Opened from disk with
