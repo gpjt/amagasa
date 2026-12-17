@@ -207,6 +207,10 @@ function installDebug() {                                  // hooks for the head
     instances: () => scene.children.filter((o) => o.isInstancedMesh).map((o) => { const out = [], m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < Math.min(o.count, 6); i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); out.push(v.toArray().map((x) => +x.toFixed(1))); } return { n: o.count, tris: o.geometry.index.count / 3, first: out }; }),
     PLACES, net, visitors: () => [...net.visitors.values()].map((v) => ({ id: v.id, name: v.name, colour: v.colour, at: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)], target: v.person.p, shown: v.el.style.display !== 'none' })),
     tune, giveUp, setRatio, P, keys, portalLeaving: () => portalWays.leaving, THREE, scene, camera, renderer, standAt, floorAt, get composer() { return composer; }, get bloom() { return bloomPass; }, get ground() { return ground; },
+    // The files that arrive after the page (the views through the gates): settled when each has come or been given up, with
+    // which came, in the order of GATES. The picture tool waits for this. And which gates are showing their pictures.
+    loaded: () => Promise.all(arriving),
+    gates: () => Object.fromEntries(GATES.map((G) => [G.key, G.field.uniforms.uHas.value === 1])),
   };
 }
 

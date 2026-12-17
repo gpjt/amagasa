@@ -19,13 +19,22 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   `build.mjs` joins wwwad-core's client files, wwwad-walk and the scene
   into `dist/index.html`. `place.json` is what the server is told about
   the place. `npm run serve` runs wwwad-core's server (its `scripts/serve.cjs`).
+- `static/pictures/`: the views through the three gates. They are files
+  served beside the page, not part of it (since 17 December 2026;
+  wwwad-core's `docs/STATIC.md`). `place.json` lists the folder under
+  `static`, and the page asks for each picture by name (`wwwadStatic`)
+  once it has started. `docs/DESIGN.md`, "The views through the gates",
+  says how the gates use them and how each picture is remade.
 - If the Places change (`PLACES` in `src/90-player.js`), change
   `place.json` too: the server uses that list to tell a menu jump from an
   impossible move. The portal test checks that the two agree.
 - `test/`: `site.cjs` says what the shared test tools need to know
   about this site (its name, its test flag, where to stand, its
-  portals); `routes.json` and `routes2.json` are its walking routes. `robust.cjs`, the quality ladder, a resize and the sound button, is this
-  site's own test.
+  portals); `routes.json` and `routes2.json` are its walking routes;
+  `gates.json` and `gates-without.json` check and picture the gates
+  with their pictures and with the pictures withheld. `robust.cjs`, the
+  quality ladder, a resize and the sound button, is this site's own
+  test.
   The tools themselves are in `node_modules`: wwwad-core's `test/tools/`
   (`prod`, `fail`, `shot`) and wwwad-walk's (`prod`, `live`, `presence`,
   `portal`), each with a `docs/TESTING.md` beside it that says what they
@@ -43,12 +52,17 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   reports that it all looks solid. The copy in `world-wide-wad` was then
   removed; this is the only one. The tests run in headless Chromium
   only.
+- **Not yet deployed: the gates' pictures as files** (built and tested
+  here on 17 December 2026). `docs/DEPLOY.md` has nginx serve them and
+  gives the order to deploy that in. It is the first trial of nginx
+  serving a site's files, which wwwad-core's guide still calls "not
+  tried".
 
 ## Commands
 
 ```
 npm run check       # build + syntax check
-npm test            # check, then test:page, test:walk, test:presence, test:portal
+npm test            # check, then test:page, test:walk, test:pictures, test:presence, test:portal
 npm run serve       # http://127.0.0.1:8765/
 npm run shot -- '{"shots":[{"out":"shots/look.jpg","place":1}]}'     # a picture, to be looked at
 ```
@@ -78,6 +92,15 @@ without one the Japanese signage goes untested.
   `npm run test:walk`.
 - **The page works alone.** With the server unreachable it must still
   load and be walkable, empty of other people.
+- **A file beside the page may come late, or never.** The place starts
+  without the gates' pictures, and a gate without its picture shows
+  plain light and still leads where it leads. Keep it so for any file
+  added to `static/`. After changing how such a file is used, run
+  `npm run test:pictures` and look at its pictures, with and without.
+- **Everything in a folder that `place.json` lists is public**, sent to
+  anyone who asks. Put nothing in `static/` that is not meant to be
+  published. If the list changes, `deploy/nginx.conf` must change with
+  it (`docs/DEPLOY.md`, "The gates' pictures").
 - **What is shared lives in its own repository.** Presence, chat, portal
   links and the server are `wwwad-core`'s; walking is `wwwad-walk`'s.
   Change them there, test them there, then pin this site to the new
@@ -94,9 +117,10 @@ without one the Japanese signage goes untested.
   raised with Giles first.
 - No real brands, people or copied artwork. At present, textures
   are painted in code; a picture of our own (a photograph Giles took,
-  say) may be used where it is the better way (decision 17). The three pictures in `src/` are the views through the
-  portals, rendered from the other sites' own scenes; `build.mjs` says
-  how each is remade.
+  say) may be used where it is the better way (decision 17). The three
+  pictures in `static/pictures/` are the views through the gates,
+  rendered from the other sites' own scenes; `docs/DESIGN.md` says how
+  each is remade.
 - One required runtime dependency: three.js 0.185.1 from jsDelivr. The
   web font (Zen Maru Gothic, from Google Fonts) is optional: the page
   must work and look acceptable without it.

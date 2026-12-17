@@ -10,14 +10,15 @@
     "smoke": "npm run check && node node_modules/wwwad-walk/test/tools/prod.cjs desktop",
     "test:page": "node node_modules/wwwad-walk/test/tools/prod.cjs desktop && node node_modules/wwwad-walk/test/tools/prod.cjs touch && node node_modules/wwwad-walk/test/tools/live.cjs desktop && node node_modules/wwwad-walk/test/tools/live.cjs touch && node node_modules/wwwad-core/test/tools/fail.cjs && node test/robust.cjs",
     "test:walk": "node node_modules/wwwad-core/test/tools/shot.cjs routes.json && node node_modules/wwwad-core/test/tools/shot.cjs routes2.json",
+    "test:pictures": "node node_modules/wwwad-core/test/tools/shot.cjs gates.json && node node_modules/wwwad-core/test/tools/shot.cjs gates-without.json",
     "test:presence": "node node_modules/wwwad-walk/test/tools/presence.cjs",
     "test:portal": "node node_modules/wwwad-walk/test/tools/portal.cjs",
     "shot": "node node_modules/wwwad-core/test/tools/shot.cjs",
-    "test": "npm run check && npm run test:page && npm run test:walk && npm run test:presence && npm run test:portal"
+    "test": "npm run check && npm run test:page && npm run test:walk && npm run test:pictures && npm run test:presence && npm run test:portal"
   },
   "dependencies": {
     "three": "0.185.1",
-    "wwwad-core": "github:gpjt/wwwad-core#8420e98df9d17effc5aea8bdd0936458f3148faa9dd1902d9e4035bded7058ff",
+    "wwwad-core": "github:gpjt/wwwad-core#004041f2eb2f4b750b1a130cc73ab8a18fc01a9ccb45c0f9e005700a1f597448",
     "wwwad-walk": "github:gpjt/wwwad-walk#1c58093665541a307aba70c7371bc5f456ac3a2f7ffbb1ce13ea52c8937e7eed"
   },
   "devDependencies": {

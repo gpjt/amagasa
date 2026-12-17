@@ -18,8 +18,10 @@ from there at `amagasa.gpjt.dev` on 10 December 2026. On 14 December
 2026 it was moved here, with its history, and rebuilt on wwwad-core and
 wwwad-walk; the place itself is unchanged. Three portals lead out, to
 the Palazzo Lariano, Hainmoor and Nerathis, and each of those has a
-portal here. See `docs/DESIGN.md`; `docs/DEPLOY.md` is how it is
-deployed, at `amagasa.gpjt.dev`.
+portal here. Since 17 December 2026 the views through its gates are
+three pictures served beside the page, where they used to be written
+into it; that is built and not yet deployed. See `docs/DESIGN.md`;
+`docs/DEPLOY.md` is how it is deployed, at `amagasa.gpjt.dev`.
 
 ## Commands
 
@@ -39,8 +41,16 @@ building.
 
 The portals lead to the other sites' real addresses, which are written
 in the source as a link's is in a page; so do those of a page built on
-a developer's machine. The page is built to `dist/index.html`, one file that works
-alone: opened with no server it is the same place, empty of other people.
+a developer's machine.
+
+The page is built to `dist/index.html`, one file. Beside it go three
+pictures, the views through the gates (`static/pictures/`, which
+`place.json` lists): the page asks for them once it has started, and
+`npm run serve` sends them. The page works alone. Opened from disk with
+no server it is the same place, empty of other people, and its gates
+show plain light where the pictures would be: a browser will not give a
+page opened from disk a picture to draw a scene with (seen in
+Chromium).
 
 The signs are painted in Japanese when the device has a Japanese font
 and in Latin letters otherwise. To test the Japanese signage the machine

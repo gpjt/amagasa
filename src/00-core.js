@@ -80,3 +80,8 @@ camera.rotation.order = 'YXZ';
 camera.layers.enable(1);                              // layer 1 = small or see-through things the wet street does not mirror
 
 const clockU = { value: 0 };                          // one shared time uniform for every animated shader
+
+// Files that arrive after the page: the views through the gates (49-portal.js), which are pictures served beside it. One
+// promise a file, settled when the file has come or been given up; none ever fails. The tool that takes pictures waits for
+// them all (__dbg.loaded in 90-player.js), so that a picture shows the same thing each time.
+const arriving = [];

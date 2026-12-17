@@ -1,25 +1,20 @@
 // Assemble the single-file page: wwwad-core's client code (the protocol client, the chat box, visitors, portal links), the
 // walking library from wwwad-walk, then src/*.js in name order, inlined into src/page.html.
+//
+// The views through the gates are not in the page. They are files in static/pictures, served beside it: place.json lists that
+// folder, and wwwad-core's docs/STATIC.md says how such files are served. What goes into the page is the folder's name and
+// its address, so that the code can ask for a picture by name (wwwadStatic); the page cannot ask a server for them, since it
+// must work with no server at all. Until 17 December 2026 the pictures were written into the page as text, nearly a fifth of
+// its size. docs/DESIGN.md says where each comes from and how it is remade.
 import fs from 'node:fs';
 import path from 'node:path';
+import staticFiles from 'wwwad-core/scripts/static.cjs';
 const root = path.dirname(new URL(import.meta.url).pathname);
 const parts = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js')).sort();
 const shared = (...f) => fs.readFileSync(path.join(root, 'node_modules', ...f), 'utf8');
 const client = [['wwwad-core', 'client', 'wwwad.js'], ['wwwad-core', 'client', 'wwwad-chat.js'], ['wwwad-core', 'client', 'wwwad-visitors.js'], ['wwwad-core', 'client', 'wwwad-links.js'], ['wwwad-walk', 'wwwad-walk.js']].map((f) => shared(...f)).join('\n');
-// The views through the gates: small pictures of the other places, carried in the page, because code here cannot draw another site's scene.
-// Each is rendered from that site's scene, in its own repository. The view through the gate to the palace: to remake it after the palace changes, in that repository:
-//   npm run shot -- '{"w":216,"h":450,"shots":[{"out":"shots/portal_view.jpg","ui":0,"intro":0,"fov":40}]}'
-// and copy its shots/portal_view.jpg over src/portal-palazzo.jpg here.
-// The view through the gate to the moor: to remake it after the moor changes, in that repository:
-//   npm run shot -- '{"w":216,"h":450,"shots":[{"out":"shots/portal_view_tall.jpg","ui":0,"walk":[-0.5,27],"yaw":0,"pitch":9}]}'
-// and copy its shots/portal_view_tall.jpg over src/portal-hainmoor.jpg here.
-// The view through the gate to Nerathis: to remake it after Nerathis changes, in that repository:   node test/shot.cjs '{"out":"portal-view.jpg","w":328,"h":400,"at":[0,5.2,27],"yaw":0,"pitch":3,"t":3}'
-// and copy its shots/portal-view.jpg over src/portal-nerathis.jpg here.
-// The picture of the street that the palace shows is made here:
-//   npm run shot -- '{"w":328,"h":400,"shots":[{"out":"shots/portal_view.jpg","ui":0,"walk":[0.8,30],"yaw":0,"pitch":14,"t":4}]}'
-const data = (f) => `'data:image/jpeg;base64,${fs.readFileSync(path.join(root, 'src', f)).toString('base64')}'`;
-const picture = `const PICTURE_PALAZZO = ${data('portal-palazzo.jpg')};\nconst PICTURE_HAINMOOR = ${data('portal-hainmoor.jpg')};\nconst PICTURE_NERATHIS = ${data('portal-nerathis.jpg')};`;
-const code = [client, picture, ...parts.map((f) => fs.readFileSync(path.join(root, 'src', f), 'utf8'))].join('\n');
+const names = staticFiles.source(path.join(root, 'place.json'));       // wwwadStatic, and the names place.json gives this site's folders of files
+const code = [client, names, ...parts.map((f) => fs.readFileSync(path.join(root, 'src', f), 'utf8'))].join('\n');
 const page = fs.readFileSync(path.join(root, 'src', 'page.html'), 'utf8');
 if (!page.includes('/*__CODE__*/')) throw new Error('placeholder missing');
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });

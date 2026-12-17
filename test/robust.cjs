@@ -14,6 +14,7 @@ const { site, launch, serve, watch, checker } = require('wwwad-core/test/tools/b
   await page.addInitScript(([flag, cfg]) => { window[flag] = cfg; }, [scene.flag, Object.assign({ manual: false }, scene.quick)]);
   await page.goto(scene.origin + 'index.html');
   await page.waitForFunction('window.__ready === true', null, { timeout: 120000 });
+  await page.evaluate(() => window.__dbg.loaded());       // the views through the gates, which arrive after the page: nothing is to be still coming in while textures are counted
   await page.waitForTimeout(1500);
   const sizes = () => page.evaluate(() => ({ canvas: [__dbg.renderer.domElement.width, __dbg.renderer.domElement.height], rt: __dbg.composer ? [__dbg.composer.renderTarget1.width, __dbg.composer.renderTarget1.height, __dbg.composer.renderTarget1.samples] : null, fov: +__dbg.camera.fov.toFixed(1), bloom: __dbg.bloom && __dbg.bloom.enabled, mem: __dbg.renderer.info.memory }));
   const start = await sizes(); console.log('start', JSON.stringify(start));

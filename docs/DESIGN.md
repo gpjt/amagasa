@@ -57,7 +57,8 @@ Test flag `window.__SCENE_TEST__`; served on port 8765. No lights at
 runtime: lighting is baked into vertex colours. 17 custom shader
 materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 
-- `00-core.js` renderer, quality settings (`Q`), fog, camera, seeded random
+- `00-core.js` renderer, quality settings (`Q`), fog, camera, seeded
+  random, and the list of files still on their way (`arriving`)
 - `10-paint.js` sign atlas; Japanese signage with a Latin fallback (`HAS_JP`)
 - `12-surfaces.js` surface textures, facade painter, shop-front atlas
 - `20-bake.js` the lighting model and shaders; `colliders`, `floors`
@@ -74,7 +75,8 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
   drinking alley, to Nerathis against the back wall of the arcade.
   `GATES` holds each one's position, the way it faces, its colours and
   its link; one set of code draws them all, and names the destination as
-  the visitor comes up
+  the visitor comes up. The view through each is a picture, asked for as
+  the gate is made ("The views through the gates", below)
 - `50-fx.js` sky, wet ground, rain, steam, train, koi, big screen, post
   chain
 - `60-visitors.js` what core's visitors code needs to know about the
@@ -83,6 +85,9 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 - `90-player.js` the places, what wwwad-walk needs to know about the
   street (its ground rule: floors only), then sound, the quality tuner,
   the frame loop, start-up and the tests' hooks
+
+Beside `src/`, `static/pictures/` holds the three views through the
+gates. They are not built into the page: the server sends them.
 
 ## Things to know before editing it
 
@@ -107,9 +112,9 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
   WebGL or the library failing to load (`window.__fail`).
 - The koi path and the drone loops are hand-tuned to avoid each other
   and the signs.
-- **The portal pictures are renderings of the other sites' scenes**
-  (`build.mjs` says where each comes from and how it is remade, and how
-  the picture of the street that the palace shows is made here).
+- **The portal pictures are renderings of the other sites' scenes**,
+  kept as files beside the page: "The views through the gates", below,
+  says how the gates use them and how each is remade.
 - **A gate names the place it leads back to** (`back` in `GATES`), and
   each other site's portal here asks for that place by name
   (`#arrive=palazzo-gate`, `#arrive=hainmoor-gate`, `#arrive=nerathis-gate`).
@@ -120,6 +125,96 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
   Renaming one of those three places breaks the way in from another
   site, which no test here can see.
 - All signage is invented: no real brands.
+
+## The views through the gates
+
+Each gate shows the place it leads to: a small picture of that site's
+scene, because code here cannot draw another site's scene. The three
+are `portal-palazzo.jpg` (30 kB), `portal-hainmoor.jpg` (7 kB) and
+`portal-nerathis.jpg` (21 kB), in `static/pictures/`.
+
+**They are files beside the page, since 17 December 2026** (decision 30
+in `world-wide-wad`'s design note; wwwad-core's `docs/STATIC.md` is the
+account of such files). Until then the build wrote them into the page
+as text, and the page was 413 kB; it is now 340 kB. `place.json` lists
+the folder under `static`, with the name `pictures` and the address
+`/static/pictures/`. The build writes that name and address into the
+page (`build.mjs`), and `49-portal.js` asks for each picture by name
+(`wwwadStatic('pictures', ...)`) as it makes the gate. The gates
+themselves are drawn exactly as before.
+
+- **A gate does not wait for its picture.** The place starts without
+  them. Until a picture has come, and for good if it never does, the
+  doorway shows the plain light of the place beyond (`uHas` in the
+  gate's shader), and the gate leads there all the same.
+- **Everything in `static/pictures/` is public**, sent to anyone who
+  asks. Put nothing there that is not meant to be published.
+- **A picture's name is in two places**: the file's own, and
+  `GATE_PICTURE` in `49-portal.js`. A name that matches no file fails
+  `npm test`: the shared tools count a file the page asked for and did
+  not get as a failure.
+- **Opened from disk, with no server, the gates have no pictures.** A
+  browser will not give a page opened from disk a picture to draw a 3D
+  scene with (seen in Chromium, which refuses it as a request to
+  another origin, whether or not the file is there). The place is
+  otherwise the same. While the pictures were in the page this did not
+  arise. Giles, 17 December 2026: opening the page from a file is an
+  edge case that need not be supported, there being no other people
+  and no sign-in that way either.
+- **The tests' hooks.** `__dbg.loaded()` settles when every picture has
+  come or been given up, and says which came; `__dbg.gates()` says
+  which gates are showing theirs. `test/gates.json` requires all three
+  and pictures each gate; `test/gates-without.json` has the tools
+  withhold the files, requires none, and takes the same pictures
+  (`npm run test:pictures`). `test/robust.cjs` waits for `loaded()`
+  before it first counts textures.
+- **Who sends them** is a matter for whoever deploys: the site's own
+  server by default, and nginx as `docs/DEPLOY.md` has it.
+
+**Where each picture comes from.** Each is rendered from the other
+site's scene, in that site's repository, and copied here. These are the
+commands as they were recorded when each was made; they have not been
+run again since.
+
+- The palace, in `gpjt/palazzo`:
+
+  ```
+  npm run shot -- '{"w":216,"h":450,"shots":[{"out":"shots/portal_view.jpg","ui":0,"intro":0,"fov":40}]}'
+  ```
+
+  and copy its `shots/portal_view.jpg` over
+  `static/pictures/portal-palazzo.jpg` here.
+- The moor, in `gpjt/hainmoor`:
+
+  ```
+  npm run shot -- '{"w":216,"h":450,"shots":[{"out":"shots/portal_view_tall.jpg","ui":0,"walk":[-0.5,27],"yaw":0,"pitch":9}]}'
+  ```
+
+  and copy its `shots/portal_view_tall.jpg` over
+  `static/pictures/portal-hainmoor.jpg` here.
+- Nerathis, in `gpjt/nerathis`:
+
+  ```
+  node test/shot.cjs '{"out":"portal-view.jpg","w":328,"h":400,"at":[0,5.2,27],"yaw":0,"pitch":3,"t":3}'
+  ```
+
+  and copy its `shots/portal-view.jpg` over
+  `static/pictures/portal-nerathis.jpg` here.
+
+A replaced picture needs no build: the page holds only its name.
+
+**Pictures of the street that others show** are made here. The one the
+palace shows:
+
+```
+npm run shot -- '{"w":328,"h":400,"shots":[{"out":"shots/portal_view.jpg","ui":0,"walk":[0.8,30],"yaw":0,"pitch":14,"t":4}]}'
+```
+
+and the one in the doorway of `wwwad-site-template`'s courtyard:
+
+```
+npm run shot -- '{"w":320,"h":440,"shots":[{"out":"shots/portal_view_for_template.jpg","ui":0,"walk":[0.8,30],"yaw":0,"pitch":14,"t":4}]}'
+```
 
 ## What has and has not been checked
 
@@ -143,6 +238,22 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 - Deployed from this repository: Giles swapped the services by
   `docs/DEPLOY.md` on 14 December 2026 and reports that it all looks
   solid. What he looked at, and on which devices, is not recorded.
+- The gates' pictures as files (17 December 2026), in headless Chromium
+  only, at wwwad-core `004041f`. The whole suite passes, with two new
+  specs for the gates and a new check, from the shared tools, that the
+  place starts with every static file withheld. With the film grain
+  turned off, pictures of the gates from the source as it was (built
+  against the same wwwad-core) and as it is are the same in every
+  pixel (four views, 900 by 600). Each gate was looked at with its
+  picture, at desktop and phone sizes, and without it, at desktop
+  size. The page was loaded from wwwad-core's real server sending the
+  pictures, and from the same server told not to: the gates then show
+  plain light and nothing in the page fails. A picture was asked of
+  the server as `npm run serve` starts it. And the page was opened
+  from disk, with the pictures beside it and without. **Not checked:** any of it on a real
+  phone; nginx sending the pictures, which is how `docs/DEPLOY.md` has
+  them deployed and which nobody has yet tried; a connection slow
+  enough for a gate to be seen before its picture comes.
 
 ## Done since the move
 
@@ -151,6 +262,10 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 2. The street removed from `world-wide-wad` the same day, with `walk/`,
    `client/`, `server/` and the tests there, which nothing used any
    more.
+3. The views through the gates moved out of the page into
+   `static/pictures/` (17 December 2026), the first of Giles's four
+   sites to do so: decision 30 in `world-wide-wad`'s design note. Built
+   and tested; not yet deployed.
 
 ## Bots
 
@@ -172,4 +287,11 @@ street; decision 29 accepted that.
 
 ## Open
 
-Nothing at present.
+1. Deploying the gates' pictures as files, with nginx sending them:
+   `docs/DEPLOY.md`, "The first time". What that trial shows is to be
+   written into wwwad-core's `docs/STATIC.md`, which still says of
+   nginx "not tried".
+2. With it, a second trial that Giles and Claude agreed on 17 December
+   2026: nginx taking each reply whole from the site's server
+   (`proxy_buffering`), in the same note. It concerns wwwad-core's file
+   for nginx and every site on the machine, not this place.

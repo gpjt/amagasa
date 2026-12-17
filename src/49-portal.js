@@ -5,7 +5,10 @@
 // the back wall of the game arcade, among the machines, and leads to Nerathis. All are the
 // same street hardware in cyan around a field that falls away like a tunnel
 // toward an arched doorway, and through the mist in that doorway the other
-// place: a small picture of that scene, built into the page (see build.mjs).
+// place: a small picture of that scene. The pictures are files beside the
+// page, in static/pictures (docs/DESIGN.md says where each comes from): each
+// is asked for as its gate is made, and until it has come the doorway shows
+// only the light of the place beyond. It stays so if the picture never comes.
 // The palace's shows daylight; the moor's shows fog, and some of it gets out.
 // Lights run along the ground toward each.
 //
@@ -27,7 +30,7 @@ const GATES = [
   { key: 'nerathis', x: SW + 12.2, y: 0.02, z: 14.5, dx: 1, dz: 0, w: 1.24, h: 2.55, glow: '#8ff0e6', day: [0.3, 0.85, 0.8], mist: 0.45, gain: 0.95, blind: true, run: 4.4,       // against the back wall of the arcade, in a gap in its row of machines; blind: there is a wall behind it
     label: 'Nerathis', href: PORTAL_HREF.nerathis || 'https://nerathis.gpjt.dev/', arrive: 'amagasa-door', back: 'Nerathis gate' },
 ];
-const GATE_PICTURE = { palazzo: PICTURE_PALAZZO, hainmoor: PICTURE_HAINMOOR, nerathis: PICTURE_NERATHIS };
+const GATE_PICTURE = { palazzo: 'portal-palazzo.jpg', hainmoor: 'portal-hainmoor.jpg', nerathis: 'portal-nerathis.jpg' };       // in static/pictures
 for (const G of GATES) { G.ax = G.dz; G.az = -G.dx; }       // the way across the gate: toward the left of someone walking in
 
 // The frames, their lights and their signs. Runs before the lights are baked, so each gate lights the ground around it.
@@ -106,8 +109,14 @@ function buildGate(G) {
     fog: true, side: THREE.DoubleSide,
   });
   mat.uniforms.uTime = clockU;
-  const pic = new THREE.TextureLoader().load(GATE_PICTURE[G.key], () => { mat.uniforms.uHas.value = 1; });
-  pic.colorSpace = THREE.SRGBColorSpace; mat.uniforms.uPic.value = pic;
+  // The view through it. wwwadStatic (wwwad-core) gives the picture's address from the name place.json gives its folder. The
+  // picture is asked for now and shown when it comes (uHas); a picture that never comes is no error, and the gate works without.
+  const address = wwwadStatic('pictures', GATE_PICTURE[G.key]);
+  arriving.push(new Promise((settled) => {
+    const pic = new THREE.TextureLoader().load(address, () => { mat.uniforms.uHas.value = 1; settled(true); }, undefined, () => settled(false));
+    pic.colorSpace = THREE.SRGBColorSpace; mat.uniforms.uPic.value = pic;
+  }));
+  G.field = mat;       // kept for the tests, which ask whether each gate has its picture
   const gate = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(Math.atan2(-G.dx, -G.dz)).translate(G.x, y + h / 2, G.z), mat);       // faces whoever walks up to it; seen from behind it looks the same
   scene.add(gate);
 }
