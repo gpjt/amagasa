@@ -19,15 +19,15 @@ that day the machine's nginx had every site in one file, kept in
 `world-wide-wad`. Giles installed this site's file and switched nginx to
 include it the same day, and reports that it went smoothly.
 
-**Not yet deployed: the gates' pictures as files** (17 December 2026).
-Until that day the three views through the gates were written into the
-page. They are now files in `static/pictures`, and this note has nginx
-serve them. Nobody has yet had nginx serve a site's files: wwwad-core's
-lines for it were written from nginx's documentation, and this site's
-deployment is their first trial. "The first time: bringing the pictures
-out of the page", near the end, is the order to do it in and what to
-check at each step. Until that has been done, the rest of this note
-says how the site is meant to be deployed, and not how it is.
+**The gates' pictures are files beside the page since 17 December
+2026, and nginx serves them.** Until that day they were written into
+the page. Giles brought them out on the deployed site that day, by the
+steps this note then had, with Claude checking the public side from
+another machine. It was the first time nginx had served a site's files
+by wwwad-core's lines, and each thing those lines are meant to do was
+checked: "How the pictures were brought out of the page", near the
+end, is the record. "Installing", as it stands with those pieces in
+it, has not been followed from nothing.
 
 ## What it is
 
@@ -99,7 +99,15 @@ once").
    sudo cp /opt/amagasa/deploy/amagasa.service /etc/systemd/system/
    sudo systemctl daemon-reload
    sudo systemctl enable --now amagasa
-   sudo journalctl -u amagasa -n 20
+   ```
+
+   Give the server a few seconds, then read its log. (`systemctl`
+   comes back as soon as the server has been started, before it has
+   written anything: read in the same breath, the log stops at
+   "Started".)
+
+   ```
+   sudo journalctl -u amagasa -n 20 --no-pager
    ```
 
    The log should say `listening on http://127.0.0.1:8765/` and should
@@ -283,344 +291,118 @@ To go back to an earlier build, do the same with
 If `deploy/nginx.conf` or `deploy/amagasa.service` has changed, copy it
 again as in steps 3 and 4.
 
-## The first time: bringing the pictures out of the page
-
-**Not yet done.** This is for a machine that already runs the street as
-it was before 17 December 2026, with the pictures in the page. It is
-"Updating" taken in three steps, with the site working after each, and
-it is the first trial anywhere of nginx serving a site's files.
-
-If a step goes wrong, the worst a visitor sees is a gate without its
-picture: a doorway of plain light, which leads where it always did.
-
-Each step says what the machine should answer. **Where it answers
-something else, stop there and keep what it said.** The lines for nginx
-were written from its documentation and have never been run; finding
-out what they do on a real machine is the point. What is expected of
-the site's own server was seen on a developer's machine on 17 December
-2026.
-
-### 1. The update, with the site's own server sending the pictures
-
-Note which commit the machine has now, in case it is wanted again:
-
-```
-sudo -u wwwad git -C /opt/amagasa log --oneline -1
-```
-
-Then update: the commands of "Updating", as one line that stops at the
-first of them to fail.
-
-```
-sudo -u wwwad -H bash -c "cd /opt/amagasa && git pull && npm ci --omit=dev && npm run build && uv sync --project node_modules/wwwad-core/server --no-dev"
-```
-
-```
-sudo systemctl restart amagasa
-sudo journalctl -u amagasa -n 20 --no-pager
-```
-
-(Between the build and the restart, a visitor who loads the page gets
-gates without pictures: the new page asks for them, and the server
-still running is the old one, which does not know them.)
-
-The log should have this line, near the one about listening:
-
-```
-Amagasa Street: serving /static/pictures/ from /opt/amagasa/static/pictures
-```
-
-Ask the site's server itself for a picture:
-
-```
-curl -s -o /dev/null -D - http://127.0.0.1:8765/static/pictures/portal-palazzo.jpg
-```
-
-It should begin `HTTP/1.1 200 OK` and have among its lines
-`Content-Type: image/jpeg`, `Content-Length: 30004` and
-`Accept-Ranges: none`.
-
-Ask nginx on this machine, which so far only passes the request on:
-
-```
-curl -s -o /dev/null -D - -H 'Host: amagasa.gpjt.dev' http://127.0.0.1/static/pictures/portal-palazzo.jpg
-```
-
-The same, with `Server:` now naming nginx. `Accept-Ranges: none` should
-still be there; note it if it is not.
-
-Then ask the site as the world sees it:
-
-```
-sudo -u wwwad -H bash -c "cd /opt/amagasa && node node_modules/wwwad-core/scripts/static.cjs check https://amagasa.gpjt.dev"
-```
-
-```
-ok    https://amagasa.gpjt.dev/static/pictures/portal-hainmoor.jpg
-      200, image/jpeg, 6828 bytes, the same as the file here; asked again with its label: 304 (not sent twice)
-      sent by: (the outermost web server's name); it is sent whole or not at all
-```
-
-Look at the street in a browser: each gate should show the place
-beyond it. This is the state to come back to if a later step fails.
-
-### 2. nginx reads the pictures itself
-
-Keep the file nginx has now, outside the folder it includes:
-
-```
-sudo cp /etc/nginx/wwwad/amagasa.conf /etc/nginx/amagasa.conf.before-pictures
-```
-
-Put in the new one:
-
-```
-sudo cp /opt/amagasa/deploy/nginx.conf /etc/nginx/wwwad/amagasa.conf
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-If `nginx -t` complains, nginx has not reloaded and is running as
-before. But the file it complained of is in place and would stop the
-next reload, for every site: note what it said, put the old file back
-with the last two commands of "To go back" below, and stop.
-
-Ask nginx for a picture, as in step 1:
-
-```
-curl -s -o /dev/null -D - -H 'Host: amagasa.gpjt.dev' http://127.0.0.1/static/pictures/portal-palazzo.jpg
-```
-
-It should begin `HTTP/1.1 200 OK` and have `Content-Type: image/jpeg`,
-`Content-Length: 30004`, `Cache-Control: no-cache`,
-`X-Content-Type-Options: nosniff`, an `ETag`, a `Last-Modified`, and
-**`Accept-Ranges: bytes`**. That last line is the sign that nginx read
-the file itself: the site's server says `none`.
-
-- `Accept-Ranges: none`: the request is still being passed on to the
-  site's server, and the new block is not in use.
-- `403`: the user nginx runs as may not read the folder. This shows who
-  may read each folder on the way to the file:
-
-  ```
-  namei -l /opt/amagasa/static/pictures/portal-palazzo.jpg
-  ```
-
-- `404`: nginx looked somewhere else. Its log says where:
-
-  ```
-  sudo tail -n 5 /var/log/nginx/error.log
-  ```
-
-Is what it sends the file?
-
-```
-curl -s -H 'Host: amagasa.gpjt.dev' http://127.0.0.1/static/pictures/portal-palazzo.jpg | cmp - /opt/amagasa/static/pictures/portal-palazzo.jpg && echo "the same as the file"
-```
-
-Then three things the block is meant to do, which take two files made
-for the purpose and removed afterwards:
-
-```
-sudo -u wwwad sh -c 'echo trial > /opt/amagasa/static/pictures/.trial; echo trial > /opt/amagasa/static/pictures/trial.zzz'
-curl -s -o /dev/null -w '%{http_code} %{content_type}\n' -H 'Host: amagasa.gpjt.dev' http://127.0.0.1/static/pictures/.trial
-curl -s -o /dev/null -w '%{http_code} %{content_type}\n' -H 'Host: amagasa.gpjt.dev' http://127.0.0.1/static/pictures/trial.zzz
-curl -s -o /dev/null -w '%{http_code} %{content_type}\n' -H 'Host: amagasa.gpjt.dev' http://127.0.0.1/static/pictures/
-sudo -u wwwad rm /opt/amagasa/static/pictures/.trial /opt/amagasa/static/pictures/trial.zzz
-```
-
-The three in the middle should print `404`, then
-`200 application/octet-stream`, then `403` (the type after `404` and
-`403` does not matter). That is: a name that starts with a dot is
-refused though the file is there; an ending nginx does not know is sent
-as plain bytes, which a browser will not show; and a folder's address
-lists nothing. (The site's server says 404 for a folder, nginx 403.)
-
-### 3. The site's server is told to leave them alone
-
-```
-printf '\nWWWAD_SERVE_STATIC=no\n' | sudo tee -a /etc/wwwad/amagasa.env > /dev/null
-sudo systemctl restart amagasa
-sudo journalctl -u amagasa -n 20 --no-pager
-```
-
-The log should now say:
-
-```
-Amagasa Street: /static/pictures/ is not served from here (WWWAD_SERVE_STATIC is no): requests for it get 404 unless a web server in front serves /opt/amagasa/static/pictures
-```
-
-The site's server, asked on its own port, should refuse:
-
-```
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8765/static/pictures/portal-palazzo.jpg
-```
-
-That prints `404`. And the site as the world sees it should have its
-pictures still:
-
-```
-sudo -u wwwad -H bash -c "cd /opt/amagasa && node node_modules/wwwad-core/scripts/static.cjs check https://amagasa.gpjt.dev"
-```
-
-`ok` as before, and the last line should now end
-`part of it can be asked for`. A picture that arrives while the site's
-server refuses it was sent by nginx: that is the proof, more than the
-wording of the last line, which whatever is in front of nginx may
-change.
-
-### 4. Look at it
-
-In a browser, on a desktop and on a phone, with the page loaded afresh:
-
-1. Each gate shows the place beyond it: the palace by day at the far
-   end of the catwalk, the moor in fog at the end of the drinking
-   alley, Nerathis under the sea at the back of the arcade.
-2. Walk through one and come back.
-3. Say something from a second browser.
-
-On the desktop, the browser's network panel should list the three
-pictures with status 200, or 304 on a later visit, and type
-`image/jpeg`.
-
-### To go back
-
-From step 2 or step 3 to the state after step 1, with the site's own
-server sending the pictures:
-
-```
-sudo sed -i '/^WWWAD_SERVE_STATIC=/d' /etc/wwwad/amagasa.env
-sudo systemctl restart amagasa
-sudo cp /etc/nginx/amagasa.conf.before-pictures /etc/nginx/wwwad/amagasa.conf
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-To the site as it was before step 1, with the pictures in the page:
-"Updating", with `git checkout` and the commit noted at the start in
-place of `git pull`. Nothing else has to be undone for that: the old
-page asks for no files, and the old server does not read the new
-setting.
-
-### When it is done
-
-This section is to be cut down to a record of what happened, and
-wwwad-core's `docs/STATIC.md`, which says of nginx "not tried", brought
-up to date with it.
-
-## A second trial: nginx taking each reply whole
-
-**Not yet done, and the pictures do not need it.** It changes
-`/etc/nginx/nginx.conf`, which is wwwad-core's `deploy/nginx.conf` and
-governs every site on the machine. It is written here because Giles
-and Claude agreed on 17 December 2026 to try it when the first site
-moved its pictures. What it shows is to go into core.
-
-**What it is about.** A site's server has ten seconds to hand over a
-reply (core's `docs/STATIC.md`, "What the server is not good at").
-Core's file for nginx sets `proxy_buffering off`, so nginx takes a
-reply from the server only as fast as the visitor takes it from nginx,
-and a slow visitor asking for a big file would be cut off at ten
-seconds. With it on, which is nginx's own default, "nginx receives a
-response from the proxied server as soon as possible" (its
-documentation), keeps it in memory or in a temporary file, and feeds
-the visitor itself. The line was put in so that chat would be passed on
-as it came. nginx's guide to WebSockets leaves the setting at its
-default, so chat probably does not need it; the documentation does not
-say either way, which is why this is a trial.
-
-**For this site it changes nothing that can be seen.** Once nginx has
-the pictures, the server sends only the page, 340 kB, and the machine's
-own buffers take that from it at once whatever nginx does. The setting
-matters to a site whose server sends files of several megabytes through
-nginx. So there are two things to find out: that nothing breaks, and,
-for whoever wants to see it, that it does what it says ("The
-measurement", which has to be done at one particular moment).
-
-### Turning it on
-
-Where nginx will keep a reply that does not fit in memory, and who may
-write there (the folder should belong to the user nginx runs as, `http`
-on Arch):
-
-```
-sudo ls -ld "$(nginx -V 2>&1 | tr ' ' '\n' | sed -n 's/^--http-proxy-temp-path=//p')"
-```
-
-Keep the file as it is, change the one line, and see that it changed:
-
-```
-sudo cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.before-buffering
-sudo sed -i 's/^\( *\)proxy_buffering off;/\1proxy_buffering on;/' /etc/nginx/nginx.conf
-grep -n 'proxy_buffering' /etc/nginx/nginx.conf
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-The `grep` should print one line, `proxy_buffering on;`.
-
-At once, is the page still whole? It is too big for nginx to keep in
-memory with its settings as they are, so it now goes by way of that
-folder:
-
-```
-curl -s -H 'Host: amagasa.gpjt.dev' http://127.0.0.1/ | cmp - /opt/amagasa/dist/index.html && echo "the page, whole"
-```
-
-If it does not print `the page, whole`, go back now, with the two
-commands under "Turning it off", and then look at what nginx said:
-
-```
-sudo tail -n 20 /var/log/nginx/error.log
-```
-
-Then in browsers, with each page loaded afresh (a connection opened
-before the reload keeps the old setting):
-
-1. Two browsers on the street: what one says appears in the other at
-   once, both ways, and each sees the other walk as smoothly as before.
-2. Sign out and sign in again.
-3. The same quick look at one other site, since the setting is theirs
-   too.
-
-### Turning it off
+## How the pictures were brought out of the page
+
+A record, 17 December 2026. The machine ran the street with its
+pictures in the page (commit `04295d7`); nginx on it is 1.30.9, with a
+second nginx (1.28.2) on the way in from outside, ending TLS. Giles ran
+the commands; Claude asked the public address from another machine
+after each step, with wwwad-core's `check` and a headless browser. The
+site worked after every step.
+
+1. **The update, with the site's own server sending the pictures.**
+   "Updating", then asked three ways. The server on its own port: 200,
+   `image/jpeg`, 30004 bytes, `Accept-Ranges: none`. nginx on the
+   machine, passing it on: the same, the server's label and
+   `Accept-Ranges: none` still there. From outside: the same again,
+   `check` said `ok` and "it is sent whole or not at all", and a
+   browser's three gates had their pictures.
+2. **nginx reads the pictures itself.** The old file for the site was
+   kept as `/etc/nginx/amagasa.conf.before-pictures` and
+   `deploy/nginx.conf` put in. `nginx -t` passed. Asked for a picture,
+   nginx on the machine then answered with a label of its own and
+   `Accept-Ranges: bytes`, with `Cache-Control: no-cache` and
+   `X-Content-Type-Options: nosniff`, and what it sent was the file.
+   With two files put in the folder for the purpose and then removed: a
+   name starting with a dot got 404 though the file was there; an
+   ending nginx does not know went as `application/octet-stream`; the
+   folder's own address got 403. From outside: the first 100 bytes of a
+   picture could be asked for (206), and `check` said `ok`, 304 when
+   asked again, and "part of it can be asked for".
+3. **The site's server told to leave them alone.**
+   `WWWAD_SERVE_STATIC=no` added to the settings and the server
+   restarted. Its log said so, it answered 404 on its own port, and
+   from outside the pictures still came: sent by nginx, then, and by
+   nothing else.
+4. **Looked at.** Giles: all three gates showing their pictures, on a
+   desktop and on a phone.
+
+One thing went otherwise than written: **the log was read too soon.**
+The note had the restart and `journalctl` in one block; pasted
+together, the log stopped at systemd's "Started", with nothing yet
+from the server, and the line about the pictures looked to be missing.
+It was there a second later. The two are in blocks of their own now,
+under "Installing". Every line for nginx did what its documentation
+says.
+
+Not checked there: a link in the folder that leads out of it (nginx
+follows one unless told not to); what nginx does with headers added at
+an outer level, there being none.
+
+To go back to the site's own server sending the pictures: "The gates'
+pictures", above.
+
+## nginx taking each reply whole
+
+Also 17 December 2026, and about the whole machine: `proxy_buffering`
+in `/etc/nginx/nginx.conf`, which comes from wwwad-core's
+`deploy/nginx.conf`. That file then turned it off, so that nginx took a
+reply from a site's server only as fast as the visitor took it; the
+server gives a reply ten seconds to go (core's `docs/STATIC.md`, "What
+the server is not good at"). On, which is nginx's own default, nginx
+takes each reply as fast as the server gives it and feeds the visitor
+itself. Giles and Claude had agreed to try it on when the first site
+moved its pictures.
+
+**It is on, on this machine**, since that day: the one line changed,
+the file as it was kept as `/etc/nginx/nginx.conf.before-buffering`.
+Core's file has since dropped the line (wwwad-core `d974173`), which
+comes to the same thing: on is nginx's default. What was seen with it
+on:
+
+- The folder nginx keeps a long reply in (`/var/lib/nginx/proxy`)
+  belongs to the user nginx runs as. The street's page, which is too
+  big for nginx's memory and goes by way of that folder, came whole,
+  asked of nginx on the machine and from outside, compressed and not.
+- From outside, the other four sites on the machine each sent a whole
+  page, and a WebSocket opened to two of them got the server's first
+  message within a few milliseconds of opening.
+- Giles: the gates' pictures still there on a desktop and a phone.
+- Giles, later the same evening: signing out and in works.
+- **Not reported:** chat between two signed-in visitors with it on.
+
+On this site nothing can be seen to change either way: its server now
+sends only the page, 340 kB, which the machine's own buffers take from
+it at once whatever nginx does. The setting matters where a site's
+server sends files of several megabytes through nginx.
+
+To turn it off again:
 
 ```
 sudo cp /etc/nginx/nginx.conf.before-buffering /etc/nginx/nginx.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-### The measurement
-
-Only for whoever wants to see the difference. It needs a big file that
-the site's server sends through nginx, so it can only be made while the
-server is still the one sending the pictures: **between steps 1 and 2
-of the first trial**, or when the next site moves its pictures. Then
-the order is: the file, the slow request with the setting off, "Turning
-it on", the slow request again, and the file removed.
-
-A file of 30 MB, made for the purpose:
+**Not measured: what it does for a slow visitor and a big file.** That
+needs a big file which a site's server sends through nginx, so it can
+only be done on a site whose server is still the one sending its
+files: when the next site moves its pictures, between its update and
+nginx taking the folder over. There, with the setting off and then on
+(and that site's own name and folder in place of these):
 
 ```
 sudo -u wwwad sh -c 'head -c 30000000 /dev/urandom > /opt/amagasa/static/pictures/trial-big.bin'
 ```
 
-Ask nginx for it at 500 kB a second, which takes a minute if it all
-comes:
-
 ```
 curl -s -o /dev/null --limit-rate 500k -H 'Host: amagasa.gpjt.dev' -w '%{http_code}, %{size_download} bytes in %{time_total}s, exit %{exitcode}\n' http://127.0.0.1/static/pictures/trial-big.bin
 ```
-
-With the setting off it is expected to stop short: fewer than 30000000
-bytes and `exit 18`. That is a forecast. What was measured, on a
-developer's machine on 17 December 2026 with the same command put to
-the site's server itself and no nginx:
-`200, 10337305 bytes in 20.015664s, exit 18`. With the setting on it
-should all come: `200, 30000000 bytes` in about a minute, `exit 0`.
-
-Remove the file:
 
 ```
 sudo -u wwwad rm /opt/amagasa/static/pictures/trial-big.bin
 ```
 
-While it is there anyone may fetch it, and the server's log has a line
-about its size the first time it is sent.
+Off, it is expected to stop short (`exit 18`); on, to come whole in
+about a minute. Measured on a developer's machine with no nginx, the
+same request put to a site's server itself:
+`200, 10337305 bytes in 20.015664s, exit 18`.

@@ -52,11 +52,11 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   reports that it all looks solid. The copy in `world-wide-wad` was then
   removed; this is the only one. The tests run in headless Chromium
   only.
-- **Not yet deployed: the gates' pictures as files** (built and tested
-  here on 17 December 2026). `docs/DEPLOY.md` has nginx serve them and
-  gives the order to deploy that in. It is the first trial of nginx
-  serving a site's files, which wwwad-core's guide still calls "not
-  tried".
+- The gates' pictures as files were built here and deployed by Giles
+  on 17 December 2026, with nginx serving them: the first time nginx
+  had served a site's files by wwwad-core's lines. `docs/DEPLOY.md`
+  has the record of it, and of nginx's `proxy_buffering` being turned
+  on for the machine the same day.
 
 ## Commands
 

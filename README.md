@@ -20,7 +20,7 @@ wwwad-walk; the place itself is unchanged. Three portals lead out, to
 the Palazzo Lariano, Hainmoor and Nerathis, and each of those has a
 portal here. Since 17 December 2026 the views through its gates are
 three pictures served beside the page, where they used to be written
-into it; that is built and not yet deployed. See `docs/DESIGN.md`;
+into it, and nginx serves them on the deployed site. See `docs/DESIGN.md`;
 `docs/DEPLOY.md` is how it is deployed, at `amagasa.gpjt.dev`.
 
 ## Commands

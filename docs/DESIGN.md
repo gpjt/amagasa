@@ -250,10 +250,13 @@ npm run shot -- '{"w":320,"h":440,"shots":[{"out":"shots/portal_view_for_templat
   pictures, and from the same server told not to: the gates then show
   plain light and nothing in the page fails. A picture was asked of
   the server as `npm run serve` starts it. And the page was opened
-  from disk, with the pictures beside it and without. **Not checked:** any of it on a real
-  phone; nginx sending the pictures, which is how `docs/DEPLOY.md` has
-  them deployed and which nobody has yet tried; a connection slow
-  enough for a gate to be seen before its picture comes.
+  from disk, with the pictures beside it and without.
+- The same, deployed (17 December 2026), with nginx sending the
+  pictures: Giles saw all three gates showing theirs on a desktop and
+  on a phone, and a headless browser on another machine got them from
+  the public address. `docs/DEPLOY.md` has what was checked of nginx.
+  **Not checked:** a connection slow enough for a gate to be seen
+  before its picture comes.
 
 ## Done since the move
 
@@ -264,8 +267,9 @@ npm run shot -- '{"w":320,"h":440,"shots":[{"out":"shots/portal_view_for_templat
    more.
 3. The views through the gates moved out of the page into
    `static/pictures/` (17 December 2026), the first of Giles's four
-   sites to do so: decision 30 in `world-wide-wad`'s design note. Built
-   and tested; not yet deployed.
+   sites to do so: decision 30 in `world-wide-wad`'s design note.
+   Deployed the same day, with nginx serving the pictures
+   (`docs/DEPLOY.md` has the record).
 
 ## Bots
 
@@ -287,11 +291,8 @@ street; decision 29 accepted that.
 
 ## Open
 
-1. Deploying the gates' pictures as files, with nginx sending them:
-   `docs/DEPLOY.md`, "The first time". What that trial shows is to be
-   written into wwwad-core's `docs/STATIC.md`, which still says of
-   nginx "not tried".
-2. With it, a second trial that Giles and Claude agreed on 17 December
-   2026: nginx taking each reply whole from the site's server
-   (`proxy_buffering`), in the same note. It concerns wwwad-core's file
-   for nginx and every site on the machine, not this place.
+1. With nginx's `proxy_buffering` on, which the machine has had since
+   17 December 2026 (`docs/DEPLOY.md`), chat between two signed-in
+   visitors has not been reported on. Signing out and in works
+   (Giles). It concerns every site on the machine, not this place
+   alone.
