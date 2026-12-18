@@ -20,5 +20,6 @@ module.exports = {
     { to: 'the moor', key: 'hainmoor', start: { walk: [25.5, -38.7], yaw: 270 }, sign: 'To Hainmoor', asks: 'amagasa-gate', back: 'hainmoor-gate', at: [27.6, -38.7], y: 0 },
     { to: 'Nerathis', key: 'nerathis', start: { walk: [12.6, 14.5], yaw: 270 }, sign: 'To Nerathis', asks: 'amagasa-door', back: 'nerathis-gate', at: [14.6, 14.5], y: 0 },
     { to: 'Tallowwick', key: 'tallowwick', start: { walk: [-16, 2.4], yaw: 180 }, sign: 'To Tallowwick', asks: 'amagasa-door', back: 'tallowwick-gate', at: [-16, 4.0], y: 0 },
+    { to: 'the Interstice', key: 'interstice', start: { walk: [0, 95.9], yaw: 180 }, sign: 'To the Interstice', asks: 'amagasa-door', back: 'interstice-gate', at: [0, 97.5], y: 0 },
   ],
 };

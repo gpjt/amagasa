@@ -4,14 +4,16 @@
 // closes the dead end of the drinking alley and leads to the moor; one is in
 // the back wall of the game arcade, among the machines, and leads to Nerathis;
 // one stands in the doorway of the shop with the mugs, across the avenue from
-// the market under the tracks, and leads to the market town of Tallowwick. All are the
+// the market under the tracks, and leads to the market town of Tallowwick; one
+// stands in the doorway under the big screen, at the head of the square, and
+// leads to the Interstice, the tower with a door to every place. All are the
 // same street hardware in cyan around a field that falls away like a tunnel
 // toward an arched doorway, and through the mist in that doorway the other
 // place: a small picture of that scene. The pictures are files beside the
 // page, in static/pictures (docs/DESIGN.md says where each comes from): each
 // is asked for as its gate is made, and until it has come the doorway shows
 // only the light of the place beyond. It stays so if the picture never comes.
-// The palace's and the town's show daylight; the moor's shows fog, and some of it gets out.
+// The palace's and the town's show daylight; the moor's shows fog, and some of it gets out; the Interstice's shows paper and ink.
 // Lights run along the ground toward each.
 //
 // Walking into one navigates the browser to that site, as clicking a link
@@ -23,7 +25,7 @@
 // the build, with ports on this machine by default; decision 26 in world-wide-wad's DESIGN.md.) A test can name others (portalHref).
 const PORTAL_HREF = TEST && TEST.portalHref ? (typeof TEST.portalHref === 'string' ? { palazzo: TEST.portalHref } : TEST.portalHref) : {};
 // A gate: the middle of its sill (x, y, z), the way a visitor walks into it (dx, dz), its opening (w by h), the colour of
-// what comes through (glow for the lamps, day for the field; dim turns the lamps down, con raises the picture's contrast), how much mist is in the doorway, and its link: label, href, where to arrive there, and the Place here that is just outside it.
+// what comes through (glow for the lamps, day for the field; dim turns the lamps down, con raises the picture's contrast), how much mist is in the doorway, sill (below), and its link: label, href, where to arrive there, and the Place here that is just outside it.
 const GATES = [
   { key: 'palazzo', x: -3.6, y: 4.4, z: 69.72, dx: 0, dz: 1, w: 1.24, h: 2.55, glow: '#ffd9a0', day: [1.0, 0.8, 0.52], mist: 0.6, gain: 0.72,       // across the walkway, just short of the railing at its end
     label: 'the Palazzo', href: PORTAL_HREF.palazzo || 'https://palazzo.gpjt.dev/', arrive: 'amagasa-door', back: 'Palazzo gate' },
@@ -33,8 +35,10 @@ const GATES = [
     label: 'Nerathis', href: PORTAL_HREF.nerathis || 'https://nerathis.gpjt.dev/', arrive: 'amagasa-door', back: 'Nerathis gate' },
   { key: 'tallowwick', x: -16, y: 0, z: AV - 0.14, dx: 0, dz: 1, w: 1.24, h: 2.55, glow: '#ffe6a0', day: [1.0, 0.88, 0.56], mist: 0.42, gain: 0.8, con: 1.25, fill: 1.15, head: 3.36, blind: true, run: 5.2,       // in place of the door of the shop with the mugs, on the avenue wall opposite the market: the door is painted on that wall, 2.3 m wide and 3.26 m high, and fill and head are the plain panels that cover the rest of it
     label: 'Tallowwick', href: PORTAL_HREF.tallowwick || 'https://tallowwick.gpjt.dev/', arrive: 'amagasa-door', back: 'Tallowwick gate' },
+  { key: 'interstice', x: 0, y: 0, z: 100 - 0.14, dx: 0, dz: 1, w: 1.24, h: 2.55, glow: '#f2e8cc', day: [0.95, 0.88, 0.7], mist: 0.3, gain: 0.85, fill: 1.15, head: 3.36, blind: true, run: 5.2, sill: 0.6,       // in place of the door under the big screen, in the middle of the wall at the head of the square: that door is painted on the wall too. sill: the square's floor stops 0.6 m short of the wall, so the gate lays its own
+    label: 'the Interstice', href: PORTAL_HREF.interstice || 'https://interstice.gpjt.dev/', arrive: 'amagasa-door', back: 'Interstice gate' },
 ];
-const GATE_PICTURE = { palazzo: 'portal-palazzo.jpg', hainmoor: 'portal-hainmoor.jpg', nerathis: 'portal-nerathis.jpg', tallowwick: 'portal-tallowwick.jpg' };       // in static/pictures
+const GATE_PICTURE = { palazzo: 'portal-palazzo.jpg', hainmoor: 'portal-hainmoor.jpg', nerathis: 'portal-nerathis.jpg', tallowwick: 'portal-tallowwick.jpg', interstice: 'portal-interstice.jpg' };       // in static/pictures
 for (const G of GATES) { G.ax = G.dz; G.az = -G.dx; }       // the way across the gate: toward the left of someone walking in
 
 // The frames, their lights and their signs. Runs before the lights are baked, so each gate lights the ground around it.
@@ -59,6 +63,7 @@ function planGate(G) {
     for (const s of [-1, 1]) { prop('black', ...span(s * (hw + 0.18), s * G.fill, 0, h + 0.22, -0.05, back), { tint: [1.1, 1.1, 1.35] }); solid(Math.min(s * (hw + 0.18), s * G.fill), Math.max(s * (hw + 0.18), s * G.fill), h); }
     if (G.head) prop('black', ...span(-G.fill, G.fill, h + 0.22, G.head, -0.05, back), { tint: [1.1, 1.1, 1.35] });                    // and one above, up to the height head, behind the sign
   }
+  if (G.sill) { const s = span(-G.fill, G.fill, 0, 0, -G.sill, 0.14); floorRect(s[0], s[1], s[4], s[5], y); }       // floor up to the wall, as wide as the panels, where the ground a visitor can walk on stops short of the gate
   hologram(SIGN.holo[G.key], at(hw + 0.2, h + 0.34 + (G.signUp || 0), -0.14), V(-(w + 0.4) * G.ax, 0, -(w + 0.4) * G.az), V(0, (w + 0.4) / 4, 0), { both: true, glitch: 0.4, gain: 1.7 });       // where it goes
   const c1 = at(0, 1.5, -0.9), c2 = at(0, 1.4, 1.2); const dim = G.dim || 1; lamp(c1.x, c1.y, c1.z, glow, 2.4 * dim, 6.5); if (!G.blind) lamp(c2.x, c2.y, c2.z, glow, 1.2 * dim, 6);        // the light that comes through
   haloQuad(at(0, h / 2, -0.05), V(3.4 * G.ax, 0, 3.4 * G.az), V(0, 4.2, 0), new THREE.Color(glow), 0.16 * dim);

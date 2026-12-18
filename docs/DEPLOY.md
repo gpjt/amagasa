@@ -31,7 +31,8 @@ it, has not been followed from nothing.
 
 A fourth picture, for the gate to Tallowwick, went out the same
 evening by "Updating" alone: nginx serves the folder, so a new file in
-it needs nothing done to nginx.
+it needs nothing done to nginx. A fifth, for the gate to the
+Interstice (18 December 2026), goes out the same way.
 
 ## What it is
 
@@ -143,7 +144,7 @@ once").
 
 ## The gates' pictures
 
-The views through the four gates are pictures in `static/pictures`,
+The views through the five gates are pictures in `static/pictures`,
 which `place.json` lists as the site's static files (wwwad-core's
 `docs/STATIC.md` is the account of those). The page asks for each at
 `/static/pictures/` once it has started. A gate whose picture does not
@@ -250,14 +251,16 @@ Then in a browser:
 1. The page loads and you are walking on the street. If you were signed in
    and had joined in before, you are a denizen again without being asked.
 2. See yourself from a second browser; say something.
-3. Walk through each of the four portals, and come back through the
+3. Walk through each of the five portals, and come back through the
    portal that leads back from each site. They are not in the Places
    menu: the gate to the palace is at the far end of the catwalk, the
    one to Hainmoor at the end of the drinking alley, the one to
-   Nerathis at the back of the game arcade, and the one to Tallowwick
+   Nerathis at the back of the game arcade, the one to Tallowwick
    in a shop doorway on the avenue, across from the market under the
-   tracks. Each shows the place beyond it: the palace by day, the moor
-   in fog, Nerathis under the sea, the market town in sunshine. A
+   tracks, and the one to the Interstice in the doorway under the big
+   screen. Each shows the place beyond it: the palace by day, the moor
+   in fog, Nerathis under the sea, the market town in sunshine, the
+   Interstice in pen and ink. A
    doorway of plain light is a gate whose picture did not come.
 4. On a phone: walk, look, and open the chat.
 
