@@ -60,8 +60,8 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
 - A fourth gate, to Tallowwick, was built and deployed the same day
   (`docs/DESIGN.md`, "The gate to Tallowwick"). Giles went through it
   and back on the deployed site and reports that it works and looks
-  right. Tallowwick's own portal still sends visitors to "The street",
-  not to the place by that gate: a change for Tallowwick's repository.
+  right. Tallowwick's own portal sends visitors to the place by that
+  gate ("Tallowwick gate") since 18 December 2026.
 
 ## Commands
 

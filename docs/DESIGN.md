@@ -119,9 +119,9 @@ gates. They are not built into the page: the server sends them.
 - **A gate names the place it leads back to** (`back` in `GATES`), and
   each other site's portal here asks for that place by name
   (`#arrive=palazzo-gate`, `#arrive=hainmoor-gate`, `#arrive=nerathis-gate`).
-  Tallowwick's does not yet: it was built before this street had a gate
-  to it, and asks for "The street" (`#arrive=the-street`). The place
-  "Tallowwick gate" is here for it to ask for (`#arrive=tallowwick-gate`).
+  Tallowwick's asks for "Tallowwick gate" (`#arrive=tallowwick-gate`)
+  since 18 December 2026; it was built before this street had a gate
+  to it, and until then asked for "The street".
   Those four places are left out of the Places menu (`OFF_MENU` in
   `src/90-player.js`), so that the gates are found by walking: decision
   25 in `world-wide-wad`'s design note, 14 December 2026. Until then the
@@ -331,10 +331,14 @@ street from the day it was made; this is the way back.
   update, with nothing to change in nginx): Giles went through the
   gate to the real Tallowwick and back, and reports that it all works
   and looks as it should, on a phone and on a desktop. Coming
-  back, he was put at "The street" and not by the gate, as expected
-  ("Open", 1). From another machine: the public page is the one built
-  from that commit, and a headless browser got all four pictures, the
-  new one sent by nginx like the rest.
+  back, he was put at "The street" and not by the gate, as expected:
+  Tallowwick's portal then asked for that place. It was changed in
+  `gpjt/tallowwick` (`0314d65`), and Giles reports on 18 December
+  2026 that it is done and working; Tallowwick's public page asks for
+  `tallowwick-gate`. From another machine, the evening the gate was
+  deployed: this street's public page was the one built from
+  `471c7b2`, and a headless browser got all four pictures, the new one
+  sent by nginx like the rest.
 
 ## Done since the move
 
@@ -372,13 +376,7 @@ street; decision 29 accepted that.
 
 ## Open
 
-1. Tallowwick's portal to this street asks for "The street", not for
-   the place by the gate that leads back ("Tallowwick gate",
-   `#arrive=tallowwick-gate`). That is a change in `gpjt/tallowwick`,
-   which Giles is passing to the agent that keeps it (17 December
-   2026). Until it is made and deployed there, a visitor coming back
-   from Tallowwick starts at "The street".
-2. With nginx's `proxy_buffering` on, which the machine has had since
+1. With nginx's `proxy_buffering` on, which the machine has had since
    17 December 2026 (`docs/DEPLOY.md`), chat between two signed-in
    visitors has not been reported on. Signing out and in works
    (Giles). It concerns every site on the machine, not this place
