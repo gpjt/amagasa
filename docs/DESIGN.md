@@ -70,10 +70,9 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 - `47-people.js` the instanced figure a visitor is drawn as (the street
   has no people of its own)
 - `48-flyers.js` drones and a patrol craft with searchlights
-- `49-portal.js` the five gates of hard light: to the palace at the
+- `49-portal.js` the four gates of hard light: to the palace at the
   north end of the catwalk, to Hainmoor across the dead end of the
   drinking alley, to Nerathis against the back wall of the arcade, to
-  Tallowwick in a shop doorway on the avenue, opposite the market, to
   the Interstice in the doorway under the big screen.
   `GATES` holds each one's position, the way it faces, its colours and
   its link; one set of code draws them all, and names the destination as
@@ -88,7 +87,7 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
   street (its ground rule: floors only), then sound, the quality tuner,
   the frame loop, start-up and the tests' hooks
 
-Beside `src/`, `static/pictures/` holds the five views through the
+Beside `src/`, `static/pictures/` holds the four views through the
 gates. They are not built into the page: the server sends them.
 
 ## Things to know before editing it
@@ -120,25 +119,26 @@ gates. They are not built into the page: the server sends them.
 - **A gate names the place it leads back to** (`back` in `GATES`), and
   each other site's portal here asks for that place by name
   (`#arrive=palazzo-gate`, `#arrive=hainmoor-gate`, `#arrive=nerathis-gate`).
-  Tallowwick's asks for "Tallowwick gate" (`#arrive=tallowwick-gate`)
-  since 18 December 2026; it was built before this street had a gate
-  to it, and until then asked for "The street". The Interstice's is
-  the same case: it asks for "The street" until that site is changed
-  to ask for "Interstice gate" (`#arrive=interstice-gate`).
-  Those five places are left out of the Places menu (`OFF_MENU` in
+  The Interstice's door was built before this street had a gate to
+  it, and asks for "The street" until that site is changed to ask for
+  "Interstice gate" (`#arrive=interstice-gate`). Tallowwick's portal
+  asks for "Tallowwick gate", a place the street had for a day and
+  has no longer: a name the street does not have puts the visitor at
+  "The street" (`walker.startPlace` in `90-player.js`).
+  Those four places are left out of the Places menu (`OFF_MENU` in
   `src/90-player.js`), so that the gates are found by walking: decision
   25 in `world-wide-wad`'s design note, 14 December 2026. Until then the
   gate to the palace had no place of its own and shared "Catwalk".
-  Renaming one of those five places, or "The street", breaks the way in from another
+  Renaming one of those four places, or "The street", breaks the way in from another
   site, which no test here can see.
 - All signage is invented: no real brands.
 
 ## The views through the gates
 
 Each gate shows the place it leads to: a small picture of that site's
-scene, because code here cannot draw another site's scene. The five
+scene, because code here cannot draw another site's scene. The four
 are `portal-palazzo.jpg` (30 kB), `portal-hainmoor.jpg` (7 kB),
-`portal-nerathis.jpg` (21 kB), `portal-tallowwick.jpg` (28 kB) and
+`portal-nerathis.jpg` (21 kB) and
 `portal-interstice.jpg` (57 kB: a pen drawing, all fine lines, which
 does not pack down as the others do), in `static/pictures/`.
 
@@ -172,7 +172,7 @@ themselves are drawn exactly as before.
   and no sign-in that way either.
 - **The tests' hooks.** `__dbg.loaded()` settles when every picture has
   come or been given up, and says which came; `__dbg.gates()` says
-  which gates are showing theirs. `test/gates.json` requires all five
+  which gates are showing theirs. `test/gates.json` requires all four
   and pictures each gate; `test/gates-without.json` has the tools
   withhold the files, requires none, and takes the same pictures
   (`npm run test:pictures`). `test/robust.cjs` waits for `loaded()`
@@ -209,22 +209,9 @@ run again since.
 
   and copy its `shots/portal-view.jpg` over
   `static/pictures/portal-nerathis.jpg` here.
-- Tallowwick, in `gpjt/tallowwick` (made on 17 December 2026 at its
-  commit `920cdb8`, in a copy of that repository, so as to leave
-  nothing behind in a repository another agent keeps):
-
-  ```
-  npm run build
-  npm run shot -- '{"w":216,"h":450,"shots":[{"out":"shots/portal_view.jpg","ui":0,"place":7,"pitch":7,"fov":44,"t":3}]}'
-  ```
-
-  and copy its `shots/portal_view.jpg` over
-  `static/pictures/portal-tallowwick.jpg` here. Place 7 there is
-  "Amagasa door", where a visitor from this street arrives: the
-  picture is what they will see on stepping through.
 - The Interstice, in `gpjt/interstice` (made on 18 December 2026 at
-  its commit `f801e06`, in a copy of that repository, for the same
-  reason):
+  its commit `f801e06`, in a copy of that repository, so as to leave
+  nothing behind in a repository another session keeps):
 
   ```
   npm run shot -- '{"w":216,"h":450,"shots":[{"out":"shots/portal_view.jpg","ui":0,"place":5,"pitch":7,"fov":44,"t":3}]}'
@@ -252,45 +239,6 @@ and the one in the doorway of `wwwad-site-template`'s courtyard:
 npm run shot -- '{"w":320,"h":440,"shots":[{"out":"shots/portal_view_for_template.jpg","ui":0,"walk":[0.8,30],"yaw":0,"pitch":14,"t":4}]}'
 ```
 
-## The gate to Tallowwick
-
-Added on 17 December 2026. Tallowwick (`gpjt/tallowwick`, a market
-town, built by Giles with another coding agent) had a portal to this
-street from the day it was made; this is the way back.
-
-- **Where.** Giles chose the spot: the doorway of the shop with the
-  mugs in its window, on the avenue wall across from the market under
-  the tracks, in place of the shop's door. The gate's sill is at
-  (-16, 6.36), and a visitor walks north into it.
-- **That door is paint, not geometry.** The shopfronts along a wall are
-  one textured panel a module (`flank` in `40-city.js`), laid out by
-  the seeded stream, and the door is the module at -17.5 to -14.5: a
-  painted door 2.3 m wide and 3.26 m high. Nothing there was changed.
-  The gate stands 0.14 m in front of the wall, and plain dark panels
-  cover the rest of the painted door: one each side (`fill`, as the
-  gate to the moor has) and one above, behind the gate's sign (`head`,
-  new with this gate). They reach back to the wall, so that no edge of
-  the door shows from the side. The shop's hazard stripe and its sign
-  above are as they were. The lamp that `flank` gives the door still
-  lights the pavement there.
-- **It is the same gate as the others**: the same frame, field and
-  size, a sign that says 市場 TALLOWWICK beside a candle, a light the
-  colour of straw in sunshine, and lights along the ground toward it
-  from the middle of the avenue.
-- **The place "Tallowwick gate"** is 2.4 m in front of it, facing the
-  market, and is left out of the Places menu like the other gates'.
-  `place.json` lists it. Tallowwick's portal still asks for "The
-  street": changing it to ask for `tallowwick-gate` is for that site's
-  repository.
-- **It asks Tallowwick for `amagasa-door`**, the place there that is
-  just inside its portal to this street.
-- **The seeded layout.** A gate draws from the stream (its light tubes
-  and its sign), and the gates are the last things the city builds, so
-  nothing that stands on the street moved. What the effects code draws
-  afterwards is re-rolled (`50-fx.js`): where each raindrop falls, the
-  timing of each puff of steam, and the distant air traffic. "What has
-  and has not been checked" says what comparing pictures showed.
-
 ## The gate to the Interstice
 
 Added on 18 December 2026. The Interstice (`gpjt/interstice`; decision
@@ -304,11 +252,15 @@ the way back.
   green 営業中 sign. The gate's sill is at (0, 99.86), and a visitor
   walks north into it. From "Big screen" in the Places menu it is
   straight ahead, past the bench.
-- **That door is paint too**, as the one at the gate to Tallowwick
-  is: the middle module of the building's shop front, from -1.5 to
-  1.5. Nothing of the wall was changed. The gate stands 0.14 m in
-  front of it, with the same dark panels each side and above (`fill`,
-  `head`) over the painted door and its sign.
+- **That door is paint, not geometry.** A building's shop front is
+  one textured panel a module (`building` in `40-city.js`), and the
+  door is the middle one, from -1.5 to 1.5: a painted door 2.3 m wide
+  and 3.26 m high. Nothing of the wall was changed. The gate stands
+  0.14 m in front of it, and plain dark panels cover the rest of the
+  painted door and its sign: one each side (`fill`, as the gate to the
+  moor has) and one above, behind the gate's own sign (`head`). They
+  reach back to the wall, so that no edge of the door shows from the
+  side. The hazard stripe above is as it was.
 - **The square's floor stopped short of the wall.** A visitor could
   come no nearer that wall than 0.93 m (`floorRect(-14, 14, 84, 99.4)`
   in `40-city.js`; Giles, walking up to the door, was stopped at
@@ -328,12 +280,48 @@ the way back.
   street" as built: changing it to ask for `interstice-gate` is for
   that site's repository.
 - **It asks the Interstice for `amagasa-door`**, the place there that
-  is just inside its door to this street. (Tallowwick's place has the
-  same name; each is its own site's.)
-- **The seeded layout**, as with the gate to Tallowwick: the gates
-  are the last things the city builds, so nothing on the street
-  moved, and what the effects code draws afterwards is re-rolled.
-  This time it was checked by number and not only by eye: see below.
+  is just inside its door to this street.
+- **The seeded layout.** A gate draws from the stream (its light tubes
+  and its sign), and the gates are the last things the city builds, so
+  nothing that stands on the street moves when one is added or taken
+  away. What the effects code draws afterwards is re-rolled
+  (`50-fx.js`): where each raindrop falls, the timing of each puff of
+  steam, and the distant air traffic. "What has and has not been
+  checked" says how that was checked.
+
+## The gate to Tallowwick
+
+**The street had one from 17 to 18 December 2026, and has none now.**
+Tallowwick (`gpjt/tallowwick`, a market town, built by Giles with
+another coding agent) had a portal to this street from the day it was
+made, and the gate was the way back. It stood in the doorway of the
+shop with the mugs in its window, on the avenue wall across from the
+market under the tracks, its sill at (-16, 6.36), with a place
+"Tallowwick gate" 2.4 m in front of it. It was deployed on 17
+December, and Giles went through it and back.
+
+Giles had it taken out on 18 December 2026, when the gate to the
+Interstice was built and before that was deployed. The reason, as
+Giles confirmed that day: the way to Tallowwick is now through the
+Interstice, which has a door to it. That is what the Interstice is
+for (decision 31: the number of portals needed to join every site to
+every other was becoming unwieldy).
+
+- **What went:** the gate (its line in `GATES`), its sign, its
+  picture `portal-tallowwick.jpg`, the place "Tallowwick gate" (from
+  `PLACES`, `OFF_MENU` and `place.json`), and its entries in the
+  tests. The shop's painted door, which the gate's panels had
+  covered, shows again; it was never changed.
+- **What stayed:** `head`, the panel above a gate set in a wall,
+  which that gate brought and the gate to the Interstice uses. And
+  its three walking routes at that wall (one in `test/routes.json`,
+  two in `test/routes2.json`): they pass as recorded without the
+  gate, which shows the wall is walked as it was, and they go on
+  guarding it.
+- **Tallowwick's portal to this street is Tallowwick's.** As long as
+  it stands, it asks for `tallowwick-gate`; the street no longer has
+  that place, so its visitors arrive at "The street", as they did
+  before the gate was built.
 
 ## What has and has not been checked
 
@@ -430,6 +418,17 @@ the way back.
   (two pylons, two panels), one more floor and one more lamp.
   **Not checked:** the real way through, which needs this deployed;
   a phone in the hand.
+- The gate to Tallowwick taken out (18 December 2026), the same way.
+  The whole suite passes with it gone from the gates' two specs and
+  the portal test. Every walking route passes as recorded, the three
+  at the wall it stood against among them; nothing was re-recorded.
+  The same comparison of vertices, with the box round that gate: 59
+  of 62 meshes are the same, the gate's own field is gone, and the
+  other two are the rain and the effects' points again. They are back
+  exactly as they were when the street last had four gates, since
+  each gate draws the same amount from the stream. Four fewer
+  colliders and one fewer lamp. The shop's door was looked at, from in
+  front, and the gate to the Interstice again.
 
 ## Done since the move
 
@@ -446,8 +445,10 @@ the way back.
 4. A fourth gate, to Tallowwick (17 December 2026): "The gate to
    Tallowwick", above. With it the site moved to wwwad-core `d974173`.
    Deployed the same day.
-5. A fifth gate, to the Interstice (18 December 2026): "The gate to
-   the Interstice", above.
+5. A gate to the Interstice (18 December 2026): "The gate to the
+   Interstice", above.
+6. The gate to Tallowwick taken out again the same day: "The gate to
+   Tallowwick", above. The street has four gates.
 
 ## Bots
 

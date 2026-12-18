@@ -2,9 +2,7 @@
 // The ways out of the street: gates of hard light. One stands at the north end
 // of the catwalk, past the door of Snack Gekko, and leads to the palace; one
 // closes the dead end of the drinking alley and leads to the moor; one is in
-// the back wall of the game arcade, among the machines, and leads to Nerathis;
-// one stands in the doorway of the shop with the mugs, across the avenue from
-// the market under the tracks, and leads to the market town of Tallowwick; one
+// the back wall of the game arcade, among the machines, and leads to Nerathis; one
 // stands in the doorway under the big screen, at the head of the square, and
 // leads to the Interstice, the tower with a door to every place. All are the
 // same street hardware in cyan around a field that falls away like a tunnel
@@ -13,7 +11,7 @@
 // page, in static/pictures (docs/DESIGN.md says where each comes from): each
 // is asked for as its gate is made, and until it has come the doorway shows
 // only the light of the place beyond. It stays so if the picture never comes.
-// The palace's and the town's show daylight; the moor's shows fog, and some of it gets out; the Interstice's shows paper and ink.
+// The palace's shows daylight; the moor's shows fog, and some of it gets out; the Interstice's shows paper and ink.
 // Lights run along the ground toward each.
 //
 // Walking into one navigates the browser to that site, as clicking a link
@@ -33,12 +31,10 @@ const GATES = [
     label: 'Hainmoor', href: PORTAL_HREF.hainmoor || 'https://hainmoor.gpjt.dev/', arrive: 'amagasa-gate', back: 'Hainmoor gate' },
   { key: 'nerathis', x: SW + 12.2, y: 0.02, z: 14.5, dx: 1, dz: 0, w: 1.24, h: 2.55, glow: '#8ff0e6', day: [0.3, 0.85, 0.8], mist: 0.45, gain: 0.95, blind: true, run: 4.4,       // against the back wall of the arcade, in a gap in its row of machines; blind: there is a wall behind it
     label: 'Nerathis', href: PORTAL_HREF.nerathis || 'https://nerathis.gpjt.dev/', arrive: 'amagasa-door', back: 'Nerathis gate' },
-  { key: 'tallowwick', x: -16, y: 0, z: AV - 0.14, dx: 0, dz: 1, w: 1.24, h: 2.55, glow: '#ffe6a0', day: [1.0, 0.88, 0.56], mist: 0.42, gain: 0.8, con: 1.25, fill: 1.15, head: 3.36, blind: true, run: 5.2,       // in place of the door of the shop with the mugs, on the avenue wall opposite the market: the door is painted on that wall, 2.3 m wide and 3.26 m high, and fill and head are the plain panels that cover the rest of it
-    label: 'Tallowwick', href: PORTAL_HREF.tallowwick || 'https://tallowwick.gpjt.dev/', arrive: 'amagasa-door', back: 'Tallowwick gate' },
-  { key: 'interstice', x: 0, y: 0, z: 100 - 0.14, dx: 0, dz: 1, w: 1.24, h: 2.55, glow: '#f2e8cc', day: [0.95, 0.88, 0.7], mist: 0.3, gain: 0.85, fill: 1.15, head: 3.36, blind: true, run: 5.2, sill: 0.6,       // in place of the door under the big screen, in the middle of the wall at the head of the square: that door is painted on the wall too. sill: the square's floor stops 0.6 m short of the wall, so the gate lays its own
+  { key: 'interstice', x: 0, y: 0, z: 100 - 0.14, dx: 0, dz: 1, w: 1.24, h: 2.55, glow: '#f2e8cc', day: [0.95, 0.88, 0.7], mist: 0.3, gain: 0.85, fill: 1.15, head: 3.36, blind: true, run: 5.2, sill: 0.6,       // in place of the door under the big screen, in the middle of the wall at the head of the square: that door is painted on the wall, one panel of the building's shop front. sill: the square's floor stops 0.6 m short of the wall, so the gate lays its own
     label: 'the Interstice', href: PORTAL_HREF.interstice || 'https://interstice.gpjt.dev/', arrive: 'amagasa-door', back: 'Interstice gate' },
 ];
-const GATE_PICTURE = { palazzo: 'portal-palazzo.jpg', hainmoor: 'portal-hainmoor.jpg', nerathis: 'portal-nerathis.jpg', tallowwick: 'portal-tallowwick.jpg', interstice: 'portal-interstice.jpg' };       // in static/pictures
+const GATE_PICTURE = { palazzo: 'portal-palazzo.jpg', hainmoor: 'portal-hainmoor.jpg', nerathis: 'portal-nerathis.jpg', interstice: 'portal-interstice.jpg' };       // in static/pictures
 for (const G of GATES) { G.ax = G.dz; G.az = -G.dx; }       // the way across the gate: toward the left of someone walking in
 
 // The frames, their lights and their signs. Runs before the lights are baked, so each gate lights the ground around it.

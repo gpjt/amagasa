@@ -19,7 +19,7 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   `build.mjs` joins wwwad-core's client files, wwwad-walk and the scene
   into `dist/index.html`. `place.json` is what the server is told about
   the place. `npm run serve` runs wwwad-core's server (its `scripts/serve.cjs`).
-- `static/pictures/`: the views through the five gates. They are files
+- `static/pictures/`: the views through the four gates. They are files
   served beside the page, not part of it (since 17 December 2026;
   wwwad-core's `docs/STATIC.md`). `place.json` lists the folder under
   `static`, and the page asks for each picture by name (`wwwadStatic`)
@@ -57,16 +57,18 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   had served a site's files by wwwad-core's lines. `docs/DEPLOY.md`
   has the record of it, and of nginx's `proxy_buffering` being turned
   on for the machine the same day.
-- A fourth gate, to Tallowwick, was built and deployed the same day
-  (`docs/DESIGN.md`, "The gate to Tallowwick"). Giles went through it
-  and back on the deployed site and reports that it works and looks
-  right. Tallowwick's own portal sends visitors to the place by that
-  gate ("Tallowwick gate") since 18 December 2026.
-- A fifth gate, to the Interstice (the hub: decision 31 in
-  `world-wide-wad`'s design note), was built on 18 December 2026, in
+- A gate to the Interstice (the hub: decision 31 in
+  `world-wide-wad`'s design note) was built on 18 December 2026, in
   the doorway under the big screen (`docs/DESIGN.md`, "The gate to the
   Interstice"). The Interstice's door to this street has sent visitors
   to "The street"; it is that site's to change to "Interstice gate".
+- The street had a gate to Tallowwick from 17 to 18 December 2026,
+  deployed and working. Giles had it taken out on 18 December, before
+  the gate to the Interstice was deployed: the way to Tallowwick is
+  now through the Interstice (`docs/DESIGN.md`, "The gate to
+  Tallowwick"). Tallowwick's portal to this street asks for
+  "Tallowwick gate", a place that is gone, so its visitors arrive at
+  "The street". The street has four gates.
 
 ## Commands
 
@@ -134,7 +136,7 @@ without one the Japanese signage goes untested.
   raised with Giles first.
 - No real brands, people or copied artwork. At present, textures
   are painted in code; a picture of our own (a photograph Giles took,
-  say) may be used where it is the better way (decision 17). The five
+  say) may be used where it is the better way (decision 17). The four
   pictures in `static/pictures/` are the views through the gates,
   rendered from the other sites' own scenes; `docs/DESIGN.md` says how
   each is remade.
