@@ -330,7 +330,7 @@ street from the day it was made; this is the way back.
 - The same, deployed (`471c7b2`, 17 December 2026, by the ordinary
   update, with nothing to change in nginx): Giles went through the
   gate to the real Tallowwick and back, and reports that it all works
-  and looks as it should. On which devices is not recorded. Coming
+  and looks as it should, on a phone and on a desktop. Coming
   back, he was put at "The street" and not by the gate, as expected
   ("Open", 1). From another machine: the public page is the one built
   from that commit, and a headless browser got all four pictures, the
