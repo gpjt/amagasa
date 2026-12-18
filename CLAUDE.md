@@ -82,8 +82,15 @@ page's web fonts (`NO_FONTS=1` tests the fallback instead).
 every leg of the walking routes. They were recorded from the scene as it
 stood on 7 December 2026, not written from design intent. If a
 deliberate change to geometry moves them, check the new routes by eye
-and then re-record with `RECORD=1 npm run shot -- <file>`. Never
-re-record just to make a failure go away.
+and then re-record with `RECORD=all npm run shot -- <file>`, which
+rewrites every expectation in the file: look at each one it changes
+(`git diff test/`). For a route just added, `RECORD=new npm run shot
+-- <file>` records only the entries that have no expectation, and
+writes nothing if one that has fails. (`RECORD=1`, the old way, is
+refused since wwwad-core `73d34c3`.) Never re-record just to make a
+failure go away. (The street's routes are walked by its own
+`__dbg.route`, leg by leg, and do not carry the `y0` that the other
+sites' routes have.)
 
 The tests also want a Japanese system font (`fc-list :lang=ja`): the
 street paints its signs in Japanese only when the device has one, and

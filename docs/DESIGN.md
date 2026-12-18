@@ -339,6 +339,16 @@ street from the day it was made; this is the way back.
   deployed: this street's public page was the one built from
   `471c7b2`, and a headless browser got all four pictures, the new one
   sent by nginx like the rest.
+- Moved to wwwad-core `73d34c3` and wwwad-walk `787e097` (18 December
+  2026), which change the test tools and nothing a visitor meets: a
+  picture is taken with every fade run to its end, and the quick page
+  test checks each place's height against `place.json`. The whole
+  suite passes. The routes are as they were: the street walks them
+  with its own `__dbg.route`, which does not report the height a walk
+  set off from as the other sites' routes now do. The gate to
+  Tallowwick's picture was looked at: no boot log, no fade. Not
+  deployed: the page built now differs from the one on the web only in
+  comments and in what a function that tests call reports.
 
 ## Done since the move
 
