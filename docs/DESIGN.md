@@ -426,6 +426,10 @@ else of the street):
   every voice in the middle. On one loudspeaker, where the two ears
   are added together, someone to the side comes out a little
   quieter than someone ahead.
+  Tried by Giles the same evening, on headphones, speaking into his
+  phone: "That worked well". Kept as a possible later addition, not
+  built: a delay of under a millisecond to the far ear, the other
+  cue ears use for direction.
 - **The street's own sound** (the rain, behind "Sound off") is a
   separate thing, and neither is turned down for the other. On 19
   December 2026 Giles found a voice from his phone "too low in the
