@@ -412,6 +412,20 @@ else of the street):
   nothing at the radius, measured along the ground as the server
   measures it. So someone on the catwalk is heard by someone under
   it: neither the server nor this knows of floors or walls.
+- **Which side** (added later on 19 December 2026, at Giles's word:
+  "A speaker's voice should come from the side where the speaker
+  is"). Someone to the right of the way the view is looking is
+  heard at full volume in the right ear and less in the left, down
+  to three tenths for someone square to the side. It is never all
+  in one ear, and nobody is made louder by it: only the far ear is
+  made quieter. Someone straight ahead sounds the same as someone
+  straight behind. Nearer than about a metre and a half the effect
+  eases off to nothing, since two people on one spot have no side.
+  The three figures are guesses. The street tells the voice code
+  which way the view looks (`facing`); a site that does not gets
+  every voice in the middle. On one loudspeaker, where the two ears
+  are added together, someone to the side comes out a little
+  quieter than someone ahead.
 - **The street's own sound** (the rain, behind "Sound off") is a
   separate thing, and neither is turned down for the other. On 19
   December 2026 Giles found a voice from his phone "too low in the
@@ -447,7 +461,9 @@ is pressed; the listener is sent the speaker's voice, plays it, and
 what comes out is not silence; silence is not sent; the speaker is
 sent nothing of their own; out of earshot nothing arrives, and back
 in earshot it does; turning each off lets go of the microphone and
-the connection; and so, at once, does ceasing to be a denizen.
+the connection; and so, at once, does ceasing to be a denizen; a
+voice is louder in the ear on its speaker's side, in the other ear
+when the listener turns round, and even when she is straight ahead.
 The whole of the street's other tests passed with it in the page.
 
 **Put to Giles and left until it has been used** (19 December 2026:

@@ -44,6 +44,7 @@ function standAt(x, z, y) {                              // ground height if the
 // --- sound: rain, made from noise; off until asked for, and duller when there is a roof overhead -----------
 let audio = null;
 let voice = null;                                          // voice chat (62-voice.js), once the page has a connection to ask
+const voiceLooks = new THREE.Vector3();
 // How loud the rain is: less under a roof. Four fifths of what it was until 19 December 2026, when Giles found it "pretty loud",
 // and a voice too low against it. It is the same whether or not anyone is speaking: turning it down under a voice was tried that
 // day and was "very distracting".
@@ -175,7 +176,8 @@ async function main() {
   $('soundBtn').addEventListener('click', toggleSound); walker.bind(); net.bind();
   // Voice, where the place has it and the visitor is a denizen: a first cut (62-voice.js). With no server there is no connection to ask, and no voice.
   if (net.client) voice = streetVoice({ client: net.client, bar: $('voiceBar'), me: () => [P.x, P.gy, P.z],
-    where: (id) => { const v = net.visitors.get(id); return v ? [v.x, v.y, v.z] : null; } });
+    where: (id) => { const v = net.visitors.get(id); return v ? [v.x, v.y, v.z] : null; },
+    facing: () => { camera.getWorldDirection(voiceLooks); return [voiceLooks.x, voiceLooks.z]; } });       // the way the view looks: what is on the right of the screen is heard on the right
   const arrival = wwwadArrival();                           // did the link that brought them here say where to appear, or who they are?
   walker.startPlace = Math.max(0, PLACES.findIndex((p) => wwwadSlug(p[0]) === arrival.arrive));
   net.arrive(arrival);
@@ -214,7 +216,9 @@ function installDebug() {                                  // hooks for the head
       out.push({ to: pts[i], at: [+P.x.toFixed(2), +P.z.toFixed(2), +P.gy.toFixed(2)], ok: Math.hypot(pts[i][0] - P.x, pts[i][1] - P.z) < 0.3 }); } return out; },
     stats: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, colliders: colliders.length, floors: floors.length, lamps: lamps.length, programs: renderer.info.programs.length, post: !!composer, msaa: composer ? composer.renderTarget1.samples : -1, jp: HAS_JP }),
     instances: () => scene.children.filter((o) => o.isInstancedMesh).map((o) => { const out = [], m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < Math.min(o.count, 6); i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); out.push(v.toArray().map((x) => +x.toFixed(1))); } return { n: o.count, tris: o.geometry.index.count / 3, first: out }; }),
-    PLACES, net, get voice() { return voice; }, visitors: () => [...net.visitors.values()].map((v) => ({ id: v.id, name: v.name, colour: v.colour, at: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)], target: v.person.p, shown: v.el.style.display !== 'none' })),
+    PLACES, net, get voice() { return voice; },
+    right() { camera.updateMatrixWorld(); const e = camera.matrixWorld.elements; return [e[0], e[2]]; },       // the way the right-hand side of the view points, along the ground
+    visitors: () => [...net.visitors.values()].map((v) => ({ id: v.id, name: v.name, colour: v.colour, at: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)], target: v.person.p, shown: v.el.style.display !== 'none' })),
     tune, giveUp, setRatio, P, keys, portalLeaving: () => portalWays.leaving, THREE, scene, camera, renderer, standAt, floorAt, get composer() { return composer; }, get bloom() { return bloomPass; }, get ground() { return ground; },
     // The files that arrive after the page (the views through the gates): settled when each has come or been given up, with
     // which came, in the order of GATES. The picture tool waits for this. And which gates are showing their pictures.

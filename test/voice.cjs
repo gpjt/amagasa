@@ -109,6 +109,29 @@ function microphoneFile() {
   await ada.screenshot({ path: path.join(SITE.shots, 'voice_desktop_on.jpg'), type: 'jpeg', quality: 85 });
   await ben.screenshot({ path: path.join(SITE.shots, 'voice_phone_on.jpg'), type: 'jpeg', quality: 85 });
 
+  console.log('--- which side');
+  // Ben turns so that Ada is square on one side of him, then the other. Which side that is is worked out here from the camera
+  // itself (the way its own right-hand side points), not from the sum the page does.
+  const across = [AT.behind[0] - AT.front[0], AT.behind[1] - AT.front[1]];
+  async function sideAt(yaw) {
+    await ben.evaluate(([at, yaw]) => __dbg.view({ walk: at, yaw }), [AT.front, yaw]);
+    await ben.waitForTimeout(600);
+    const onRight = await ben.evaluate((d) => { const r = __dbg.right(); return d[0] * r[0] + d[1] * r[1]; }, across);
+    let ears = [0, 0], side = 0;
+    for (let i = 0; i < 80 && Math.max(...ears) < 0.03; i++) { const s = await stats(ben); ears = s.ears; side = s.speakers.length ? s.speakers[0].side : 0; if (Math.max(...ears) < 0.03) await ben.waitForTimeout(100); }
+    return { yaw, onRight, ears, side };
+  }
+  const one = await sideAt(90), other = await sideAt(270);
+  const louderIn = (r) => (r.ears[1] > r.ears[0] * 2 ? 'right' : r.ears[0] > r.ears[1] * 2 ? 'left' : 'neither');
+  check('Ben turns side-on to her: her voice is louder in the ear on her side', Math.abs(one.onRight) > 4 && louderIn(one) === (one.onRight > 0 ? 'right' : 'left'), one);
+  check('he turns the other way: it is louder in the other ear', Math.abs(other.onRight) > 4 && Math.sign(other.onRight) === -Math.sign(one.onRight) && louderIn(other) === (other.onRight > 0 ? 'right' : 'left'), other);
+  check('and the quieter ear still has some of it', Math.min(...one.ears) > Math.max(...one.ears) * 0.2 && Math.min(...other.ears) > Math.max(...other.ears) * 0.2, [one.ears, other.ears]);
+  await ben.evaluate((at) => __dbg.view({ walk: at, yaw: 0 }), AT.front);
+  await ben.waitForTimeout(600);
+  let facingHer = [0, 0];
+  for (let i = 0; i < 80 && Math.max(...facingHer) < 0.03; i++) { facingHer = (await stats(ben)).ears; if (Math.max(...facingHer) < 0.03) await ben.waitForTimeout(100); }
+  check('with her straight ahead or straight behind, it is the same in both ears', Math.abs(facingHer[0] - facingHer[1]) < Math.max(...facingHer) * 0.2, facingHer);
+
   console.log('--- out of earshot and back');
   await ben.evaluate(() => __dbg.view({ place: 1 }));       // the crossing, some forty metres off
   await ben.waitForTimeout(1500);

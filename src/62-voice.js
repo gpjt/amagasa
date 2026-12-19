@@ -22,6 +22,8 @@
 //     bar,                                  // an element for the buttons; shown only where the place has voice and we are a denizen
 //     me: () => [x, y, z],                  // where the visitor is
 //     where: (id) => [x, y, z] or null,     // where someone else is
+//     facing: () => [x, z],                 // optional: the way the visitor is looking, along the ground (any length). With it, a
+//                                           // voice comes from the side its speaker is on; without it, from the middle
 //   });
 //   voice.stats()                           // counts, for a test or for someone looking into a fault
 // ===========================================================================
@@ -37,6 +39,12 @@ function streetVoice(o) {
   const PILE = 0.25;                                       // sound queued more than this far past its place arrived in a pile after a stall, and is thrown away
   const PAUSE_STEPS = 10;                                  // a silence this long (200 ms) or longer starts a new stretch of speech
   const FULL_WITHIN = 1.5;                                 // metres: nearer than this a voice is at full volume; from here it falls away to nothing at the place's radius
+  // Which side a voice comes from. Someone straight to the right is at full volume in the right ear and FAR_EAR of it in the
+  // left: never all in one ear, which is unpleasant in headphones and silent in one loudspeaker. Someone straight ahead, or
+  // straight behind, is the same in both: ahead cannot be told from behind. Nobody is made louder by it, only the far ear
+  // quieter. Nearer than SIDE_FROM a voice is in the middle, since two people standing on one spot have no side; by SIDE_BY it
+  // is fully to its side. All three are guesses (19 December 2026), to be judged by ear.
+  const FAR_EAR = 0.3, SIDE_FROM = 0.4, SIDE_BY = 1.6;
   // Sending. The gate decides whether the visitor is speaking, from how loud each 20 ms is against the room's own noise, which it
   // follows: a phone turns a quiet room up a long way, so no fixed level would do (measured, the same note).
   const GATE_ABOVE = 3.2;                                  // speaking is this many times the room's level (10 dB)
@@ -47,7 +55,7 @@ function streetVoice(o) {
   let settings = null;                                     // the place's voice settings while we are a denizen where there is voice, else null
   let listening = false, sending = false;                  // what the visitor has asked for with the two buttons
   let socket = null, asked = false, retryTimer = null, retries = 0;
-  let ctx = null, out = null, meter = null;                // one AudioContext for voice, apart from the street's own sound
+  let ctx = null, out = null, meter = null, ears = null;   // one AudioContext for voice, apart from the street's own sound
   let mic = null;                                          // { stream, source, node, silent, encoder } while the microphone is open
   let said = '';                                           // the last thing worth telling the visitor, in the bar
   const speakers = new Map();                              // id -> what is needed to play one person's voice
@@ -114,6 +122,10 @@ function streetVoice(o) {
       ctx = new AC({ sampleRate: 48000, latencyHint: 'interactive' });
       out = ctx.createGain(); meter = ctx.createAnalyser(); meter.fftSize = 2048;
       out.connect(ctx.destination); out.connect(meter);     // voices are played as loud as they arrive (Giles, having heard it: "about right as it was")
+      // For a test, or someone looking into a fault: what goes to each ear.
+      out.channelCount = 2; out.channelCountMode = 'explicit';
+      const split = ctx.createChannelSplitter(2); out.connect(split);
+      ears = [0, 1].map((ear) => { const a = ctx.createAnalyser(); a.fftSize = 2048; split.connect(a, ear); return a; });
     }
     if (ctx.state !== 'running') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); }
     return ctx;
@@ -129,8 +141,10 @@ function streetVoice(o) {
     if (!listening || format !== FORMAT || !('AudioDecoder' in window)) return;
     let s = speakers.get(id);
     if (!s) {
-      s = { id, decoder: null, gain: ctx.createGain(), steps: [], last: null, step: 0, next: 0, behind: BEHIND, played: 0 };
-      s.gain.gain.value = 0; s.gain.connect(out);
+      // Their sound goes through one volume for distance, then one for each ear, and the two ears are joined into one stereo sound.
+      s = { id, decoder: null, gain: ctx.createGain(), left: ctx.createGain(), right: ctx.createGain(), both: ctx.createChannelMerger(2),
+        steps: [], last: null, step: 0, next: 0, behind: BEHIND, played: 0 };
+      s.gain.gain.value = 0; s.gain.connect(s.left); s.gain.connect(s.right); s.left.connect(s.both, 0, 0); s.right.connect(s.both, 0, 1); s.both.connect(out);
       try {
         s.decoder = new AudioDecoder({ output: (sound) => play(s, sound), error: () => forgetSpeaker(id) });
         s.decoder.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 1 });
@@ -164,19 +178,29 @@ function streetVoice(o) {
     s.next += frames / rate; s.played++; count.played++;
   }
   // How loud someone is: full when close, falling away evenly to nothing at the place's radius, which is where the server stops
-  // sending them. Measured along the ground, as the server measures it here.
+  // sending them. Measured along the ground, as the server measures it here. And which side they are on: -1 is straight to the
+  // left of the way the visitor is looking, 1 straight to the right, 0 ahead or behind (see FAR_EAR).
   function volume(s, now) {
-    const a = o.me(), b = o.where(s.id);
-    let level = 0;
-    if (a && b && settings) { const d = Math.hypot(b[0] - a[0], b[2] - a[2]); level = Math.max(0, Math.min(1, (settings.radius - d) / Math.max(0.1, settings.radius - FULL_WITHIN))); }
-    s.level = level; s.gain.gain.setTargetAtTime(level, now, 0.05);
+    const a = o.me(), b = o.where(s.id), f = o.facing ? o.facing() : null;
+    let level = 0, side = 0;
+    if (a && b && settings) {
+      const dx = b[0] - a[0], dz = b[2] - a[2], d = Math.hypot(dx, dz);
+      level = Math.max(0, Math.min(1, (settings.radius - d) / Math.max(0.1, settings.radius - FULL_WITHIN)));
+      const looking = f ? Math.hypot(f[0], f[1]) : 0;
+      // To the right of someone looking along (fx, fz) is (-fz, fx): looking north, along -z, the right is east, along +x.
+      if (looking > 0.001 && d > SIDE_FROM) side = ((dx * -f[1] + dz * f[0]) / (d * looking)) * Math.min(1, (d - SIDE_FROM) / (SIDE_BY - SIDE_FROM));
+    }
+    s.level = level; s.side = side;
+    s.gain.gain.setTargetAtTime(level, now, 0.05);
+    s.left.gain.setTargetAtTime(1 - (1 - FAR_EAR) * Math.max(0, side), now, 0.05);
+    s.right.gain.setTargetAtTime(1 - (1 - FAR_EAR) * Math.max(0, -side), now, 0.05);
   }
   function forgetSpeaker(id) {
     const s = speakers.get(id);
     if (!s) return;
     speakers.delete(id);
     try { s.decoder.close(); } catch (err) { /* closed already */ }
-    s.gain.disconnect();
+    s.gain.disconnect(); s.left.disconnect(); s.right.disconnect(); s.both.disconnect();
   }
   function forgetSpeakers() { for (const id of [...speakers.keys()]) forgetSpeaker(id); }
 
@@ -286,9 +310,10 @@ registerProcessor('street-voice-chop', Chop);`;
     stats() {
       let peak = 0;
       if (meter) { const wave = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(wave); for (const v of wave) peak = Math.max(peak, Math.abs(v)); }
-      return Object.assign({ shown: !bar.hidden, listening, sending, microphone: !!mic && mic.stream.getTracks().some((t) => t.readyState === 'live'), connected: !!socket && socket.readyState === 1, said, peak, context: ctx ? ctx.state : null,
+      const loudest = (a) => { const wave = new Float32Array(a.fftSize); let most = 0; a.getFloatTimeDomainData(wave); for (const v of wave) most = Math.max(most, Math.abs(v)); return most; };
+      return Object.assign({ ears: ears ? ears.map(loudest) : null, shown: !bar.hidden, listening, sending, microphone: !!mic && mic.stream.getTracks().some((t) => t.readyState === 'live'), connected: !!socket && socket.readyState === 1, said, peak, context: ctx ? ctx.state : null,
         gateOpen: !!mic && mic.step - 1 <= mic.openUntil, room: mic ? mic.room : null, loud: mic ? mic.loud : null,
-        speakers: [...speakers.values()].map((s) => ({ id: s.id, played: s.played, level: s.level, behind: s.behind })) }, count);
+        speakers: [...speakers.values()].map((s) => ({ id: s.id, played: s.played, level: s.level, side: s.side, behind: s.behind })) }, count);
     },
   };
 }
