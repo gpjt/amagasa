@@ -490,6 +490,12 @@ the delay "isn't so bad", the edge of earshot is smooth going out
 and coming back, and the starts and ends of words were not cut. Two
 things about the street's own sound came of it, both above: a voice
 too low against the rain, and the underwatery sound.
+With the rain at four fifths, Giles reports the mix "has the right
+balance". He also sneezed into the phone, and it did not come out
+painfully loud at the desktop. Nothing in this page limits loudness:
+that was the phone's own handling of its microphone and the
+automatic gain the page asks the browser for, and a voice is never
+played louder than it arrives.
 
 **Still not tried**: Firefox, Safari on a Mac, two people speaking
 at once, more than two people, a poor connection, and the two far

@@ -341,6 +341,10 @@ has changed (`package.json` and `place.json` untouched), `git pull` and
 the build line are enough, with no restart: the server reads the page
 from disk for each request.
 
+```
+sudo -u wwwad -H bash -c "cd /opt/amagasa && git pull && npm run build"
+```
+
 A restart drops everyone here for a few seconds. Pages reconnect by
 themselves and denizens rejoin without being asked.
 
