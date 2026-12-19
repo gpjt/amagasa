@@ -19,7 +19,7 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   `build.mjs` joins wwwad-core's client files, wwwad-walk and the scene
   into `dist/index.html`. `place.json` is what the server is told about
   the place. `npm run serve` runs wwwad-core's server (its `scripts/serve.cjs`).
-- `static/pictures/`: the views through the four gates. They are files
+- `static/pictures/`: the views through the three gates. They are files
   served beside the page, not part of it (since 17 December 2026;
   wwwad-core's `docs/STATIC.md`). `place.json` lists the folder under
   `static`, and the page asks for each picture by name (`wwwadStatic`)
@@ -68,7 +68,14 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   now through the Interstice (`docs/DESIGN.md`, "The gate to
   Tallowwick"). Tallowwick's portal to this street asks for
   "Tallowwick gate", a place that is gone, so its visitors arrive at
-  "The street". The street has four gates.
+  "The street".
+- The gate to Nerathis, at the back of the game arcade since 12
+  December 2026, was taken out on 19 December, when Nerathis's portal
+  to this street was given to the palace: that way too is now through
+  the Interstice (`docs/DESIGN.md`, "The gate to Nerathis"). The two
+  arcade machines it had displaced are back, built so as to draw
+  nothing from the seeded stream. The street has three gates: to the
+  palace, to Hainmoor and to the Interstice.
 
 ## Commands
 
@@ -136,7 +143,7 @@ without one the Japanese signage goes untested.
   raised with Giles first.
 - No real brands, people or copied artwork. At present, textures
   are painted in code; a picture of our own (a photograph Giles took,
-  say) may be used where it is the better way (decision 17). The four
+  say) may be used where it is the better way (decision 17). The three
   pictures in `static/pictures/` are the views through the gates,
   rendered from the other sites' own scenes; `docs/DESIGN.md` says how
   each is remade.

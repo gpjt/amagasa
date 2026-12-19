@@ -12,13 +12,12 @@ const PLACES = [   // name, x, z, heading (0 = up the street toward the railway,
   ['Game arcade', 6.4, 11.2, 262, 0], ['Shrine alley', -19.5, 31.9, 90, 3], ['Drinking alley', 6.2, -38.7, 270, 4], ['Catwalk', -3.6, 62.5, 325, -9],
   ['Big screen', 0, 85.5, 180, 15],
   ['Hainmoor gate', 27.6, -38.7, 90, 4],                   // at the end of the drinking alley with the gate to the moor behind, as if having stepped out of it
-  ['Nerathis gate', 14.6, 14.5, 90, 0],                    // in the arcade with the gate to Nerathis behind, facing the street
   ['Palazzo gate', -3.6, 67.2, 0, 0],                      // on the catwalk with the gate to the palace behind, looking back along the walkway
   ['Interstice gate', 0, 97.5, 0, 2],                      // on the square with the gate to the Interstice behind, under the big screen, facing back down the street
 ];
 // Places by portals are left out of the Places menu, so that portals are found by walking. They are still places: the site at
 // the other end of each portal asks for its one by name, and place.json lists them all.
-const OFF_MENU = ['Hainmoor gate', 'Nerathis gate', 'Palazzo gate', 'Interstice gate'];
+const OFF_MENU = ['Hainmoor gate', 'Palazzo gate', 'Interstice gate'];
 
 const walker = wwwadWalk({
   view: canvas, camera, colliders, floors, reduced: REDUCED, test: !!TEST,

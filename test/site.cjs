@@ -18,7 +18,6 @@ module.exports = {
   portals: [
     { to: 'the palace', key: 'palazzo', start: { place: 'Catwalk', yaw: 180, pitch: 0 }, sign: 'To the Palazzo', asks: 'amagasa-door', back: 'palazzo-gate', at: [-3.6, 67.2], y: 4.4 },
     { to: 'the moor', key: 'hainmoor', start: { walk: [25.5, -38.7], yaw: 270 }, sign: 'To Hainmoor', asks: 'amagasa-gate', back: 'hainmoor-gate', at: [27.6, -38.7], y: 0 },
-    { to: 'Nerathis', key: 'nerathis', start: { walk: [12.6, 14.5], yaw: 270 }, sign: 'To Nerathis', asks: 'amagasa-door', back: 'nerathis-gate', at: [14.6, 14.5], y: 0 },
     { to: 'the Interstice', key: 'interstice', start: { walk: [0, 95.9], yaw: 180 }, sign: 'To the Interstice', asks: 'amagasa-door', back: 'interstice-gate', at: [0, 97.5], y: 0 },
   ],
 };

@@ -88,13 +88,13 @@ function buildNoodleBar() {                             // west side, z -22.5..-
   rainCovers.push([xb, z0, -SW + 0.45, z1, 3.4]);
 }
 
-function cabinet(x, z, dx, dz, k) {                     // upright arcade machine facing (dx, dz)
-  const wx = dx ? 0.4 : 0.36, wz = dz ? 0.4 : 0.36, e = SIGN.arcade[k % SIGN.arcade.length], U = V(dz, 0, -dx), body = pick([[0.14, 0.14, 0.62], [0.62, 0.12, 0.36], [0.1, 0.42, 0.48], [0.55, 0.42, 0.08], [0.5, 0.5, 0.52]]);
+function cabinet(x, z, dx, dz, k, fixed) {               // upright arcade machine facing (dx, dz). fixed: { body, phase } for a machine that must draw nothing from the seeded stream; left out, its colour and its screen's flicker are drawn from it
+  const wx = dx ? 0.4 : 0.36, wz = dz ? 0.4 : 0.36, e = SIGN.arcade[k % SIGN.arcade.length], U = V(dz, 0, -dx), still = fixed ? { phase: fixed.phase } : undefined, body = fixed ? fixed.body : pick([[0.14, 0.14, 0.62], [0.62, 0.12, 0.36], [0.1, 0.42, 0.48], [0.55, 0.42, 0.08], [0.5, 0.5, 0.52]]);
   prop('white', x - wx, x + wx, 0, 1.78, z - wz, z + wz, { tint: body });
   prop('black', x + dx * 0.2 - (dx ? 0.2025 : 0.31), x + dx * 0.2 + (dx ? 0.2025 : 0.31), 0.95, 1.76, z + dz * 0.2 - (dz ? 0.2025 : 0.31), z + dz * 0.2 + (dz ? 0.2025 : 0.31), { d: true });
   const f = V(x + dx * 0.405, 0, z + dz * 0.405);
-  signQuad(e, f.clone().add(V(0, 1.02, 0)).addScaledVector(U, -0.27), U.clone().multiplyScalar(0.54), V(0, 0.48, 0), 1.5);
-  signQuad(SIGN.solid[k % 2 ? 'pink' : 'cyan'], f.clone().add(V(0, 1.58, 0)).addScaledVector(U, -0.3), U.clone().multiplyScalar(0.6), V(0, 0.14, 0), 1.8);
+  signQuad(e, f.clone().add(V(0, 1.02, 0)).addScaledVector(U, -0.27), U.clone().multiplyScalar(0.54), V(0, 0.48, 0), 1.5, 0, still);
+  signQuad(SIGN.solid[k % 2 ? 'pink' : 'cyan'], f.clone().add(V(0, 1.58, 0)).addScaledVector(U, -0.3), U.clone().multiplyScalar(0.6), V(0, 0.14, 0), 1.8, 0, still);
   prop('black', x + dx * 0.3 - (dx ? 0.22 : 0.33), x + dx * 0.3 + (dx ? 0.22 : 0.33), 0.82, 0.92, z + dz * 0.3 - (dz ? 0.22 : 0.33), z + dz * 0.3 + (dz ? 0.22 : 0.33), { d: true, tint: [1.6, 1.6, 1.8] });
   lamp(x + dx * 0.9, 1.25, z + dz * 0.9, e.col, 0.85, 4.6);
   collideBox(x - wx - 0.05, x + wx + 0.05, z - wz - 0.05, z + wz + 0.05, 0, 1.8);
@@ -112,14 +112,17 @@ function buildArcade() {                                // east side, z 6.5..22.
   F.sign(SIGN.special.arcade, 8, 4.25, 6.4, 1.6, 0.16, { gain: 2.2 });
   tube('pink', SW + 0.06, SW + 0.12, 3.5, 3.56, z0 + 0.9, 14.2, 2.0); tube('cyan', SW + 0.06, SW + 0.12, 3.5, 3.56, 14.8, z1 - 0.9, 2.0);
   for (let i = 0; i < 4; i++) { const x = SW + 1.9 + i * 3, k = i % 2 ? 'cyan' : 'pink'; tube(k, x, x + 0.08, 3.7, 3.76, z0 + 1.4, z1 - 1.4, 1.8); for (const z of [9.5, 14.5, 19.5]) lamp(x, 3.3, z, INK[k], 1.5, 7.5); }
-  for (let z = z0 + 1.5, k = 0; z < z1 - 1.2; z += 1.45, k++) { if (Math.abs(z - 14.5) < 1.2) continue; cabinet(xb - 0.45, z, -1, 0, k); }      // two machines are gone from the back row, where the gate to Nerathis stands (49-portal.js)
+  // The back row. Its two middle machines were taken out on 12 December 2026 for a gate to Nerathis, and put back when that gate went: they
+  // are given their colour and their flicker, so that the row draws from the seeded stream exactly what it drew without them, and nothing built
+  // after it is re-rolled. (A machine draws three times: once for its colour, once for each of its two lit panels.)
+  for (let z = z0 + 1.5, k = 0; z < z1 - 1.2; z += 1.45, k++) cabinet(xb - 0.45, z, -1, 0, k, Math.abs(z - 14.5) < 1.2 ? (z < 14.5 ? { body: [0.1, 0.42, 0.48], phase: 0.31 } : { body: [0.62, 0.12, 0.36], phase: 0.74 }) : undefined);
   for (let z = 9.4, k = 3; z < 20; z += 1.5, k++) { cabinet(SW + 5.3, z, -1, 0, k); cabinet(SW + 6.12, z, 1, 0, k + 5); }
   for (const [x, z, dz] of [[SW + 8.6, z0 + 0.95, 1], [SW + 10.1, z0 + 0.95, 1], [SW + 8.6, z1 - 0.95, -1], [SW + 10.1, z1 - 0.95, -1], [SW + 2.6, z0 + 0.95, 1]]) {       // prize machines
     prop('white', x - 0.48, x + 0.48, 0, 0.85, z - 0.45, z + 0.45, { tint: [0.75, 0.2, 0.45] }); prop('white', x - 0.48, x + 0.48, 1.75, 1.95, z - 0.45, z + 0.45, { tint: [0.75, 0.2, 0.45] });
     signQuad(SIGN.arcade[2], V(x - 0.44 * dz, 0.87, z + dz * 0.44), V(0.88 * dz, 0, 0), V(0, 0.86, 0), 1.25); tube('white', x - 0.4, x + 0.4, 1.7, 1.74, z - 0.4, z + 0.4, 1.6);
     lamp(x, 1.3, z + dz * 1.0, '#ff9ad8', 1.2, 5); collideBox(x - 0.52, x + 0.52, z - 0.5, z + 0.5, 0, 2);
   }
-  collideBox(SW + 4.85, SW + 6.57, 8.95, 20.35, 0, 1.8); collideBox(xb - 0.9, xb, z0 + 0.5, 13.72, 0, 1.8); collideBox(xb - 0.9, xb, 15.28, z1 - 0.5, 0, 1.8); collideBox(xb - 0.05, xb + 0.2, 13.5, 15.5, 0, 3);     // each row of machines is one obstacle: no squeezing between them. The back row parts for the gate, and the wall is behind that
+  collideBox(SW + 4.85, SW + 6.57, 8.95, 20.35, 0, 1.8); collideBox(xb - 0.9, xb, z0 + 0.5, z1 - 0.5, 0, 1.8);     // each row of machines is one obstacle: no squeezing between them
   floorRect(SW - 0.01, xb - 0.02, z0 + 0.42, z1 - 0.42);
   rainCovers.push([SW, z0, SW + 13, z1, 3.9]);
   const FB = frame(SW + 13, 0, z0, '-z');                                                               // the flank on the avenue

@@ -1,8 +1,7 @@
 // ===========================================================================
 // The ways out of the street: gates of hard light. One stands at the north end
 // of the catwalk, past the door of Snack Gekko, and leads to the palace; one
-// closes the dead end of the drinking alley and leads to the moor; one is in
-// the back wall of the game arcade, among the machines, and leads to Nerathis; one
+// closes the dead end of the drinking alley and leads to the moor; one
 // stands in the doorway under the big screen, at the head of the square, and
 // leads to the Interstice, the tower with a door to every place. All are the
 // same street hardware in cyan around a field that falls away like a tunnel
@@ -29,12 +28,10 @@ const GATES = [
     label: 'the Palazzo', href: PORTAL_HREF.palazzo || 'https://palazzo.gpjt.dev/', arrive: 'amagasa-door', back: 'Palazzo gate' },
   { key: 'hainmoor', x: 30.2, y: 0, z: -38.7, dx: 1, dz: 0, w: 1.24, h: 2.55, glow: '#cfdcdc', day: [0.5, 0.57, 0.57], mist: 0.55, gain: 0.8, con: 1.9, fill: 1.3, fog: true, signUp: 0.95, dim: 0.5,       // across the end of the drinking alley, in front of the machines on its back wall
     label: 'Hainmoor', href: PORTAL_HREF.hainmoor || 'https://hainmoor.gpjt.dev/', arrive: 'amagasa-gate', back: 'Hainmoor gate' },
-  { key: 'nerathis', x: SW + 12.2, y: 0.02, z: 14.5, dx: 1, dz: 0, w: 1.24, h: 2.55, glow: '#8ff0e6', day: [0.3, 0.85, 0.8], mist: 0.45, gain: 0.95, blind: true, run: 4.4,       // against the back wall of the arcade, in a gap in its row of machines; blind: there is a wall behind it
-    label: 'Nerathis', href: PORTAL_HREF.nerathis || 'https://nerathis.gpjt.dev/', arrive: 'amagasa-door', back: 'Nerathis gate' },
   { key: 'interstice', x: 0, y: 0, z: 100 - 0.14, dx: 0, dz: 1, w: 1.24, h: 2.55, glow: '#f2e8cc', day: [0.95, 0.88, 0.7], mist: 0.3, gain: 0.85, fill: 1.15, head: 3.36, blind: true, run: 5.2, sill: 0.6,       // in place of the door under the big screen, in the middle of the wall at the head of the square: that door is painted on the wall, one panel of the building's shop front. sill: the square's floor stops 0.6 m short of the wall, so the gate lays its own
     label: 'the Interstice', href: PORTAL_HREF.interstice || 'https://interstice.gpjt.dev/', arrive: 'amagasa-door', back: 'Interstice gate' },
 ];
-const GATE_PICTURE = { palazzo: 'portal-palazzo.jpg', hainmoor: 'portal-hainmoor.jpg', nerathis: 'portal-nerathis.jpg', interstice: 'portal-interstice.jpg' };       // in static/pictures
+const GATE_PICTURE = { palazzo: 'portal-palazzo.jpg', hainmoor: 'portal-hainmoor.jpg', interstice: 'portal-interstice.jpg' };       // in static/pictures
 for (const G of GATES) { G.ax = G.dz; G.az = -G.dx; }       // the way across the gate: toward the left of someone walking in
 
 // The frames, their lights and their signs. Runs before the lights are baked, so each gate lights the ground around it.

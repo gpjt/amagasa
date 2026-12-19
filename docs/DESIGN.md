@@ -70,10 +70,10 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 - `47-people.js` the instanced figure a visitor is drawn as (the street
   has no people of its own)
 - `48-flyers.js` drones and a patrol craft with searchlights
-- `49-portal.js` the four gates of hard light: to the palace at the
+- `49-portal.js` the three gates of hard light: to the palace at the
   north end of the catwalk, to Hainmoor across the dead end of the
-  drinking alley, to Nerathis against the back wall of the arcade, to
-  the Interstice in the doorway under the big screen.
+  drinking alley, to the Interstice in the doorway under the big
+  screen.
   `GATES` holds each one's position, the way it faces, its colours and
   its link; one set of code draws them all, and names the destination as
   the visitor comes up. The view through each is a picture, asked for as
@@ -87,7 +87,7 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
   street (its ground rule: floors only), then sound, the quality tuner,
   the frame loop, start-up and the tests' hooks
 
-Beside `src/`, `static/pictures/` holds the four views through the
+Beside `src/`, `static/pictures/` holds the three views through the
 gates. They are not built into the page: the server sends them.
 
 ## Things to know before editing it
@@ -99,7 +99,11 @@ gates. They are not built into the page: the server sends them.
   `flushBatches()` leaves it unlit.
 - **Layout is seeded random** (`rand`, seed 20261207). Adding or
   removing a call that draws from it re-rolls everything placed
-  afterwards. After any such change, run `npm run test:walk` and look at
+  afterwards. More draws from it than one would think: every lit
+  panel (`signGeo`) and every tube of light takes one for its
+  flicker. Something added in the middle of the build can be given
+  its own (`phase` on a sign; "The gate to Nerathis" has a case).
+  After any such change, run `npm run test:walk` and look at
   every Place. Other visitors draw nothing from it and are not
   colliders, so layout and routes are the same with or without them.
 - **Where there is no floor you cannot walk.** `colliders` holds boxes
@@ -118,27 +122,26 @@ gates. They are not built into the page: the server sends them.
   says how the gates use them and how each is remade.
 - **A gate names the place it leads back to** (`back` in `GATES`), and
   each other site's portal here asks for that place by name
-  (`#arrive=palazzo-gate`, `#arrive=hainmoor-gate`, `#arrive=nerathis-gate`).
+  (`#arrive=palazzo-gate`, `#arrive=hainmoor-gate`).
   The Interstice's door was built before this street had a gate to
   it, and asks for "The street" until that site is changed to ask for
   "Interstice gate" (`#arrive=interstice-gate`). Tallowwick's portal
   asks for "Tallowwick gate", a place the street had for a day and
   has no longer: a name the street does not have puts the visitor at
   "The street" (`walker.startPlace` in `90-player.js`).
-  Those four places are left out of the Places menu (`OFF_MENU` in
+  Those three places are left out of the Places menu (`OFF_MENU` in
   `src/90-player.js`), so that the gates are found by walking: decision
   25 in `world-wide-wad`'s design note, 14 December 2026. Until then the
   gate to the palace had no place of its own and shared "Catwalk".
-  Renaming one of those four places, or "The street", breaks the way in from another
+  Renaming one of those three places, or "The street", breaks the way in from another
   site, which no test here can see.
 - All signage is invented: no real brands.
 
 ## The views through the gates
 
 Each gate shows the place it leads to: a small picture of that site's
-scene, because code here cannot draw another site's scene. The four
-are `portal-palazzo.jpg` (30 kB), `portal-hainmoor.jpg` (7 kB),
-`portal-nerathis.jpg` (21 kB) and
+scene, because code here cannot draw another site's scene. The three
+are `portal-palazzo.jpg` (30 kB), `portal-hainmoor.jpg` (7 kB) and
 `portal-interstice.jpg` (57 kB: a pen drawing, all fine lines, which
 does not pack down as the others do), in `static/pictures/`.
 
@@ -172,7 +175,7 @@ themselves are drawn exactly as before.
   and no sign-in that way either.
 - **The tests' hooks.** `__dbg.loaded()` settles when every picture has
   come or been given up, and says which came; `__dbg.gates()` says
-  which gates are showing theirs. `test/gates.json` requires all four
+  which gates are showing theirs. `test/gates.json` requires all three
   and pictures each gate; `test/gates-without.json` has the tools
   withhold the files, requires none, and takes the same pictures
   (`npm run test:pictures`). `test/robust.cjs` waits for `loaded()`
@@ -201,14 +204,6 @@ run again since.
 
   and copy its `shots/portal_view_tall.jpg` over
   `static/pictures/portal-hainmoor.jpg` here.
-- Nerathis, in `gpjt/nerathis`:
-
-  ```
-  node test/shot.cjs '{"out":"portal-view.jpg","w":328,"h":400,"at":[0,5.2,27],"yaw":0,"pitch":3,"t":3}'
-  ```
-
-  and copy its `shots/portal-view.jpg` over
-  `static/pictures/portal-nerathis.jpg` here.
 - The Interstice, in `gpjt/interstice` (made on 18 December 2026 at
   its commit `f801e06`, in a copy of that repository, so as to leave
   nothing behind in a repository another session keeps):
@@ -323,6 +318,43 @@ every other was becoming unwieldy).
   that place, so its visitors arrive at "The street", as they did
   before the gate was built.
 
+## The gate to Nerathis
+
+**The street had one from 12 to 19 December 2026, and has none now.**
+It stood against the back wall of the game arcade, in a gap made for
+it in the back row of machines, with a place "Nerathis gate" in front
+of it; Nerathis's portal to the street was in the northern opening of
+its tower, the Light.
+
+Giles had both taken out when Nerathis got its portal to the
+Interstice: the Light's opening was given to the palace (whose door
+to Nerathis stands in its lake, so that way meets water at both
+ends), which left this gate with nothing leading back to it. The way
+between the street and Nerathis is now through the Interstice.
+
+- **What went:** the gate (its line in `GATES`), its sign, its
+  picture `portal-nerathis.jpg`, the place "Nerathis gate" (from
+  `PLACES`, `OFF_MENU` and `place.json`), and its entries in the
+  tests.
+- **The two machines are back in the row**, and the row is one
+  obstacle again, as it was before 12 December (`buildArcade` in
+  `45-places.js`).
+- **They draw nothing from the seeded stream.** A machine draws three
+  times: once for the colour of its body, and once for the flicker of
+  each of its two lit panels. Taking the two out on 12 December took
+  six draws out of the stream; putting them back as ordinary machines
+  would have put six in, and re-rolled what is built after the
+  arcade. So these two are given their colour and their flicker
+  (`fixed` in `cabinet`, `phase` in `signGeo`). **This was got wrong
+  first**: given only their colours, they still drew four times, and
+  the comparison of vertices below showed a mesh elsewhere 48
+  vertices short. No route failed, so the routes alone would not have
+  caught it.
+- **`run`, a gate's shorter line of lights, has no user now**; it is
+  left in `planGate`, as `head` was.
+- **The picture of the street that Nerathis showed** is no longer
+  shown there. The palace and Hainmoor still show it.
+
 ## What has and has not been checked
 
 - Since the move, in headless Chromium only (14 December 2026): the page
@@ -430,6 +462,20 @@ every other was becoming unwieldy).
   colliders and one fewer lamp. The shop's door was looked at, from in
   front, and the gate to the Interstice again.
 
+- The gate to Nerathis taken out (19 December 2026), in headless
+  Chromium only. The whole suite passes, with three gates in the
+  gates' two specs and in the portal test. Every walking route passes as recorded; nothing
+  was re-recorded. A walk into the middle of the back row stops at
+  the machines, and a walk along the row passes. The comparison of
+  vertices, with the box round that gate: 58 of 61 meshes are the
+  same, the gate's own field is gone, and the other two are the rain
+  and the effects' points. Two colliders fewer by the gate (its
+  pylons), two more by the machines, and the back row's three boxes
+  made one. The back
+  row was looked at from in front, with the picture from before
+  beside it: the same machines either side, and two where the gate
+  was. **Not checked:** a phone in the hand.
+
 ## Done since the move
 
 1. This repository's build deployed in place of the one from
@@ -448,7 +494,9 @@ every other was becoming unwieldy).
 5. A gate to the Interstice (18 December 2026): "The gate to the
    Interstice", above.
 6. The gate to Tallowwick taken out again the same day: "The gate to
-   Tallowwick", above. The street has four gates.
+   Tallowwick", above.
+7. The gate to Nerathis taken out (19 December 2026): "The gate to
+   Nerathis", above. The street has three gates.
 
 ## Bots
 

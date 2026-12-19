@@ -49,14 +49,14 @@ function cyl(mat, x, y0, y1, z, r, o = {}) {
 }
 
 // --- light-emitting pieces ------------------------------------------------------------
-function signGeo(e, p0, eu, ev, gain = 1.6, flick = 0) {
+function signGeo(e, p0, eu, ev, gain = 1.6, flick = 0, phase) {       // phase: where in its flicker the sign starts, drawn from the seeded stream unless given
   const g = new THREE.BufferGeometry(), P = [p0, p0.clone().add(eu), p0.clone().add(eu).add(ev), p0.clone().add(ev)];
   g.setAttribute('position', new THREE.Float32BufferAttribute(P.flatMap((p) => [p.x, p.y, p.z]), 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute([e.u0, e.v0, e.u1, e.v0, e.u1, e.v1, e.u0, e.v1], 2));
-  const ph = rand(); g.setAttribute('aFx', new THREE.Float32BufferAttribute([gain, ph, flick, gain, ph, flick, gain, ph, flick, gain, ph, flick], 3));
+  const ph = phase === undefined ? rand() : phase; g.setAttribute('aFx', new THREE.Float32BufferAttribute([gain, ph, flick, gain, ph, flick, gain, ph, flick, gain, ph, flick], 3));
   g.setIndex([0, 1, 2, 0, 2, 3]); return g;
 }
-const signQuad = (e, p0, eu, ev, gain, flick, o) => addGeo('sign', signGeo(e, p0, eu, ev, gain, flick), o);
+const signQuad = (e, p0, eu, ev, gain, flick, o) => addGeo('sign', signGeo(e, p0, eu, ev, gain, flick, o ? o.phase : undefined), o);
 function haloQuad(c, eu, ev, color, k = 0.2, o) {          // soft additive glow centred on c, spanning eu by ev
   const g = new THREE.BufferGeometry(), a = c.clone().addScaledVector(eu, -0.5).addScaledVector(ev, -0.5), P = [a, a.clone().add(eu), a.clone().add(eu).add(ev), a.clone().add(ev)];
   g.setAttribute('position', new THREE.Float32BufferAttribute(P.flatMap((p) => [p.x, p.y, p.z]), 3));

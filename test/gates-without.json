@@ -1,9 +1,8 @@
 {"w":900,"h":600,"noStatic":true,"eval":[
-{"js":"window.__dbg.loaded()","expect":[false,false,false,false]},
-{"js":"window.__dbg.gates()","expect":{"palazzo":false,"hainmoor":false,"nerathis":false,"interstice":false}}
+{"js":"window.__dbg.loaded()","expect":[false,false,false]},
+{"js":"window.__dbg.gates()","expect":{"palazzo":false,"hainmoor":false,"interstice":false}}
 ],"shots":[
 {"out":"shots/gate_palazzo_without.png","ui":0,"place":11,"yaw":180,"pitch":0,"t":4},
 {"out":"shots/gate_hainmoor_without.png","ui":0,"walk":[27.6,-38.7],"yaw":270,"t":4},
-{"out":"shots/gate_nerathis_without.png","ui":0,"walk":[14.6,14.5],"yaw":270,"t":4},
 {"out":"shots/gate_interstice_without.png","ui":0,"walk":[0,96.2],"yaw":180,"pitch":4,"t":4}
 ]}
