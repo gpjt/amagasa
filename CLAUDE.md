@@ -57,6 +57,14 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   had served a site's files by wwwad-core's lines. `docs/DEPLOY.md`
   has the record of it, and of nginx's `proxy_buffering` being turned
   on for the machine the same day.
+- **Voice chat, a first cut** (19 December 2026; `docs/DESIGN.md`,
+  "Voice: a first cut"). `place.json` turns it on with a radius of
+  12 m; `src/62-voice.js` is the page's side; `test/voice.cjs` checks
+  that the pieces join up, in two headless browsers. The two buttons
+  are ugly on purpose, at Giles's word, and the design is put off:
+  **do not tidy them up unasked.** Nobody has yet spoken or listened
+  through it. It is meant to be lifted out for other sites later, so
+  keep the street out of that file.
 - A gate to the Interstice (the hub: decision 31 in
   `world-wide-wad`'s design note) was built on 18 December 2026, in
   the doorway under the big screen (`docs/DESIGN.md`, "The gate to the

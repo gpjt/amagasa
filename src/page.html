@@ -83,6 +83,15 @@ body[data-mode="walk"] #labels { display: block; }
 .wwwad-tag .wwwad-name { font-weight: 700; }
 /* Chat is the shared box from wwwad-chat.js in wwwad-core, which brings its own layout. Here: only while walking. */
 body:not([data-mode="walk"]) #chat { display: none; }
+/* Voice chat, a first cut (src/62-voice.js): UGLY ON PURPOSE, so that nobody takes it for finished. Not the street's own
+   furniture, not its type, not its colours. To be designed once it has been played with. */
+#voiceBar { position: fixed; left: 50%; top: 104px; transform: translateX(-50%); z-index: 5; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; width: max-content; max-width: calc(100% - 16px);
+  padding: 4px; background: #ff0; border: 3px dashed #f0f; font: bold 12px/1.2 "Courier New", monospace; color: #000; }
+#voiceBar[hidden] { display: none; }
+#voiceBar button { font: inherit; color: #000; background: #ccc; border: 3px outset #eee; border-radius: 0; padding: 6px 8px; }
+#voiceBar button[aria-pressed="true"] { background: #0c0; border-style: inset; }
+#voiceBar .voice-line { flex-basis: 100%; text-align: center; }
+#voiceBar .voice-line:empty { display: none; }
 /* Where the gate on the catwalk leads, shown as the visitor comes up to it. */
 #door { position: fixed; left: 50%; top: 62px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 7px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--lantern); font-size: 13px; font-weight: 700; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
 #door.on { opacity: 1; }
@@ -94,6 +103,7 @@ body:not([data-mode="walk"]) #door { display: none; }
   <button id="soundBtn" class="chip" type="button" aria-pressed="false">Sound off</button>
   <button id="fsBtn" class="chip" type="button">Full screen</button>
 </div>
+<div id="voiceBar" class="ui" hidden></div>
 <nav id="places" class="ui" aria-label="Jump to a place" hidden></nav>
 <div id="hint" class="hud ui"></div>
 <div id="door" class="ui" aria-live="polite"></div>

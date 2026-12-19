@@ -35,6 +35,13 @@ it needs nothing done to nginx. On 18 December 2026 that gate was
 taken out and one to the Interstice built, so one picture goes and
 another comes, the same way.
 
+**Voice chat, a first cut, goes out by "Updating"** (built 19
+December 2026; `docs/DESIGN.md`, "Voice: a first cut"). It needs the
+whole update with the restart, since `package.json` and `place.json`
+both change. Nothing in nginx's file or the settings changes. "Voice",
+below, says what to look for. **Not yet deployed as this is written,
+and nothing of voice has been run behind nginx.**
+
 ## What it is
 
 | | |
@@ -226,6 +233,49 @@ sudo chmod 640 /etc/wwwad/amagasa-bots.txt
 echo "WWWAD_ALLOWED_BOTS=/etc/wwwad/amagasa-bots.txt" | sudo tee -a /etc/wwwad/amagasa.env > /dev/null
 sudo systemctl restart amagasa
 ```
+
+## Voice
+
+`place.json` turns it on (`"voice": {"radius": 12}`); wwwad-core's
+`docs/VOICE.md` is the owner's guide, with what it costs in bandwidth
+and what each setting does. To turn it off, take that line out of
+`place.json` in the repository and update as below: the buttons go
+and the server hands out no voice connections.
+
+A page that listens or speaks opens a second WebSocket, at `/voice`,
+beside the ordinary one at `/ws`. `location /` in this site's nginx
+file covers both, and how a WebSocket is passed on is set once for
+every site, so nginx should need nothing. **That is read in the
+files, not tried.** What stands in front of nginx on the machine is
+not described in any repository.
+
+After the restart the service's log should have a line saying that
+voice is on:
+
+```
+sudo journalctl -u amagasa -n 30 --no-pager | grep -i voice
+```
+
+It should read `voice is on: heard within 12 m, at most 4 voices to a
+listener`. Then, in two browsers signed in as two people, standing
+near each other, both joined in:
+
+1. Each has a yellow bar at the top with SEND MIC VOICE CHAT and
+   LISTEN TO VOICE CHAT, both OFF.
+2. In one press LISTEN, in the other press SEND and say yes when the
+   browser asks for the microphone. Speak: the first should hear it.
+   Use headphones on at least one if they are in the same room.
+3. Walk one of them away: the voice should fade, and be gone by
+   twelve metres.
+
+**If LISTEN or SEND says ON and nothing is heard**, open the
+browser's developer tools on the listening page, on its Network tab,
+filtered to WebSockets (`WS`), and press LISTEN off and on. There
+should be a second connection, to `/voice?ticket=...`, that stays
+open. If it fails or closes at once, the trouble is between the
+browser and the site's server, and `/voice` not being passed on as a
+WebSocket is the first thing to suspect. If it stays open, the
+trouble is in the page.
 
 ## Checking it
 

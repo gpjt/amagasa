@@ -2,6 +2,7 @@
   "name": "Amagasa Street",
   "bounds": {"min": [-80, -5, -120], "max": [80, 40, 130]},
   "max_speed": 5.4,
+  "voice": {"radius": 12},
   "arrivals": [
     {"name": "The street", "p": [0.6, 0, 58], "yaw": 0},
     {"name": "Crossing", "p": [0.4, 0, 10.5], "yaw": 0},

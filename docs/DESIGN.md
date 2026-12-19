@@ -83,6 +83,9 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 - `60-visitors.js` what core's visitors code needs to know about the
   street, with the hooks that stop walking while the chat box is open
   (the figure is in `47-people.js`)
+- `62-voice.js` voice chat, a first cut: the two buttons, the
+  microphone, and playing the people nearby ("Voice: a first cut",
+  below). It knows nothing of the street
 - `90-player.js` the places, what wwwad-walk needs to know about the
   street (its ground rule: floors only), then sound, the quality tuner,
   the frame loop, start-up and the tests' hooks
@@ -355,6 +358,98 @@ between the street and Nerathis is now through the Interstice.
 - **The picture of the street that Nerathis showed** is no longer
   shown there. The palace and Hainmoor still show it.
 
+## Voice: a first cut
+
+Built on 19 December 2026, as the first page to speak the voice part
+of the protocol (milestone 8, and decision 32, in `world-wide-wad`'s
+design note; `VOICE.md` there has the measurements and the trials on
+real devices that the figures below come from; wwwad-core's
+`docs/PROTOCOL.md`, "Voice", is what the server does). Giles asked for
+something to play with, **ugly on purpose so that nobody takes it for
+finished**, with the questions of design put off. It is to be worked
+over here, then tried in a second site, and only then made into
+something sites share.
+
+`place.json` turns voice on for the street: `"voice": {"radius": 12}`,
+so a voice carries twelve metres. The radius is a first guess.
+
+**What a visitor sees.** A denizen, and nobody else, has a yellow bar
+at the top with two buttons in capitals, both off whenever the page
+loads:
+
+- **SEND MIC VOICE CHAT.** Pressing it makes the browser ask for the
+  microphone. Nothing leaves the microphone before that. Pressing it
+  again lets the microphone go.
+- **LISTEN TO VOICE CHAT.** Plays the people speaking nearby. It needs
+  no microphone and asks for none.
+
+Each works without the other. A line under them says what went wrong
+when something does (the microphone refused, a browser that cannot do
+it). Not there at all: who is speaking, a way to quieten one person,
+a volume, any sign of how far a voice carries.
+
+**How it works** (`src/62-voice.js`, which is given the connection,
+where people are and an element for its buttons, and knows nothing
+else of the street):
+
+- A voice connection, the second WebSocket, is open while either
+  button is on, and asked for again whenever it drops.
+- **Sending.** The microphone is opened with the browser's echo
+  cancelling, noise suppression and automatic gain all on, and is kept
+  open while SEND is on. It is cut into pieces of 20 ms and each is
+  packed as Opus at 24 kbit/s by the browser's own encoder. A gate
+  sends only the pieces in which the visitor is speaking: those louder
+  than ten decibels over the room's own level, which it follows (a
+  phone turns a quiet room up a long way, so no fixed level would do),
+  with the three pieces before the first loud one and half a second
+  after the last, so that words are not clipped.
+- **Listening.** Each speaker has a decoder of their own. Their sound
+  is played 120 ms behind its arrival, further behind for a while
+  after it has run dry, and what arrives in a pile after a stall is
+  thrown away. A pause in someone's speech is played as the same
+  pause.
+- **Volume** is full within a metre and a half and falls evenly to
+  nothing at the radius, measured along the ground as the server
+  measures it. So someone on the catwalk is heard by someone under
+  it: neither the server nor this knows of floors or walls.
+- **The street's own sound** (the rain, behind "Sound off") is a
+  separate thing and neither is turned down for the other.
+- **Someone who stops being a denizen** (they leave, or the server
+  goes away) loses the buttons, and at that moment both are turned
+  off and the microphone is let go: they would have no button to do
+  it with (Giles: "I imagine that is what they would want"). So
+  after the server has restarted, or the connection has dropped and
+  come back, a visitor presses again. The first version waited
+  fifteen seconds before doing this, so as to ride out a restart.
+
+**Checked** (`test/voice.cjs`, two headless Chromiums, one with a
+sound file for a microphone): a watcher has no buttons; a denizen has
+both, off, and nothing is connected and no microphone open until one
+is pressed; the listener is sent the speaker's voice, plays it, and
+what comes out is not silence; silence is not sent; the speaker is
+sent nothing of their own; out of earshot nothing arrives, and back
+in earshot it does; turning each off lets go of the microphone and
+the connection; and so, at once, does ceasing to be a denizen.
+The whole of the street's other tests passed with it in the page.
+
+**Put to Giles and left until it has been used** (19 December 2026:
+"Let's wait until we've tried it in anger"). To be asked again:
+
+1. Each button works without the other: sending without listening,
+   and listening without sending.
+2. Volume is measured along the ground, as the server measures
+   earshot, so that someone on the catwalk is heard by someone
+   standing under it.
+3. The page's code is one file that knows nothing of the street, so
+   that it can be lifted out for the second site.
+
+**Not checked: how it sounds, on anything.** No person has spoken or
+listened through this page. Not tried: any real microphone, any
+phone, Safari, Firefox, an iPhone (which may turn its sound down, or
+send it to the earpiece, when the microphone opens), two people
+speaking at once, the gate against a real room, or any of it behind
+nginx.
+
 ## What has and has not been checked
 
 - Since the move, in headless Chromium only (14 December 2026): the page
@@ -431,6 +526,13 @@ between the street and Nerathis is now through the Interstice.
   Tallowwick's picture was looked at: no boot log, no fade. Not
   deployed: the page built now differs from the one on the web only in
   comments and in what a function that tests call reports.
+
+- Voice, a first cut (19 December 2026), in headless Chromium only,
+  at wwwad-core `1b399b4`, to which the street moved for it: that
+  core has the server's side of voice and the client's asking for
+  it. The whole suite passes from a clean install, with
+  `test/voice.cjs` added to it ("Voice: a first cut", above, says
+  what that does and does not show). Not deployed as this is written.
 
 - The gate to the Interstice (18 December 2026), in headless Chromium
   only, at wwwad-core `73d34c3`. The whole suite passes, with the gate
