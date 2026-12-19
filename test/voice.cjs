@@ -96,11 +96,6 @@ function microphoneFile() {
   const adaId = await ada.evaluate(() => __dbg.net.client.you);
   sb = await stats(ben);
   check('it is marked as hers, and is quieter for the four and a half metres between them', sb.speakers.length === 1 && sb.speakers[0].id === adaId && sb.speakers[0].level > 0.5 && sb.speakers[0].level < 0.9, sb.speakers);
-  // The street's own sound, turned on in Ben's page: the rain is turned down under her voice and comes back in her silences.
-  await ben.tap('#soundBtn');
-  check('with the street\'s sound on, the rain is turned down while her voice plays', await until(ben, '__dbg.voice.stats().heard > 0.5 && __dbg.rain().on && __dbg.rain().level < 0.12 * 0.75', 8000), [await ben.evaluate(() => __dbg.rain()), (await stats(ben)).heard]);
-  check('and comes back when she is silent', await until(ben, '__dbg.voice.stats().heard === 0 && Math.abs(__dbg.rain().level - 0.12) < 0.001', 8000), [await ben.evaluate(() => __dbg.rain()), (await stats(ben)).heard]);
-  await ben.tap('#soundBtn');
   let loudest = 0;
   for (let i = 0; i < 40 && loudest < 0.02; i++) { loudest = Math.max(loudest, (await stats(ben)).peak); await ben.waitForTimeout(100); }
   check('and what comes out of his page is sound, not silence', loudest >= 0.02, loudest);

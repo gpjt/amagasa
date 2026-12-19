@@ -22,8 +22,6 @@
 //     bar,                                  // an element for the buttons; shown only where the place has voice and we are a denizen
 //     me: () => [x, y, z],                  // where the visitor is
 //     where: (id) => [x, y, z] or null,     // where someone else is
-//     heard: (level) => {},                 // optional: told how loud the loudest voice now playing is, 0 (nobody) to 1 (beside you),
-//                                           // whenever that changes, so that the site can turn its own sound down under a voice
 //   });
 //   voice.stats()                           // counts, for a test or for someone looking into a fault
 // ===========================================================================
@@ -52,7 +50,6 @@ function streetVoice(o) {
   let ctx = null, out = null, meter = null;                // one AudioContext for voice, apart from the street's own sound
   let mic = null;                                          // { stream, source, node, silent, encoder } while the microphone is open
   let said = '';                                           // the last thing worth telling the visitor, in the bar
-  let heard = 0;                                           // how loud the loudest voice now playing is, 0 to 1, as last told to the site
   const speakers = new Map();                              // id -> what is needed to play one person's voice
   const count = { sent: 0, sentBytes: 0, heldBack: 0, received: 0, played: 0, dry: 0, thrownAway: 0, opened: 0 };
 
@@ -117,7 +114,6 @@ function streetVoice(o) {
       ctx = new AC({ sampleRate: 48000, latencyHint: 'interactive' });
       out = ctx.createGain(); meter = ctx.createAnalyser(); meter.fftSize = 2048;
       out.connect(ctx.destination); out.connect(meter);     // voices are played as loud as they arrive (Giles, having heard it: "about right as it was")
-      setInterval(tellHeard, 100);
     }
     if (ctx.state !== 'running') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); }
     return ctx;
@@ -183,15 +179,6 @@ function streetVoice(o) {
     s.gain.disconnect();
   }
   function forgetSpeakers() { for (const id of [...speakers.keys()]) forgetSpeaker(id); }
-  // Tell the site how loud the loudest voice playing now is, when that has changed. A voice counts for a third of a second after
-  // its last sound, so that the gaps between words do not count as silence.
-  function tellHeard() {
-    let level = 0;
-    if (listening) for (const s of speakers.values()) if (s.next > ctx.currentTime - 0.35) level = Math.max(level, s.level || 0);
-    if (Math.abs(level - heard) < 0.03 && (level > 0) === (heard > 0)) return;
-    heard = level;
-    if (o.heard) o.heard(level);
-  }
 
   // --- sending ----------------------------------------------------------------------------------------------
   // A small program that runs beside the sound and hands this page the microphone in pieces of 20 ms, each with how loud it was.
@@ -299,7 +286,7 @@ registerProcessor('street-voice-chop', Chop);`;
     stats() {
       let peak = 0;
       if (meter) { const wave = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(wave); for (const v of wave) peak = Math.max(peak, Math.abs(v)); }
-      return Object.assign({ shown: !bar.hidden, listening, sending, heard, microphone: !!mic && mic.stream.getTracks().some((t) => t.readyState === 'live'), connected: !!socket && socket.readyState === 1, said, peak, context: ctx ? ctx.state : null,
+      return Object.assign({ shown: !bar.hidden, listening, sending, microphone: !!mic && mic.stream.getTracks().some((t) => t.readyState === 'live'), connected: !!socket && socket.readyState === 1, said, peak, context: ctx ? ctx.state : null,
         gateOpen: !!mic && mic.step - 1 <= mic.openUntil, room: mic ? mic.room : null, loud: mic ? mic.loud : null,
         speakers: [...speakers.values()].map((s) => ({ id: s.id, played: s.played, level: s.level, behind: s.behind })) }, count);
     },

@@ -412,17 +412,17 @@ else of the street):
   nothing at the radius, measured along the ground as the server
   measures it. So someone on the catwalk is heard by someone under
   it: neither the server nor this knows of floors or walls.
-- **The street's own sound** (the rain, behind "Sound off") **is
-  turned down under a voice**, by up to 60% for one right beside
-  you, coming back in the silences. The figure is a guess, made on
-  19 December 2026 after Giles found a voice from his phone "too low
-  in the mix" on his desktop with the rain on: audible, but the
-  speaker had to speak up. Voices themselves are played as loud as
-  they arrive: that "felt about right as it was", and Giles had a
-  first version that doubled them taken out before it was tried.
-  The voice code only tells the street
-  how loud the loudest voice now playing is (`heard`); turning the
-  rain down is the street's own doing, in `90-player.js`.
+- **The street's own sound** (the rain, behind "Sound off") is a
+  separate thing, and neither is turned down for the other. On 19
+  December 2026 Giles found a voice from his phone "too low in the
+  mix" on his desktop with the rain on: audible, but the speaker had
+  to speak up. What was done about it, at his word: **the rain is
+  four fifths as loud as it was**, always, since it was "pretty loud
+  anyway, regardless of the voice chat". Tried first and taken out:
+  turning the rain down under a voice and back up in the silences
+  (deployed for an hour; "very distracting"), and playing voices
+  twice as loud (never deployed; their loudness "felt about right as
+  it was").
 - **A known limit, accepted by Giles: with the microphone open and
   no headphones, keep the street's sound off.** With the rain coming
   out of a phone's loudspeaker while its microphone was open, the
