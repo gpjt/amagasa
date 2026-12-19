@@ -62,8 +62,9 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   12 m; `src/62-voice.js` is the page's side; `test/voice.cjs` checks
   that the pieces join up, in two headless browsers. The two buttons
   are ugly on purpose, at Giles's word, and the design is put off:
-  **do not tidy them up unasked.** Nobody has yet spoken or listened
-  through it. It is meant to be lifted out for other sites later, so
+  **do not tidy them up unasked.** Deployed the same day, and tried
+  once by two people, a desktop and an iPhone: heard both ways. It
+  is meant to be lifted out for other sites later, so
   keep the street out of that file.
 - A gate to the Interstice (the hub: decision 31 in
   `world-wide-wad`'s design note) was built on 18 December 2026, in

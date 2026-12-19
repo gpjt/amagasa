@@ -39,8 +39,10 @@ another comes, the same way.
 December 2026; `docs/DESIGN.md`, "Voice: a first cut"). It needs the
 whole update with the restart, since `package.json` and `place.json`
 both change. Nothing in nginx's file or the settings changes. "Voice",
-below, says what to look for. **Not yet deployed as this is written,
-and nothing of voice has been run behind nginx.**
+below, says what to look for. Giles deployed it that evening by
+those steps, and two people spoke through it, a desktop and an
+iPhone, each hearing the other. So `/voice` passes through this
+machine's nginx with nothing changed.
 
 ## What it is
 
@@ -245,9 +247,9 @@ and the server hands out no voice connections.
 A page that listens or speaks opens a second WebSocket, at `/voice`,
 beside the ordinary one at `/ws`. `location /` in this site's nginx
 file covers both, and how a WebSocket is passed on is set once for
-every site, so nginx should need nothing. **That is read in the
-files, not tried.** What stands in front of nginx on the machine is
-not described in any repository.
+every site, so nginx needs nothing: read in the files, and borne
+out on 19 December 2026, when voice worked on the deployed site with
+no change to nginx.
 
 After the restart the service's log should have a line saying that
 voice is on:

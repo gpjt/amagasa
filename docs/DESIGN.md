@@ -412,8 +412,26 @@ else of the street):
   nothing at the radius, measured along the ground as the server
   measures it. So someone on the catwalk is heard by someone under
   it: neither the server nor this knows of floors or walls.
-- **The street's own sound** (the rain, behind "Sound off") is a
-  separate thing and neither is turned down for the other.
+- **The street's own sound** (the rain, behind "Sound off") **is
+  turned down under a voice**, by up to 60% for one right beside
+  you, coming back in the silences. The figure is a guess, made on
+  19 December 2026 after Giles found a voice from his phone "too low
+  in the mix" on his desktop with the rain on: audible, but the
+  speaker had to speak up. Voices themselves are played as loud as
+  they arrive: that "felt about right as it was", and Giles had a
+  first version that doubled them taken out before it was tried.
+  The voice code only tells the street
+  how loud the loudest voice now playing is (`heard`); turning the
+  rain down is the street's own doing, in `90-player.js`.
+- **A known limit, accepted by Giles: with the microphone open and
+  no headphones, keep the street's sound off.** With the rain coming
+  out of a phone's loudspeaker while its microphone was open, the
+  sound went "kind of underwatery" (19 December 2026). The likely
+  cause, not looked into, is the browser working to take the rain
+  out of what the microphone hears. Giles: "There is no need for us
+  to go through contortions to make things work with the sound on
+  loudspeaker." Nothing is built for it, and the page does not yet
+  say so to a visitor.
 - **Someone who stops being a denizen** (they leave, or the server
   goes away) loses the buttons, and at that moment both are turned
   off and the microphone is let go: they would have no button to do
@@ -443,12 +461,39 @@ The whole of the street's other tests passed with it in the page.
 3. The page's code is one file that knows nothing of the street, so
    that it can be lifted out for the second site.
 
-**Not checked: how it sounds, on anything.** No person has spoken or
-listened through this page. Not tried: any real microphone, any
-phone, Safari, Firefox, an iPhone (which may turn its sound down, or
-send it to the earpiece, when the microphone opens), two people
-speaking at once, the gate against a real room, or any of it behind
-nginx.
+**Tried by two people, once** (19 December 2026, the evening it was
+deployed). Giles on his desktop and a second person on an iPhone (Safari), in
+the next room, neither with headphones, spoke through the deployed
+site: each heard the
+other, and Giles reports that "it worked really well". So the second
+connection passes through nginx as the ordinary one does, with no
+change to it, and an iPhone can both send and play. The delay was
+noticeable. Giles suspects that is only because, in adjoining rooms,
+each heard the other's voice through the wall as well as through the
+page, and any delay is plain when both are heard. **How long the
+delay is has not been measured**; by the figures in the page it
+should be a quarter of a second or so (an estimate: 20 ms to fill a
+message, 120 ms played behind, and what the two devices and the
+network add).
+
+Not recorded from that trial: whether the street's own sound was on,
+and whether the iPhone turned its sound down or sent it to the
+earpiece when its microphone opened.
+
+**Tried by Giles alone, the same evening**: his phone and his
+desktop in one room, the desktop on loudspeakers, without
+headphones. Walking away made the voice quieter, and he reports that
+the change in volume with distance "worked well". He heard an echo,
+as expected when the page's sound and his own voice are in the same
+room, and there was no howl. Then with headphones on the desktop:
+the delay "isn't so bad", the edge of earshot is smooth going out
+and coming back, and the starts and ends of words were not cut. Two
+things about the street's own sound came of it, both above: a voice
+too low against the rain, and the underwatery sound.
+
+**Still not tried**: Firefox, Safari on a Mac, two people speaking
+at once, more than two people, a poor connection, and the two far
+enough apart to hear only the page.
 
 ## What has and has not been checked
 
@@ -532,7 +577,8 @@ nginx.
   core has the server's side of voice and the client's asking for
   it. The whole suite passes from a clean install, with
   `test/voice.cjs` added to it ("Voice: a first cut", above, says
-  what that does and does not show). Not deployed as this is written.
+  what that does and does not show). Deployed by Giles that evening,
+  and tried by two people ("Voice: a first cut").
 
 - The gate to the Interstice (18 December 2026), in headless Chromium
   only, at wwwad-core `73d34c3`. The whole suite passes, with the gate
