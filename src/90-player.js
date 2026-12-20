@@ -46,10 +46,12 @@ let audio = null;
 let voice = null;                                          // voice chat (62-voice.js), once the page has a connection to ask
 let sound = null;                                          // the buttons and the menu for everything heard, and the microphone (64-sound.js)
 const voiceLooks = new THREE.Vector3();
-// How loud the rain is: less under a roof. Four fifths of what it was until 19 December 2026, when Giles found it "pretty loud",
-// and a voice too low against it. It is the same whether or not anyone is speaking: turning it down under a voice was tried that
-// day and was "very distracting". The sound menu's slider turns it up and down from there (rainVolume).
-const RAIN = 0.8;
+// How loud the rain is: less under a roof. RAIN is its level beside what it was until 19 December 2026. It went to four fifths
+// that day, when Giles found it "pretty loud" and a voice too low against it, and to three fifths of that on 20 December, when
+// people talking found that "otherwise people have to shout over it -- which would be actually pretty realistic in-world, but
+// is too annoying". It is the same whether or not anyone is speaking: turning it down under a voice was tried on the 19th and
+// was "very distracting". The sound menu's slider turns it up and down from there (rainVolume).
+const RAIN = 0.48;
 let rainVolume = RAIN;
 const rainLevel = () => (audio.on ? (audio.covered ? 0.07 : 0.12) * rainVolume : 0);
 function rainTo(seconds) { audio.out.gain.setTargetAtTime(rainLevel(), audio.ctx.currentTime, seconds); }

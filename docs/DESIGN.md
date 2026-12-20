@@ -460,7 +460,8 @@ street):
   December 2026 Giles found a voice from his phone "too low in the
   mix" on his desktop with the rain on: audible, but the speaker had
   to speak up. What was done about it, at his word: **the rain is
-  four fifths as loud as it was**, always, since it was "pretty loud
+  four fifths as loud as it was** (and since 20 December three
+  fifths of that again, below), always, since it was "pretty loud
   anyway, regardless of the voice chat". Tried first and taken out:
   turning the rain down under a voice and back up in the silences
   (deployed for an hour; "very distracting"), and playing voices
@@ -567,10 +568,16 @@ page at four and a half metres and at ten, in Chrome, where it was
 never wrong. Under "Advanced" in the sound menu a line now says what
 the page is doing with the nearest voice ("10.2 m away, played at
 17% for distance, to the left"), so that on the next try what is
-heard can be set beside what the page means. **Not yet tried again
-on the iPhone.** The street's rain is still turned up and down by
+heard can be set beside what the page means. **Tried again by Giles
+the same day, who reports that "that all worked nicely".** The street's rain is still turned up and down by
 gliding (`rainTo` in `90-player.js`), less often; whether its slider
 works on the iPhone has not been asked.
+
+**The rain was made quieter again** after that trial (20 December
+2026): to three fifths of where it stood, so 48% of the original.
+Giles: "otherwise people have to shout over it -- which would be
+actually pretty realistic in-world, but is too annoying". That level
+is the street's own mix, 100% on the rain's slider.
 
 **Still not tried**: Firefox, Safari on a Mac, two people speaking
 at once, more than two people, a poor connection, and the two far

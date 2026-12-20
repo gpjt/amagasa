@@ -89,7 +89,7 @@ function microphoneFile() {
   check('a watcher has no microphone button, the sound is off, and the arrow beside it cannot be pressed', !a.mic && !b.mic && !a.sound && !b.sound && !a.more && !b.more && !a.menu, [a, b]);
   await ada.click('#soundBtn');
   a = await ui(ada);
-  check('Ada turns the sound on: the rain plays, at the street\'s own level', a.sound && a.more && a.rain && a.rain.on && Math.abs(a.rain.volume - 0.8) < 1e-9, a);
+  check('Ada turns the sound on: the rain plays, at the street\'s own level', a.sound && a.more && a.rain && a.rain.on && Math.abs(a.rain.volume - 0.48) < 1e-9, a);
   await ada.click('#soundMoreBtn');
   a = await ui(ada);
   check('the arrow opens a menu, which for a watcher has the rain\'s slider and nothing of voice', a.menu && a.rows.join() === 'background,reset', a.rows);
@@ -193,7 +193,7 @@ function microphoneFile() {
 
   await control(ben, 'background', 50);
   b = await ui(ben);
-  check('the rain\'s slider at 50%: the rain is half the street\'s level, and the browser keeps that and nothing else', Math.abs(b.rain.volume - 0.4) < 1e-9 && JSON.stringify(b.state.kept) === JSON.stringify({ tune: {}, on: true, background: 50 }), b.state.kept);
+  check('the rain\'s slider at 50%: the rain is half the street\'s level, and the browser keeps that and nothing else', Math.abs(b.rain.volume - 0.24) < 1e-9 && JSON.stringify(b.state.kept) === JSON.stringify({ tune: {}, on: true, background: 50 }), b.state.kept);
 
   // What is left in Ben's ears once her voice has stopped arriving and what was waiting has been played: nothing, or the echo.
   async function afterSheStops() {
