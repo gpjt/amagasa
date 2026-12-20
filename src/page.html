@@ -83,21 +83,40 @@ body[data-mode="walk"] #labels { display: block; }
 .wwwad-tag .wwwad-name { font-weight: 700; }
 /* Chat is the shared box from wwwad-chat.js in wwwad-core, which brings its own layout. Here: only while walking. */
 body:not([data-mode="walk"]) #chat { display: none; }
-/* Voice chat, a first cut (src/62-voice.js): UGLY ON PURPOSE, so that nobody takes it for finished. Not the street's own
-   furniture, not its type, not its colours. To be designed once it has been played with. */
-#voiceBar { position: fixed; left: 50%; top: 104px; transform: translateX(-50%); z-index: 5; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; width: max-content; max-width: min(calc(100% - 16px), 620px);
-  padding: 4px; background: #ff0; border: 3px dashed #f0f; font: bold 12px/1.2 "Courier New", monospace; color: #000; }
-#voiceBar[hidden] { display: none; }
-#voiceBar button { font: inherit; color: #000; background: #ccc; border: 3px outset #eee; border-radius: 0; padding: 6px 8px; }
-#voiceBar button[aria-pressed="true"] { background: #0c0; border-style: inset; }
-#voiceBar .voice-line { flex-basis: 100%; text-align: center; }
-#voiceBar .voice-line:empty { display: none; }
-#voiceBar .voice-panel { flex-basis: 100%; width: min(560px, 100%); max-height: 55vh; overflow-y: auto; background: #fff; border: 2px solid #000; padding: 4px; text-align: left; }
-#voiceBar .voice-panel[hidden] { display: none; }
-#voiceBar .voice-row { display: block; padding: 3px 0; border-bottom: 1px dotted #000; }
-#voiceBar .voice-row input[type="range"] { display: block; width: 100%; height: 26px; margin: 2px 0 0; }
-#voiceBar .voice-row input[type="checkbox"] { width: 22px; height: 22px; vertical-align: middle; margin-left: 8px; }
-#voiceBar .voice-numbers { display: block; width: 100%; box-sizing: border-box; margin: 4px 0; font: 11px/1.3 "Courier New", monospace; color: #000; background: #ffc; border: 1px solid #000; user-select: text; -webkit-user-select: text; }
+/* The buttons at the top are pictures: a pin, a microphone, a loudspeaker with an arrow beside it, and full screen. Each is
+   drawn here, as plainly as such things are usually drawn, and says what it is to a screen reader and on hover. A picture
+   has parts for "on" and for "off", shown by aria-pressed. */
+.icon { width: 40px; height: 40px; padding: 0; display: inline-grid; place-items: center; }
+.icon[hidden] { display: none; }
+.icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.icon .on, .icon[aria-pressed="true"] .off { display: none; }
+.icon[aria-pressed="true"] .on { display: inline; }
+.icon:disabled { opacity: 0.4; cursor: default; }
+/* The loudspeaker and the arrow that opens its menu are one button in two halves. */
+.pair { display: inline-flex; }
+.pair .icon:first-child { border-radius: 999px 0 0 999px; border-right: 0; width: 42px; }
+.pair .icon:last-child { border-radius: 0 999px 999px 0; width: 36px; }
+#soundBtn[aria-pressed="true"], #micBtn[aria-pressed="true"] { border-color: var(--lantern); color: var(--lantern); }
+#soundBtn[aria-pressed="true"] + .icon { border-color: var(--lantern); }
+/* The microphone glows while the visitor's voice is going out. */
+#micBtn.live { box-shadow: 0 0 0 3px rgba(255, 179, 71, 0.55), 0 0 14px rgba(255, 179, 71, 0.6); }
+/* Under the buttons: a notice, when there is something to say, and the sound menu (src/64-sound.js). */
+#soundBox { position: fixed; top: 58px; right: 12px; z-index: 6; display: none; flex-direction: column; align-items: flex-end; gap: 6px; width: min(300px, calc(100% - 24px)); pointer-events: none; }
+body[data-mode="walk"] #soundBox { display: flex; }
+#soundNote, #soundMenu { pointer-events: auto; box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 14px; line-height: 1.35; }
+#soundNote[hidden], #soundMenu[hidden] { display: none; }
+#soundNote { border-color: var(--lantern); }
+#soundNote button { display: block; margin-top: 8px; }
+#soundMenu { max-height: calc(100vh - 150px); overflow-y: auto; }
+#soundMenu .sound-row { display: block; margin-bottom: 8px; }
+#soundMenu .sound-row[hidden], #soundMenu details[hidden] { display: none; }
+#soundMenu .sound-row b { color: var(--lantern); }
+#soundMenu input[type="range"] { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--lantern); }
+#soundMenu input[type="checkbox"] { width: 20px; height: 20px; vertical-align: middle; accent-color: var(--lantern); }
+#soundMenu .chip { margin: 2px 6px 6px 0; padding: 6px 11px; font-size: 13px; }
+#soundMenu details { border-top: 1px solid var(--line); padding-top: 8px; }
+#soundMenu summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
+#soundMenu .sound-json { display: block; width: 100%; box-sizing: border-box; font: 11px/1.3 ui-monospace, monospace; color: var(--paper); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); border-radius: 8px; -webkit-user-select: text; user-select: text; }
 /* Where the gate on the catwalk leads, shown as the visitor comes up to it. */
 #door { position: fixed; left: 50%; top: 62px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 7px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--lantern); font-size: 13px; font-weight: 700; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
 #door.on { opacity: 1; }
@@ -105,11 +124,12 @@ body:not([data-mode="walk"]) #door { display: none; }
 </style>
 <div id="mark" class="hud ui"><span class="plate jp" lang="ja" aria-hidden="true">雨傘通り</span><span class="plate lat">Amagasa-dōri</span></div>
 <div id="tools" class="hud ui">
-  <button id="placesBtn" class="chip" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="places">Places</button>
-  <button id="soundBtn" class="chip" type="button" aria-pressed="false">Sound off</button>
-  <button id="fsBtn" class="chip" type="button">Full screen</button>
+  <button id="placesBtn" class="chip icon" type="button" aria-label="Places" title="Places: jump to another part of the street" aria-haspopup="true" aria-expanded="false" aria-controls="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-6.5-6.4-6.5-11.3a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11.3-6.5 11.3z"/><circle cx="12" cy="10" r="2.4"/></svg></button>
+  <button id="micBtn" class="chip icon" type="button" aria-pressed="false" aria-label="Microphone: off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11.2" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="off" d="M4 3.5l16 17"/></svg></button>
+  <span class="pair"><button id="soundBtn" class="chip icon" type="button" aria-pressed="false" aria-label="Sound: off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/><path class="off" d="M4 3.5l16 17"/></svg></button><button id="soundMoreBtn" class="chip icon" type="button" aria-label="Sound mix" title="The sound mix" aria-haspopup="true" aria-expanded="false" aria-controls="soundMenu" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></span>
+  <button id="fsBtn" class="chip icon" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
 </div>
-<div id="voiceBar" class="ui" hidden></div>
+<div id="soundBox" class="ui"><div id="soundNote" role="status" aria-live="polite" hidden></div><div id="soundMenu" hidden></div></div>
 <nav id="places" class="ui" aria-label="Jump to a place" hidden></nav>
 <div id="hint" class="hud ui"></div>
 <div id="door" class="ui" aria-live="polite"></div>

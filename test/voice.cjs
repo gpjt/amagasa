@@ -49,7 +49,19 @@ function microphoneFile() {
   }
   const until = (page, js, ms = 20000) => page.waitForFunction(js, null, { timeout: ms }).then(() => true, () => false);
   const stats = (page) => page.evaluate(() => __dbg.voice.stats());
-  const bar = (page) => page.evaluate(() => { const el = document.getElementById('voiceBar'); return { shown: el.getClientRects().length > 0, text: [...el.querySelectorAll('.voice-send, .voice-listen')].map((b) => b.textContent) }; });
+  // The controls as a visitor finds them: the two switches, the arrow, the notice and the menu.
+  const ui = (page) => page.evaluate(() => {
+    const shown = (el) => !!el && el.getClientRects().length > 0, by = (id) => document.getElementById(id);
+    return { mic: shown(by('micBtn')), micOn: by('micBtn').getAttribute('aria-pressed') === 'true', sound: by('soundBtn').getAttribute('aria-pressed') === 'true', more: !by('soundMoreBtn').disabled,
+      menu: shown(by('soundMenu')), rows: [...document.querySelectorAll('#soundMenu [data-key]')].filter(shown).map((el) => el.dataset.key),
+      note: shown(by('soundNote')) ? by('soundNote').textContent : '', state: __dbg.sound.state(), rain: __dbg.rain() };
+  });
+  // A control in the menu is moved as a visitor would move it: its value changed and the page told.
+  const control = (page, key, value) => page.evaluate(([key, value]) => {
+    const input = document.querySelector('#soundMenu [data-key="' + key + '"] input');
+    if (input.type === 'checkbox') input.checked = value; else input.value = String(value);
+    input.dispatchEvent(new Event(input.type === 'checkbox' ? 'change' : 'input', { bubbles: true }));
+  }, [key, value]);
   // Sign in (to the stand-in for Google and back, which loads the page again) and join in under a name.
   async function join(page, name) {
     await page.evaluate(() => { window.__before = true; });
@@ -65,33 +77,50 @@ function microphoneFile() {
   }
   // How many messages of sound a page is sent in a while.
   async function arriving(page, ms) { const before = (await stats(page)).received; await page.waitForTimeout(ms); return (await stats(page)).received - before; }
+  // What goes to each ear, read while something is playing.
+  async function earsOf(page) { let ears = [0, 0]; for (let i = 0; i < 80 && Math.max(...ears) < 0.03; i++) { ears = (await stats(page)).ears; if (Math.max(...ears) < 0.03) await page.waitForTimeout(100); } return ears; }
+  const ADVANCED = ['farEar', 'farDelay', 'farDelayMs', 'reverb', 'reverbSeconds', 'reverbBright', 'reverbDelayMs', 'reverbFar', 'resetAdvanced', 'copy'];
 
   const ada = await visitor('ada', 'ada@example.com', AT.behind, { viewport: { width: 1024, height: 576 } });
   const ben = await visitor('ben', 'ben@example.com', AT.front, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
 
-  console.log('--- before joining in');
-  check('a watcher is shown nothing of voice', !(await bar(ada)).shown && !(await bar(ben)).shown);
+  console.log('--- a watcher');
+  let a = await ui(ada), b = await ui(ben);
+  check('a watcher has no microphone button, the sound is off, and the arrow beside it cannot be pressed', !a.mic && !b.mic && !a.sound && !b.sound && !a.more && !b.more && !a.menu, [a, b]);
+  await ada.click('#soundBtn');
+  a = await ui(ada);
+  check('Ada turns the sound on: the rain plays, at the street\'s own level', a.sound && a.more && a.rain && a.rain.on && Math.abs(a.rain.volume - 0.8) < 1e-9, a);
+  await ada.click('#soundMoreBtn');
+  a = await ui(ada);
+  check('the arrow opens a menu, which for a watcher has the rain\'s slider and nothing of voice', a.menu && a.rows.join() === 'background,reset', a.rows);
+  await ada.screenshot({ path: path.join(SITE.shots, 'sound_desktop_watcher.jpg'), type: 'jpeg', quality: 85 });
+  await ada.click('#view', { position: { x: 200, y: 400 } });
+  check('and a press anywhere else closes it', !(await ui(ada)).menu);
 
   console.log('--- joining in');
   check('both join in', (await join(ada, 'Ada')) && (await join(ben, 'Ben')));
   check('each sees the other', (await until(ada, '__dbg.visitors().length === 1')) && (await until(ben, '__dbg.visitors().length === 1')));
-  let a = await bar(ada), b = await bar(ben);
-  check('a denizen is shown two buttons, both off, in capitals', a.shown && b.shown && a.text.join('|') === 'SEND MIC VOICE CHAT: OFF|LISTEN TO VOICE CHAT: OFF', a.text);
+  a = await ui(ada); b = await ui(ben);
+  check('a denizen has a microphone button, and it is off', a.mic && b.mic && !a.micOn && !b.micOn, [a, b]);
+  check('Ada\'s browser remembered that her sound was on, across signing in; Ben\'s is still off', a.sound && a.state.kept.on === true && !b.sound && b.state.kept.on === undefined, [a.state, b.state]);
   let sa = await stats(ada), sb = await stats(ben);
-  check('nothing is connected for voice, and no microphone is open, until a button is pressed', !sa.connected && !sb.connected && !sa.sending && !sb.sending && sa.context === null && sb.context === null, [sa, sb]);
-  await ada.screenshot({ path: path.join(SITE.shots, 'voice_desktop_off.jpg'), type: 'jpeg', quality: 85 });
-  await ben.screenshot({ path: path.join(SITE.shots, 'voice_phone_off.jpg'), type: 'jpeg', quality: 85 });
+  check('with her sound on she is listening for voices, with nothing more to press; Ben, with his off, is connected to nothing', (await until(ada, '__dbg.voice.stats().listening && __dbg.voice.stats().connected')) && !sb.listening && !sb.connected && sb.context === null, [sa, sb]);
+  check('no microphone is open for either', !(await stats(ada)).microphone && !sb.microphone);
+  await ada.screenshot({ path: path.join(SITE.shots, 'sound_desktop.jpg'), type: 'jpeg', quality: 85 });
+  await ben.screenshot({ path: path.join(SITE.shots, 'sound_phone_off.jpg'), type: 'jpeg', quality: 85 });
 
   console.log('--- listening');
-  await ben.tap('#voiceBar .voice-listen');
-  check('Ben presses LISTEN: it says ON and a voice connection opens', (await until(ben, '__dbg.voice.stats().connected')) && (await bar(ben)).text[1] === 'LISTEN TO VOICE CHAT: ON', await stats(ben));
+  await ben.tap('#soundBtn');
+  check('Ben turns his sound on: the rain plays and a voice connection opens', (await until(ben, '__dbg.voice.stats().connected')) && (await ui(ben)).rain.on, await ui(ben));
   check('nobody is speaking, so he is sent nothing', (await arriving(ben, 1500)) === 0);
   sb = await stats(ben);
   check('listening opened no microphone', !sb.sending && sb.microphone === false, sb);
 
   console.log('--- speaking');
-  await ada.click('#voiceBar .voice-send');
-  check('Ada presses SEND: it says ON, and a voice connection opens for her too', (await until(ada, '__dbg.voice.stats().sending && __dbg.voice.stats().connected')) && (await bar(ada)).text[0] === 'SEND MIC VOICE CHAT: ON', await stats(ada));
+  await ada.click('#micBtn');
+  a = await ui(ada);
+  check('Ada presses the microphone: it is on, and nothing else changed, since her sound was on already', (await until(ada, '__dbg.voice.stats().sending && __dbg.voice.stats().microphone')) && (await ui(ada)).micOn && (await ui(ada)).note === '', await ui(ada));
+  check('the button glows while her voice is going out', await until(ada, 'document.getElementById("micBtn").classList.contains("live")', 8000));
   check('Ben is sent her voice and plays it', await until(ben, '__dbg.voice.stats().played > 40'), await stats(ben));
   const adaId = await ada.evaluate(() => __dbg.net.client.you);
   sb = await stats(ben);
@@ -106,22 +135,20 @@ function microphoneFile() {
   check('she is sent nothing: not her own voice, and Ben is not speaking', sa.received === 0, sa.received);
   sb = await stats(ben);
   check('little of it ran dry or was thrown away', sb.dry <= 3 && sb.thrownAway <= 5, { dry: sb.dry, thrownAway: sb.thrownAway, played: sb.played });
-  await ada.screenshot({ path: path.join(SITE.shots, 'voice_desktop_on.jpg'), type: 'jpeg', quality: 85 });
-  await ben.screenshot({ path: path.join(SITE.shots, 'voice_phone_on.jpg'), type: 'jpeg', quality: 85 });
+  await ada.screenshot({ path: path.join(SITE.shots, 'sound_desktop_speaking.jpg'), type: 'jpeg', quality: 85 });
 
   console.log('--- which side');
   // Ben turns so that Ada is square on one side of him, then the other. Which side that is is worked out here from the camera
-  // itself (the way its own right-hand side points), not from the sum the page does.
-  // Measured with no reverb: the echo comes from all round, in both ears alike, and so narrows the difference between them.
+  // itself (the way its own right-hand side points), not from the sum the page does. Measured with no reverb: the echo comes
+  // from all round, in both ears alike, and so narrows the difference between them.
   await ben.evaluate(() => __dbg.voice.setTune('reverb', 0));
   const across = [AT.behind[0] - AT.front[0], AT.behind[1] - AT.front[1]];
   async function sideAt(yaw) {
     await ben.evaluate(([at, yaw]) => __dbg.view({ walk: at, yaw }), [AT.front, yaw]);
     await ben.waitForTimeout(600);
     const onRight = await ben.evaluate((d) => { const r = __dbg.right(); return d[0] * r[0] + d[1] * r[1]; }, across);
-    let ears = [0, 0], side = 0;
-    for (let i = 0; i < 80 && Math.max(...ears) < 0.03; i++) { const s = await stats(ben); ears = s.ears; side = s.speakers.length ? s.speakers[0].side : 0; if (Math.max(...ears) < 0.03) await ben.waitForTimeout(100); }
-    return { yaw, onRight, ears, side };
+    const ears = await earsOf(ben), s = await stats(ben);
+    return { yaw, onRight, ears, side: s.speakers.length ? s.speakers[0].side : 0 };
   }
   const one = await sideAt(90), other = await sideAt(270);
   const louderIn = (r) => (r.ears[1] > r.ears[0] * 2 ? 'right' : r.ears[0] > r.ears[1] * 2 ? 'left' : 'neither');
@@ -130,28 +157,26 @@ function microphoneFile() {
   check('and the quieter ear still has some of it', Math.min(...one.ears) > Math.max(...one.ears) * 0.2 && Math.min(...other.ears) > Math.max(...other.ears) * 0.2, [one.ears, other.ears]);
   await ben.evaluate((at) => __dbg.view({ walk: at, yaw: 0 }), AT.front);
   await ben.waitForTimeout(600);
-  let facingHer = [0, 0];
-  for (let i = 0; i < 80 && Math.max(...facingHer) < 0.03; i++) { facingHer = (await stats(ben)).ears; if (Math.max(...facingHer) < 0.03) await ben.waitForTimeout(100); }
+  const facingHer = await earsOf(ben);
   check('with her straight ahead or straight behind, it is the same in both ears', Math.abs(facingHer[0] - facingHer[1]) < Math.max(...facingHer) * 0.2, facingHer);
   await ben.evaluate(() => __dbg.voice.setTune('reverb', 0.15));
 
-  console.log('--- tuning by ear');
-  // The panel of numbers. A control is moved as a visitor would move it: its value changed and the page told.
-  const control = (page, key, value) => page.evaluate(([key, value]) => {
-    const input = document.querySelector('#voiceBar .voice-panel input[data-key="' + key + '"]');
-    if (input.type === 'checkbox') input.checked = value; else input.value = String(value);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, [key, value]);
-  const panel = (page) => page.evaluate(() => { const el = document.querySelector('#voiceBar .voice-panel');
-    return { shown: el.getClientRects().length > 0, keys: [...el.querySelectorAll('input')].map((i) => i.dataset.key), numbers: el.querySelector('.voice-numbers').value }; });
-  check('the panel of numbers is not shown until it is asked for', !(await panel(ben)).shown && !(await panel(ada)).shown);
-  await ben.tap('#voiceBar .voice-tune'); await ada.click('#voiceBar .voice-tune');
-  let p = await panel(ben);
-  const KEYS = ['voice', 'farEar', 'farDelay', 'farDelayMs', 'reverb', 'reverbSeconds', 'reverbBright', 'reverbDelayMs', 'reverbFar', 'street'];
-  check('TUNE SOUND shows a control for each number, the street\'s own among them, and all of them as text', p.shown && p.keys.join() === KEYS.join() && Object.keys(JSON.parse(p.numbers)).join() === KEYS.join() && JSON.parse(p.numbers).street === 80, p);
-  await ada.screenshot({ path: path.join(SITE.shots, 'voice_desktop_tune.jpg'), type: 'jpeg', quality: 85 });
-  await ben.screenshot({ path: path.join(SITE.shots, 'voice_phone_tune.jpg'), type: 'jpeg', quality: 85 });
-  await ada.click('#voiceBar .voice-tune');
+  console.log('--- the sound menu');
+  await ben.tap('#soundMoreBtn');
+  b = await ui(ben);
+  check('for a denizen the menu has the rain, voices, and the voice code\'s numbers under Advanced', b.menu && b.rows.slice(0, 3).join() === 'background,voices,reset' && b.state.background === 100 && b.state.voices === 100, b.rows);
+  await ben.evaluate(() => { document.querySelector('#soundMenu details').open = true; });
+  b = await ui(ben);
+  check('Advanced opens to a control for each, a button to put them back and one to copy the settings', b.rows.join() === ['background', 'voices', 'reset'].concat(ADVANCED).join(), b.rows);
+  await ben.screenshot({ path: path.join(SITE.shots, 'sound_phone_menu.jpg'), type: 'jpeg', quality: 85 });
+  await ada.click('#soundMoreBtn'); await ada.evaluate(() => { document.querySelector('#soundMenu details').open = true; });
+  await ada.screenshot({ path: path.join(SITE.shots, 'sound_desktop_menu.jpg'), type: 'jpeg', quality: 85 });
+  await ada.keyboard.press('Escape');
+  check('Escape closes it', !(await ui(ada)).menu);
+
+  await control(ben, 'background', 50);
+  b = await ui(ben);
+  check('the rain\'s slider at 50%: the rain is half the street\'s level, and the browser keeps that and nothing else', Math.abs(b.rain.volume - 0.4) < 1e-9 && JSON.stringify(b.state.kept) === JSON.stringify({ tune: {}, on: true, background: 50 }), b.state.kept);
 
   // What is left in Ben's ears once her voice has stopped arriving and what was waiting has been played: nothing, or the echo.
   async function afterSheStops() {
@@ -173,26 +198,40 @@ function microphoneFile() {
 
   await ben.evaluate((at) => __dbg.view({ walk: at, yaw: 90 }), AT.front);
   await control(ben, 'farEar', 0); await ben.waitForTimeout(600);
-  let oneEar = [0, 0];
-  for (let i = 0; i < 80 && Math.max(...oneEar) < 0.03; i++) { oneEar = (await stats(ben)).ears; if (Math.max(...oneEar) < 0.03) await ben.waitForTimeout(100); }
-  check('FAR EAR VOLUME at nothing: side-on to her, she is all in one ear', Math.min(...oneEar) < Math.max(...oneEar) * 0.05, oneEar);
+  const oneEar = await earsOf(ben);
+  check('far ear volume at nothing: side-on to her, she is all in one ear', Math.min(...oneEar) < Math.max(...oneEar) * 0.05, oneEar);
   await control(ben, 'farEar', 1); await control(ben, 'farDelay', false); await ben.waitForTimeout(800);
-  let level = [0, 0];
-  for (let i = 0; i < 80 && Math.max(...level) < 0.03; i++) { level = (await stats(ben)).ears; if (Math.max(...level) < 0.03) await ben.waitForTimeout(100); }
-  check('at full, with the far ear\'s delay off: as loud in both, and still playing', Math.min(...level) > Math.max(...level) * 0.7, level);
-  await control(ben, 'voice', 0); await ben.waitForTimeout(800);
-  const before = (await stats(ben)).played; let hush = 0;
-  for (let i = 0; i < 60 && (await stats(ben)).played < before + 30; i++) { hush = Math.max(hush, (await stats(ben)).peak); await ben.waitForTimeout(100); }
-  check('VOICE VOLUME at nothing: her voice is still played, and nothing is heard', (await stats(ben)).played >= before + 30 && hush < 0.001, hush);
-  await control(ben, 'street', 50);
-  p = await panel(ben);
-  const kept = await ben.evaluate(() => JSON.parse(localStorage.getItem('wwwad.voice.tune')));
-  check('the numbers as text follow the controls, and the browser keeps them', JSON.parse(p.numbers).voice === 0 && JSON.parse(p.numbers).farDelay === false && JSON.parse(p.numbers).street === 50 && kept.street === 50 && kept.farEar === 1, [p.numbers, kept]);
-  await ben.tap('#voiceBar .voice-reset');
-  p = await panel(ben);
-  check('PUT THEM ALL BACK puts them all back', (() => { const n = JSON.parse(p.numbers); return n.voice === 1 && n.farEar === 0.3 && n.farDelay === true && n.farDelayMs === 1 && n.reverb === 0.15 && n.reverbSeconds === 1.1 && n.reverbBright === 2200 && n.reverbDelayMs === 15 && n.reverbFar === 0.25 && n.street === 80; })(), p.numbers);
-  await ben.tap('#voiceBar .voice-tune');
+  const level = await earsOf(ben);
+  check('at full, with the far ear\'s delay off: as loud in both', Math.min(...level) > Math.max(...level) * 0.7, level);
+  b = await ui(ben);
+  check('the browser keeps the numbers he changed, and only those', JSON.stringify(b.state.kept.tune) === JSON.stringify({ reverb: 0, reverbSeconds: 5, farEar: 1, farDelay: false }), b.state.kept);
+  const all = JSON.parse(b.state.settings);
+  check('the settings as JSON have every number, changed or not', Object.keys(all).join() === 'backgroundPercent,voicesPercent,farEar,farDelay,farDelayMs,reverb,reverbSeconds,reverbBright,reverbDelayMs,reverbFar' && all.backgroundPercent === 50 && all.reverbBright === 2200 && all.farEar === 1, all);
+  await ben.tap('#soundMenu [data-key="resetAdvanced"]');
+  b = await ui(ben);
+  check('"Reset advanced" puts those back to the street\'s own, and leaves the mix alone', JSON.stringify(b.state.kept) === JSON.stringify({ tune: {}, on: true, background: 50 }) && JSON.parse(b.state.settings).reverb === 0.15 && JSON.parse(b.state.settings).farDelay === true, b.state);
+
+  await control(ben, 'voices', 0);
+  check('voices at nothing: he stops listening and the voice connection closes, with the rain still playing', (await until(ben, '!__dbg.voice.stats().listening && !__dbg.voice.stats().connected')) && (await ui(ben)).rain.on, await stats(ben));
+  await ben.tap('#soundMenu [data-key="reset"]');
+  b = await ui(ben);
+  check('"Reset the mix" puts both sliders back to the street\'s mix, and he hears her again', b.state.background === 100 && b.state.voices === 100 && JSON.stringify(b.state.kept) === JSON.stringify({ tune: {}, on: true }) && (await until(ben, '(() => { const s = __dbg.voice.stats(); window.__m1 = window.__m1 === undefined ? s.played : window.__m1; return s.connected && s.played > window.__m1 + 20; })()', 15000)), b.state);
   await ben.evaluate((at) => __dbg.view({ walk: at, yaw: 0 }), AT.front);
+
+  console.log('--- the microphone turns the sound on');
+  await ben.tap('#soundBtn');
+  b = await ui(ben);
+  check('Ben turns his sound off: the menu closes, the arrow cannot be pressed, the rain stops and he is no longer listening', !b.sound && !b.menu && !b.more && !b.rain.on && (await until(ben, '!__dbg.voice.stats().listening && !__dbg.voice.stats().connected')), b);
+  await ben.tap('#micBtn');
+  check('he presses the microphone with his sound off: both come on, and he is told why', (await until(ben, '__dbg.voice.stats().sending && __dbg.voice.stats().listening')) && (await ui(ben)).sound && (await ui(ben)).note === 'Microphone on. Sound turned on too, so you can hear replies.', await ui(ben));
+  check('Ada hears him', await until(ada, '__dbg.voice.stats().played > 20'), await stats(ada));
+  await ben.tap('#micBtn');
+  check('he turns it off: the microphone is let go and the notice goes', (await until(ben, '!__dbg.voice.stats().microphone')) && (await ui(ben)).note === '' && (await ui(ben)).state.kept.mic === undefined, await ui(ben));
+  await ben.tap('#soundMoreBtn'); await control(ben, 'voices', 0); await ben.tap('#soundMoreBtn');
+  await ben.tap('#micBtn');
+  check('with voices at nothing, the microphone turns them up and says so', (await until(ben, '__dbg.voice.stats().sending && __dbg.voice.stats().listening')) && (await ui(ben)).state.voices === 100 && (await ui(ben)).note === 'Microphone on. Voice chat volume turned up too, so you can hear replies.', await ui(ben));
+  await ben.screenshot({ path: path.join(SITE.shots, 'sound_phone_notice.jpg'), type: 'jpeg', quality: 85 });
+  await ben.tap('#micBtn'); await until(ben, '!__dbg.voice.stats().microphone');
 
   console.log('--- out of earshot and back');
   await ben.evaluate(() => __dbg.view({ place: 1 }));       // the crossing, some forty metres off
@@ -201,23 +240,34 @@ function microphoneFile() {
   await ben.evaluate(() => __dbg.view({ place: 0 }));       // back to the start of the street, a place in the menu, which the server lets anyone jump to
   check('he comes back, and hears her again', await until(ben, `(() => { const s = __dbg.voice.stats(); window.__mark = window.__mark === undefined ? s.received : window.__mark; return s.received > window.__mark + 20; })()`, 15000), await stats(ben));
 
-  console.log('--- turning it off');
-  await ada.click('#voiceBar .voice-send');
-  check('Ada presses SEND again: it says OFF, and the microphone is let go', (await until(ada, '!__dbg.voice.stats().sending && !__dbg.voice.stats().microphone')) && (await bar(ada)).text[0] === 'SEND MIC VOICE CHAT: OFF');
-  check('with neither button on, her voice connection closes', await until(ada, '!__dbg.voice.stats().connected'));
+  console.log('--- coming back to the page');
+  // Ada's microphone is on. She loads the page again, as someone does who comes back later or through a gate.
+  await ada.reload();
+  await ada.waitForFunction('window.__ready === true', null, { timeout: 120000 });
+  check('she is a denizen again without being asked', await until(ada, 'document.body.dataset.net === "on"', 60000));
+  a = await ui(ada);
+  check('her microphone is off, and a notice says so and offers to turn it on', (await until(ada, 'document.getElementById("soundNote").getClientRects().length > 0')) && !(await stats(ada)).microphone && !(await ui(ada)).micOn
+    && (await ui(ada)).note === 'Your microphone is off. It was on last time you were here.Turn it on', await ui(ada));
+  check('her sound is on, as she left it', (await ui(ada)).sound);
+  await ada.screenshot({ path: path.join(SITE.shots, 'sound_desktop_notice.jpg'), type: 'jpeg', quality: 85 });
+  check('Ben is sent no more of her', (await arriving(ben, 2500)) === 0);
+  await ada.click('#soundNote button');
+  check('she presses "Turn it on": the microphone is on, the notice is gone, and Ben hears her', (await until(ada, '__dbg.voice.stats().sending && __dbg.voice.stats().microphone')) && (await ui(ada)).note === ''
+    && (await until(ben, `(() => { const s = __dbg.voice.stats(); window.__m2 = window.__m2 === undefined ? s.received : window.__m2; return s.received > window.__m2 + 20; })()`, 15000)), await ui(ada));
+
+  console.log('--- turning it off, and leaving');
+  await ada.click('#micBtn');
+  check('Ada presses the microphone again: it is let go, and she is still listening', (await until(ada, '!__dbg.voice.stats().sending && !__dbg.voice.stats().microphone')) && !(await ui(ada)).micOn && (await stats(ada)).connected);
   await ben.waitForTimeout(800);
   check('and Ben is sent no more', (await arriving(ben, 2500)) === 0);
-  await ben.tap('#voiceBar .voice-listen');
-  check('Ben presses LISTEN again: OFF, and his voice connection closes', (await until(ben, '!__dbg.voice.stats().connected')) && (await bar(ben)).text[1] === 'LISTEN TO VOICE CHAT: OFF');
-
-  console.log('--- leaving');
-  await ben.tap('#voiceBar .voice-listen');
-  await ada.click('#voiceBar .voice-send');
-  await until(ben, '__dbg.voice.stats().connected'); await until(ada, '__dbg.voice.stats().microphone && __dbg.voice.stats().connected');
+  await ada.click('#soundBtn');
+  check('she turns her sound off: with neither on, her voice connection closes', await until(ada, '!__dbg.voice.stats().connected'));
+  await ada.click('#micBtn');
+  await until(ada, '__dbg.voice.stats().microphone && __dbg.voice.stats().connected');
   await ben.evaluate(() => __dbg.net.leave()); await ada.evaluate(() => __dbg.net.leave());
-  check('a visitor who stops being a denizen loses the buttons and the connection', (await until(ben, '!__dbg.voice.stats().connected && !__dbg.voice.stats().shown')) && (await until(ada, '!__dbg.voice.stats().connected && !__dbg.voice.stats().shown')), [await stats(ben), await stats(ada)]);
-  check('at once both are turned off and the microphone is let go, since there is no button left to do it with',
-    (await until(ada, '!__dbg.voice.stats().microphone && !__dbg.voice.stats().sending', 2000)) && (await until(ben, '!__dbg.voice.stats().listening', 2000)), [await stats(ada), await stats(ben)]);
+  check('a visitor who stops being a denizen loses the microphone button and the connection', (await until(ben, '!__dbg.voice.stats().connected && !__dbg.voice.stats().available')) && (await until(ada, '!__dbg.voice.stats().connected')) && !(await ui(ada)).mic && !(await ui(ben)).mic, [await stats(ben), await stats(ada)]);
+  check('and at once the microphone is let go', await until(ada, '!__dbg.voice.stats().microphone && !__dbg.voice.stats().sending', 2000), await stats(ada));
+  check('the rain plays on for Ben, who left his sound on', (await ui(ben)).rain.on && (await ui(ben)).sound);
 
   check('no errors or warnings on either page', errs.length === 0, errs);
   for (const browser of browsers) await browser.close();

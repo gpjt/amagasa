@@ -83,9 +83,13 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 - `60-visitors.js` what core's visitors code needs to know about the
   street, with the hooks that stop walking while the chat box is open
   (the figure is in `47-people.js`)
-- `62-voice.js` voice chat, a first cut: the two buttons, the
-  microphone, and playing the people nearby ("Voice: a first cut",
-  below). It knows nothing of the street
+- `62-voice.js` voice chat: the microphone, and playing the people
+  nearby ("Voice: a first cut", below). It draws nothing and knows
+  nothing of the street
+- `64-sound.js` the sound controls: the loudspeaker and its menu, the
+  microphone's button, the notices, and what a browser remembers
+  ("The sound controls", below). It knows nothing of the street or of
+  how voice works
 - `90-player.js` the places, what wwwad-walk needs to know about the
   street (its ground rule: floors only), then sound, the quality tuner,
   the frame loop, start-up and the tests' hooks
@@ -373,27 +377,20 @@ something sites share.
 `place.json` turns voice on for the street: `"voice": {"radius": 12}`,
 so a voice carries twelve metres. The radius is a first guess.
 
-**What a visitor sees.** A denizen, and nobody else, has a yellow bar
-at the top with two buttons in capitals, both off whenever the page
-loads:
+**What a visitor saw, on 19 and 20 December 2026.** A denizen had a
+yellow bar at the top with buttons in capitals, SEND MIC VOICE CHAT
+and LISTEN TO VOICE CHAT, and later TUNE SOUND, which opened a panel
+of numbers to be tuned by ear. They were ugly on purpose and are
+gone: "The sound controls", below, took their place on 20 December.
+What follows in this section, how voice works and what was tried, is
+as it stands.
 
-- **SEND MIC VOICE CHAT.** Pressing it makes the browser ask for the
-  microphone. Nothing leaves the microphone before that. Pressing it
-  again lets the microphone go.
-- **LISTEN TO VOICE CHAT.** Plays the people speaking nearby. It needs
-  no microphone and asks for none.
+**How it works** (`src/62-voice.js`, which is given the connection
+and where people are, draws nothing, and knows nothing else of the
+street):
 
-Each works without the other. A line under them says what went wrong
-when something does (the microphone refused, a browser that cannot do
-it). Not there at all: who is speaking, a way to quieten one person,
-a volume, any sign of how far a voice carries.
-
-**How it works** (`src/62-voice.js`, which is given the connection,
-where people are and an element for its buttons, and knows nothing
-else of the street):
-
-- A voice connection, the second WebSocket, is open while either
-  button is on, and asked for again whenever it drops.
+- A voice connection, the second WebSocket, is open while the
+  visitor is listening or speaking, and asked for again whenever it drops.
 - **Sending.** The microphone is opened with the browser's echo
   cancelling, noise suppression and automatic gain all on, and is kept
   open while SEND is on. It is cut into pieces of 20 ms and each is
@@ -447,28 +444,19 @@ else of the street):
   doing: nothing of it is in the protocol or the server, and a site
   says how much its place echoes in what it passes the voice code
   (`tune`).
-- **The numbers are being tuned by ear, in a panel** (Giles's idea,
-  20 December 2026: "I can play around until I have something I'm
-  happy with, and give you all of the numbers in one go"). A third
-  ugly button, TUNE SOUND, shows a control for each: voice volume,
-  the far ear's volume, the far ear's delay (a tick box, and how
-  long), the reverb's amount, length, brightness, the gap before it
-  starts and how it fades with distance, and the street's own
-  control, the rain's volume. Under them all the numbers are given
-  as text, with a button to copy them and one to put them all back.
-  A browser remembers what was set in it. **The values everyone
-  gets are Giles's, by ear on 20 December 2026, "a starting
+- **The numbers were tuned by ear, in a panel** (Giles's idea, 20
+  December 2026: "I can play around until I have something I'm
+  happy with, and give you all of the numbers in one go"). The panel
+  became the "Advanced" part of the sound menu. **The values
+  everyone gets are Giles's, by ear on 20 December 2026, "a starting
   point"**: he found it hard to judge while both talking and
   listening, and means to tweak them. Reverb: amount 0.15, length
   1.1 s, brightness 2,200 Hz, starting after 15 ms, fading with
   distance at 0.25 (so it carries a long way); these are the
   street's own, in `90-player.js`. The far ear: volume 0.3, and the
   delay on, at 1 ms; these are in the voice code, for any site.
-  Voice volume 1 and the rain at 80% stay as they were. Whether the panel then
-  goes, or stays as "advanced sound options", is not decided: he is
-  "less sure of that".
-- **The street's own sound** (the rain, behind "Sound off") is a
-  separate thing, and neither is turned down for the other. On 19
+- **The street's own sound** (the rain) is a separate thing, and
+  neither is turned down for the other. On 19
   December 2026 Giles found a voice from his phone "too low in the
   mix" on his desktop with the rain on: audible, but the speaker had
   to speak up. What was done about it, at his word: **the rain is
@@ -488,37 +476,32 @@ else of the street):
   loudspeaker." Nothing is built for it, and the page does not yet
   say so to a visitor.
 - **Someone who stops being a denizen** (they leave, or the server
-  goes away) loses the buttons, and at that moment both are turned
-  off and the microphone is let go: they would have no button to do
-  it with (Giles: "I imagine that is what they would want"). So
-  after the server has restarted, or the connection has dropped and
-  come back, a visitor presses again. The first version waited
-  fifteen seconds before doing this, so as to ride out a restart.
+  goes away) has their microphone let go at that moment (Giles: "I
+  imagine that is what they would want"), and its button goes. When
+  they are a denizen again a notice offers to turn it back on: it is
+  never turned on for them. Listening is only a wish and takes up
+  again by itself. The first version waited fifteen seconds before
+  letting the microphone go, so as to ride out a restart.
 
-**Checked** (`test/voice.cjs`, two headless Chromiums, one with a
-sound file for a microphone): a watcher has no buttons; a denizen has
-both, off, and nothing is connected and no microphone open until one
-is pressed; the listener is sent the speaker's voice, plays it, and
-what comes out is not silence; silence is not sent; the speaker is
-sent nothing of their own; out of earshot nothing arrives, and back
-in earshot it does; turning each off lets go of the microphone and
-the connection; and so, at once, does ceasing to be a denizen; a
-voice is louder in the ear on its speaker's side, in the other ear
-when the listener turns round, and even when she is straight ahead;
-the panel has a control for each number and gives them as text; with
-no reverb there is silence after a voice and with a long one there
-is not; the far ear's volume at nothing puts a voice all in one ear;
-voice volume at nothing is silence; the browser keeps the numbers
-and the button puts them back. **No test can say how any of it
-sounds**: the reverb and the far ear's delay have been heard by
-nobody.
-The whole of the street's other tests passed with it in the page.
+**Checked** (`test/voice.cjs`, two headless Chromiums, each with a
+sound file for a microphone; the controls it presses are the ones in
+"The sound controls"): the listener is sent the speaker's voice,
+plays it, and what comes out is not silence; silence is not sent;
+the speaker is sent nothing of their own; out of earshot nothing
+arrives, and back in earshot it does; a voice is louder in the ear
+on its speaker's side, in the other ear when the listener turns
+round, and even when she is straight ahead; with no reverb there is
+silence after a voice and with a long one there is not; the far
+ear's volume at nothing puts a voice all in one ear. **No test can
+say how any of it sounds.**
 
 **Put to Giles and left until it has been used** (19 December 2026:
 "Let's wait until we've tried it in anger"). To be asked again:
 
 1. Each button works without the other: sending without listening,
-   and listening without sending.
+   and listening without sending. **Answered on 20 December 2026**,
+   in "The sound controls": listening needs no microphone, but
+   turning the microphone on turns the sound on.
 2. Volume is measured along the ground, as the server measures
    earshot, so that someone on the catwalk is heard by someone
    standing under it.
@@ -564,6 +547,111 @@ played louder than it arrives.
 **Still not tried**: Firefox, Safari on a Mac, two people speaking
 at once, more than two people, a poor connection, and the two far
 enough apart to hear only the page.
+
+## The sound controls
+
+Designed with Giles on 20 December 2026, over an afternoon of
+proposals and answers, and built that day. They take the place of
+the three buttons of words the street had at the top (Places, Sound
+off, Full screen) and of the ugly buttons of the first cut of voice.
+`src/64-sound.js` is the code; the buttons' pictures and looks are
+in `src/page.html`.
+
+**Four pictures at the top**, drawn here "as standard as possible"
+(Giles: "They are very standardised things, and while we don't want
+to use someone else's copyrighted assets, we can certainly create
+our own that will be instantly recognisable"): a pin for Places, a
+microphone, a loudspeaker with an arrow beside it, and corner arrows
+for full screen, which point inward while the page is full screen.
+The microphone and the loudspeaker have a line through them when
+off. Each says what it is to a screen reader and on hover.
+
+**The loudspeaker is a switch.** On is the street's own mix: the
+rain and, for a denizen, the voices of the people nearby, with
+nothing more to press. It was first agreed as a menu with two
+sliders, voices at nothing until raised; Giles then saw that "we're
+essentially asking our users to do their own mix", and made it a
+switch with the mix behind it. So anyone with sound on hears voices,
+and someone who speaks is likely to be heard.
+
+**The arrow beside it opens the mix**, and can be pressed only
+while the sound is on ("I don't think anyone could get a sensible
+mix 'blind' anyway"):
+
+- A slider for the rain and one for voices, each a percentage of
+  the street's mix, from nothing to 200%. Giles on a ceiling at
+  100%: "no... Let people make things sound horrible if they want.
+  They can always reset it. That will also make it easier for me
+  (and other site owners) to tweak things in the future." Voices at
+  nothing means not listening: the voice connection closes.
+- "Reset the mix" puts those two back to 100%.
+- "Advanced" opens the voice code's numbers (the far ear's volume
+  and delay, and the reverb's five), with "Reset advanced", which
+  puts those back to the street's own, and "Copy settings as JSON",
+  which copies every setting as it stands, changed or not, for
+  whoever is tuning a site to write into its code. The same text is
+  shown under the button, for a browser that will not copy.
+- A watcher, who has no voice, gets the rain's slider and its reset
+  and nothing else.
+
+**The microphone is a switch**, there only for a denizen, off on
+every arrival. Pressing it makes the browser ask. It glows while the
+visitor's voice is actually going out, so that "am I being heard?"
+has an answer. **Turning it on turns the sound on too**, if it was
+off or voices were at nothing, and a notice says so ("Microphone on.
+Sound turned on too, so you can hear replies."): someone speaking
+who cannot hear the answer has made a mistake. Turning the sound off
+afterwards with the microphone on is allowed.
+
+**What a browser remembers**, for this site: whether the sound was
+on, and whatever the visitor changed in the menu, and only that, so
+that a setting they never touched follows the street when its own
+value changes. Giles: "The more we can remember, the better." A
+first visit starts with the sound off, "to avoid annoyance for
+people given a direct link". A browser will not play anything before
+the first press or key, so remembered sound starts then.
+
+**The microphone is never turned on from memory.** Giles asked
+whether it could be, for the sake of walking through gates with
+someone while talking, and it was decided against: it would go live
+without any act in this visit, perhaps somewhere else than last
+time. Nor can one site tell the next that it was on, since that
+would travel in a link and anyone can write a link (his own
+conclusion: "no way that could not easily be faked"). In its place:
+if it was on last time, a notice on arriving says "Your microphone
+is off. It was on last time you were here." with a button, "Turn it
+on", and goes after fifteen seconds. The same after a connection is
+lost and comes back. Since the sound is remembered, someone coming
+through a gate hears their friend again at their first press, and
+one more press has them speaking.
+
+**Notices** come one at a time, under the buttons, and go after a
+few seconds: those above, a microphone refused, a browser that
+cannot do it.
+
+**Checked** (`test/voice.cjs`): a watcher has no microphone button
+and an arrow that cannot be pressed; the sound switch plays the rain
+at the street's level; a watcher's menu has only the rain; a press
+elsewhere, or Escape, closes the menu; a browser remembers the
+sound being on across signing in, and then listens with nothing more
+pressed; the microphone glows while a voice goes out; the rain's
+slider halves the rain; only what was changed is kept, and the JSON
+has everything; each reset resets its own part; voices at nothing
+closes the voice connection; the microphone turns the sound on, and
+turns voices up, and says so each time; after the page is loaded
+again the microphone is off and the notice's button turns it on;
+ceasing to be a denizen lets the microphone go at once. Pictures of
+both sizes of screen were looked at.
+
+**Not checked**: any of it by a person, on any device. Whether the
+pictures are recognised. Whether sliders can be worked with a thumb
+without turning the view. A browser that refuses the microphone
+(the tests' browsers always say yes).
+
+**Left for later**, as agreed: showing who is speaking; the same
+controls in the other sites, each of which has its own three
+buttons; whether "Advanced" should stay once the numbers have
+settled (Giles is "less sure").
 
 ## What has and has not been checked
 

@@ -57,18 +57,20 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   had served a site's files by wwwad-core's lines. `docs/DEPLOY.md`
   has the record of it, and of nginx's `proxy_buffering` being turned
   on for the machine the same day.
-- **Voice chat, a first cut** (19 December 2026; `docs/DESIGN.md`,
-  "Voice: a first cut"). `place.json` turns it on with a radius of
-  12 m; `src/62-voice.js` is the page's side; `test/voice.cjs` checks
-  that the pieces join up, in two headless browsers. The two buttons
-  are ugly on purpose, at Giles's word, and the design is put off:
-  **do not tidy them up unasked.** A third button, TUNE SOUND,
-  opens a panel of the numbers being tuned by ear (reverb, stereo,
-  volumes): its values are Giles's, by ear, "a starting point" (20
-  December 2026): change them only to the numbers he gives. Deployed the same day, and tried
-  once by two people, a desktop and an iPhone: heard both ways. It
-  is meant to be lifted out for other sites later, so
-  keep the street out of that file.
+- **Voice chat** (19 and 20 December 2026; `docs/DESIGN.md`, "Voice:
+  a first cut" and "The sound controls"). `place.json` turns it on
+  with a radius of 12 m. `src/62-voice.js` is the voice code, which
+  draws nothing; `src/64-sound.js` is the controls: the loudspeaker
+  switch and its menu, the microphone's switch, the notices, and
+  what a browser remembers. Neither knows anything of the street:
+  they are meant to be lifted out for other sites, so keep it that
+  way. `test/voice.cjs` checks them in two headless browsers. The
+  controls were designed point by point with Giles: change how they
+  behave only at his word. The voice code's numbers (reverb, the far
+  ear) are his, by ear, "a starting point": change them only to
+  numbers he gives. **The microphone is never turned on without a
+  press in this visit.** Deployed on 19 December and tried by two
+  people, a desktop and an iPhone: heard both ways.
 - A gate to the Interstice (the hub: decision 31 in
   `world-wide-wad`'s design note) was built on 18 December 2026, in
   the doorway under the big screen (`docs/DESIGN.md`, "The gate to the

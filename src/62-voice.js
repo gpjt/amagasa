@@ -1,40 +1,46 @@
 // ===========================================================================
-// Voice: hearing the people near you, and being heard by them. A FIRST CUT
-// (19 December 2026), made to be played with and then done properly: the two
-// buttons are ugly on purpose, so that nobody takes them for finished.
+// Voice: hearing the people near you, and being heard by them.
 //
 // The server passes sound between people who are near each other and never
 // opens it (wwwad-core's docs/PROTOCOL.md, "Voice"). Everything else is here:
 // the microphone, deciding when someone is speaking, packing their voice
 // small (Opus), and unpacking and playing everyone else's, each at a volume
-// that falls away with distance.
+// that falls away with distance, from the side its speaker is on, with the
+// place answering (reverb).
 //
-// Nothing is sent from the microphone until the visitor presses SEND, and
-// the browser asks them as well. LISTEN needs no microphone. Both are off
-// when the page loads, every time.
+// Nothing is sent from the microphone until speak(true) is called, and the
+// browser asks the visitor as well. Listening needs no microphone.
 //
-// This file knows nothing of the street: it is given the connection, where
-// people are, and an element to put its buttons in. It is meant to be lifted
-// out for other sites once it has been lived with.
+// This file draws nothing and knows nothing of the street: it is given the
+// connection and where people are. The controls a visitor sees are in
+// 64-sound.js. It is meant to be lifted out for other sites once it has been
+// lived with.
 //
 //   const voice = streetVoice({
 //     client,                               // from wwwadConnect: tells us of voice in 'welcome', and asks for a voice connection
-//     bar,                                  // an element for the buttons; shown only where the place has voice and we are a denizen
 //     me: () => [x, y, z],                  // where the visitor is
 //     where: (id) => [x, y, z] or null,     // where someone else is
 //     facing: () => [x, z],                 // optional: the way the visitor is looking, along the ground (any length). With it, a
 //                                           // voice comes from the side its speaker is on; without it, from the middle
-//     tune: { reverb: 0.25, ... },          // optional: this site's own values for the numbers below (TUNE), by key. This is
+//     tune: { reverb: 0.15, ... },          // optional: this site's own values for the numbers below (TUNE), by key. This is
 //                                           // where a site says how much its place echoes
-//     extras: [{ key, label, min, max, step, value, set(v) }],       // optional: controls of the site's own to put in the same
-//                                           // panel (its own sound's volume, say); set is called with each new value
+//     changed: (what) => {},                // optional: told when `available`, `listening` or `sending` has changed; what is
+//                                           // 'dropped' when the microphone was let go because the visitor stopped being a denizen
+//     notice: (text) => {},                 // optional: something the visitor should be told (a browser that cannot do it)
 //   });
+//   voice.available                         // true while the visitor is a denizen and the place has voice
+//   voice.listen(on), voice.listening       // hear the people nearby, or not. Call it from a press or a key: a browser will not
+//                                           // start sound before one
+//   voice.speak(on), voice.sending          // open the microphone, or let it go. A promise: it fails with an Error whose message
+//                                           // can be shown when the microphone cannot be had
+//   voice.beingSent                         // true while the visitor is speaking and it is going out
+//   voice.wake()                            // call at a press or a key while listening: a browser may hold sound back until one
+//   voice.TUNE, voice.tune, voice.setTune(key, value)       // the numbers that can be tuned, what they are now, and setting one
 //   voice.stats()                           // counts, for a test or for someone looking into a fault
-//   voice.tune, voice.setTune(key, value)   // the numbers being tuned, and a way to set one
 // ===========================================================================
 
 function streetVoice(o) {
-  const client = o.client, bar = o.bar;
+  const client = o.client;
   const STEP = 0.02;                                       // seconds of sound in one message: an Opus frame of 20 ms
   const FORMAT = 1;                                        // Opus, 48 kHz, one channel, 20 ms a frame: the only format there is so far
   // Playing. Sound is played a little behind its arrival, so that messages which come unevenly still play evenly. Measured on a
@@ -50,29 +56,33 @@ function streetVoice(o) {
   // middle, since two people standing on one spot have no side; by SIDE_BY it is fully to its side.
   const SIDE_FROM = 0.4, SIDE_BY = 1.6;
 
-  // --- the numbers being tuned by ear ----------------------------------------------------------------------------------
-  // Each has a control in a panel under the buttons (TUNE SOUND), so that they can be played with on a real device and the
-  // ones that sound right read off and written in here, or in a site's own `tune`. A browser remembers what was set in it.
-  // The far ear's numbers are Giles's, by ear on headphones (20 December 2026), "a starting point"; the reverb's here are
-  // guesses, for a site that gives none of its own.
+  // --- the numbers that can be tuned ----------------------------------------------------------------------------------
+  // Each can be given by the site (`tune`) and changed by a visitor in the sound menu (64-sound.js), which remembers what
+  // they changed. The far ear's numbers are Giles's, by ear on headphones (20 December 2026), "a starting point"; the
+  // reverb's here are guesses, for a site that gives none of its own.
   const TUNE = [
-    { key: 'voice', label: 'VOICE VOLUME', min: 0, max: 2, step: 0.05, value: 1 },                        // every voice, times this
-    { key: 'farEar', label: 'FAR EAR VOLUME', min: 0, max: 1, step: 0.05, value: 0.3 },                   // the far ear's share of someone square to one side: 1 is no stereo, 0 is all in one ear
-    { key: 'farDelay', label: 'FAR EAR DELAY', value: true },                                            // the far ear also hears them a moment later, as ears do
-    { key: 'farDelayMs', label: 'FAR EAR DELAY, MS', min: 0.1, max: 1.5, step: 0.1, value: 1 },         // how much later, for someone square to one side
+    { key: 'volume', label: 'Voice volume', min: 0, max: 2, step: 0.05, value: 1 },                       // every voice, times this
+    { key: 'farEar', label: 'Far ear volume', min: 0, max: 1, step: 0.05, value: 0.3 },                   // the far ear's share of someone square to one side: 1 is no stereo, 0 is all in one ear
+    { key: 'farDelay', label: 'Far ear delay', value: true },                                             // the far ear also hears them a moment later, as ears do
+    { key: 'farDelayMs', label: 'Far ear delay, ms', min: 0.1, max: 1.5, step: 0.1, value: 1 },           // how much later, for someone square to one side
     // Reverb: the place answering a voice. Made in the page, from noise that dies away (no recording of a real room).
-    { key: 'reverb', label: 'REVERB AMOUNT', min: 0, max: 1.5, step: 0.05, value: 0.25 },                 // how loud the echo is beside the voice itself; 0 is none, and costs nothing
-    { key: 'reverbSeconds', label: 'REVERB LENGTH, SECONDS', min: 0.2, max: 5, step: 0.1, value: 1.2 },   // how long it takes to die away
-    { key: 'reverbBright', label: 'REVERB BRIGHTNESS, HZ', min: 500, max: 12000, step: 100, value: 4000 },       // what is above this is dulled: stone is bright, cloth and rain are not
-    { key: 'reverbDelayMs', label: 'REVERB STARTS AFTER, MS', min: 0, max: 100, step: 5, value: 20 },     // a gap before the echo begins, which keeps words clear
+    { key: 'reverb', label: 'Reverb amount', min: 0, max: 1.5, step: 0.05, value: 0.25 },                 // how loud the echo is beside the voice itself; 0 is none, and costs nothing
+    { key: 'reverbSeconds', label: 'Reverb length, seconds', min: 0.2, max: 5, step: 0.1, value: 1.2 },   // how long it takes to die away
+    { key: 'reverbBright', label: 'Reverb brightness, Hz', min: 500, max: 12000, step: 100, value: 4000 },       // what is above this is dulled: stone is bright, cloth and rain are not
+    { key: 'reverbDelayMs', label: 'Reverb starts after, ms', min: 0, max: 100, step: 5, value: 20 },     // a gap before the echo begins, which keeps words clear
     // Far-off voices are more echo and less voice, as in a real place: the echo fades with distance more slowly than the voice,
     // and both are gone at the edge of earshot. 1 is "as the voice does"; lower carries the echo further.
-    { key: 'reverbFar', label: 'REVERB FADES WITH DISTANCE (1 = AS VOICE, LESS = CARRIES)', min: 0.2, max: 1, step: 0.05, value: 0.5 },
-  ].concat(o.extras || []);
-  const tune = {}, STORED = 'wwwad.voice.tune';
+    { key: 'reverbFar', label: 'Reverb fades with distance (1 as the voice, less carries)', min: 0.2, max: 1, step: 0.05, value: 0.5 },
+  ];
+  const tune = {};
   const fits = (def, value) => (typeof def.value === 'boolean' ? typeof value === 'boolean' : typeof value === 'number' && isFinite(value) && value >= def.min && value <= def.max);
   for (const def of TUNE) { if (o.tune && fits(def, o.tune[def.key])) def.value = o.tune[def.key]; tune[def.key] = def.value; }
-  try { const kept = JSON.parse(localStorage.getItem(STORED) || '{}'); for (const def of TUNE) if (kept && fits(def, kept[def.key])) tune[def.key] = kept[def.key]; } catch (err) { /* nothing kept, or not allowed to look */ }
+  function setTune(key, value) {
+    const def = TUNE.find((d) => d.key === key);
+    if (!def || !fits(def, value)) return false;
+    tune[key] = value; retune();
+    return true;
+  }
   // Sending. The gate decides whether the visitor is speaking, from how loud each 20 ms is against the room's own noise, which it
   // follows: a phone turns a quiet room up a long way, so no fixed level would do (measured, the same note).
   const GATE_ABOVE = 3.2;                                  // speaking is this many times the room's level (10 dB)
@@ -81,59 +91,19 @@ function streetVoice(o) {
   const GATE_BEFORE = 3;                                   // messages from just before the first loud one that are sent too, so the start is not cut
 
   let settings = null;                                     // the place's voice settings while we are a denizen where there is voice, else null
-  let listening = false, sending = false;                  // what the visitor has asked for with the two buttons
+  let listening = false, sending = false;                  // what has been asked for: to hear, and to be heard
   let socket = null, asked = false, retryTimer = null, retries = 0;
   let ctx = null, out = null, meter = null, ears = null;   // one AudioContext for voice, apart from the street's own sound
   let reverb = null;                                       // { into, wait, room, tone, wet, seconds, joined }: one echo, shared by every voice
   let mic = null;                                          // { stream, source, node, silent, encoder } while the microphone is open
-  let said = '';                                           // the last thing worth telling the visitor, in the bar
   const speakers = new Map();                              // id -> what is needed to play one person's voice
   const count = { sent: 0, sentBytes: 0, heldBack: 0, received: 0, played: 0, dry: 0, thrownAway: 0, opened: 0 };
 
-  // --- the buttons ------------------------------------------------------------------------------------------
-  const make = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text) el.textContent = text; if (tag === 'button') el.type = 'button'; return el; };
-  const sendBtn = make('button', 'voice-send'), listenBtn = make('button', 'voice-listen'), tuneBtn = make('button', 'voice-tune'), line = make('span', 'voice-line');
-  // The panel: a control for each of the numbers, then all of them as text, to copy out and hand to whoever writes them in.
-  const panel = make('div', 'voice-panel'), numbers = make('textarea', 'voice-numbers'), controls = new Map();
-  panel.hidden = true; numbers.readOnly = true; numbers.rows = 4;
-  for (const def of TUNE) {
-    const row = make('label', 'voice-row'), value = make('b'), input = make('input'), check = typeof def.value === 'boolean';
-    if (check) input.type = 'checkbox'; else { input.type = 'range'; input.min = def.min; input.max = def.max; input.step = def.step; }
-    input.dataset.key = def.key;
-    input.addEventListener('input', () => setTune(def.key, check ? input.checked : Number(input.value)));
-    input.addEventListener('change', () => input.blur());       // or the arrow keys, which walk, would go on moving it
-    row.append(make('span', '', def.label + ': '), value, input); panel.append(row); controls.set(def.key, { input, value, check });
-  }
-  const copyBtn = make('button', 'voice-copy', 'COPY THESE NUMBERS'), resetBtn = make('button', 'voice-reset', 'PUT THEM ALL BACK');
-  copyBtn.onclick = () => { numbers.select(); try { navigator.clipboard.writeText(numbers.value).then(() => say('copied'), () => say('could not copy: select the text and copy it')); } catch (err) { say('could not copy: select the text and copy it'); } };
-  resetBtn.onclick = () => { for (const def of TUNE) setTune(def.key, def.value); };
-  tuneBtn.onclick = () => { panel.hidden = !panel.hidden; show(); };
-  panel.append(numbers, copyBtn, resetBtn);
-  bar.append(sendBtn, listenBtn, tuneBtn, line, panel); bar.hidden = true;
-  function showNumbers() {
-    for (const [key, c] of controls) { if (c.check) c.input.checked = tune[key]; else c.input.value = tune[key]; c.value.textContent = c.check ? (tune[key] ? 'ON' : 'OFF') : String(tune[key]); }
-    numbers.value = JSON.stringify(tune);
-  }
-  function setTune(key, value) {
-    const def = TUNE.find((d) => d.key === key);
-    if (!def || !fits(def, value)) return false;
-    tune[key] = value;
-    try { localStorage.setItem(STORED, JSON.stringify(tune)); } catch (err) { /* not allowed to keep it: it holds until the page is closed */ }
-    if (def.set) def.set(value);
-    retune(); showNumbers();
-    return true;
-  }
-  function show() {
-    bar.hidden = !settings;
-    sendBtn.textContent = 'SEND MIC VOICE CHAT: ' + (sending ? 'ON' : 'OFF'); sendBtn.setAttribute('aria-pressed', String(sending));
-    listenBtn.textContent = 'LISTEN TO VOICE CHAT: ' + (listening ? 'ON' : 'OFF'); listenBtn.setAttribute('aria-pressed', String(listening));
-    tuneBtn.textContent = 'TUNE SOUND: ' + (panel.hidden ? 'SHOW' : 'HIDE'); tuneBtn.setAttribute('aria-pressed', String(!panel.hidden));
-    line.textContent = said;                                // textContent: some of this comes from the browser's own error messages
-  }
-  function say(text) { said = String(text).toUpperCase(); show(); }
+  const changed = (what) => { if (o.changed) o.changed(what); };
+  const say = (text) => { if (o.notice) o.notice(text); };
 
   // --- the voice connection ---------------------------------------------------------------------------------
-  // It is wanted while either button is on. The server gives an address to open, good once: when the connection drops we ask again.
+  // It is wanted while the visitor is listening or speaking. The server gives an address to open, good once: when the connection drops we ask again.
   const wanted = () => !!settings && (listening || sending);
   function connect() {
     clearTimeout(retryTimer);
@@ -146,7 +116,7 @@ function streetVoice(o) {
     if (!wanted() || socket) return;
     let s; try { s = new WebSocket(url); } catch (err) { later(); return; }
     s.binaryType = 'arraybuffer'; socket = s;
-    s.onopen = () => { if (s === socket) { retries = 0; count.opened++; say(''); } };
+    s.onopen = () => { if (s === socket) { retries = 0; count.opened++; } };
     s.onmessage = (event) => { if (s === socket && event.data instanceof ArrayBuffer) arrived(event.data); };
     s.onclose = () => { if (s === socket) { socket = null; later(); } };
     s.onerror = () => {};                                  // a close always follows
@@ -163,14 +133,14 @@ function streetVoice(o) {
     if (s) { s.onopen = s.onmessage = s.onclose = s.onerror = null; try { s.close(); } catch (err) { /* already closed */ } }
     forgetSpeakers();
   }
-  const settle = () => { if (wanted()) connect(); else disconnect(); show(); };
+  const settle = (what) => { if (wanted()) connect(); else disconnect(); changed(what); };
 
-  client.on('welcome', ({ voice }) => { settings = voice || null; if (!settings) allOff(); else settle(); });
-  // The buttons are shown only to a denizen. The moment someone stops being one (they left, or the server went away, if only to
-  // restart) both are turned off and the microphone is let go: they would have no button to do it with, and nobody should find
-  // their microphone open again later without having asked. Coming back, they press again.
-  client.on('status', ({ state }) => { if (state !== 'present') { settings = null; allOff(); } });
-  function allOff() { listening = false; stopSending(); }      // stopSending lets go of the microphone and, with neither button on, of the connection
+  client.on('welcome', ({ voice }) => { settings = voice || null; if (!settings) dropped(); else settle(); });
+  // The moment someone stops being a denizen (they left, or the server went away, if only to restart) the microphone is let
+  // go: nobody should find their microphone open again later without having asked. Coming back, they ask again. Listening
+  // is only a wish, and takes up again by itself when they are a denizen once more.
+  client.on('status', ({ state }) => { if (state !== 'present') { settings = null; dropped(); } });
+  function dropped() { const was = sending; stopSending(was ? 'dropped' : undefined); }
   client.on('voice', ({ url }) => opened(url));
   client.on('leave', (person) => forgetSpeaker(person.id));
 
@@ -198,7 +168,7 @@ function streetVoice(o) {
   function retune() {
     if (!ctx) return;
     const now = ctx.currentTime;
-    out.gain.setTargetAtTime(tune.voice, now, 0.03);
+    out.gain.setTargetAtTime(tune.volume, now, 0.03);
     reverb.wet.gain.setTargetAtTime(tune.reverb, now, 0.03); reverb.tone.frequency.setTargetAtTime(tune.reverbBright, now, 0.03); reverb.wait.delayTime.setTargetAtTime(tune.reverbDelayMs / 1000, now, 0.03);
     if (reverb.seconds !== tune.reverbSeconds) {             // a room of another length is another room
       if (reverb.room) { reverb.wait.disconnect(); reverb.room.disconnect(); }
@@ -242,7 +212,7 @@ function streetVoice(o) {
       try {
         s.decoder = new AudioDecoder({ output: (sound) => play(s, sound), error: () => forgetSpeaker(id) });
         s.decoder.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 1 });
-      } catch (err) { say('this browser cannot play voice chat'); return; }
+      } catch (err) { say('This browser cannot play voice chat.'); return; }
       speakers.set(id, s);
     }
     // The count goes round after 65,535. Unwound here into one that only rises, so a pause can be told from the next message.
@@ -321,8 +291,8 @@ registerProcessor('street-voice-chop', Chop);`;
   let chopReady = null;
 
   async function openMicrophone() {
-    if (!('AudioEncoder' in window) || !window.AudioWorkletNode) throw new Error('this browser cannot send voice chat');
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('this page cannot ask for a microphone');
+    if (!('AudioEncoder' in window) || !window.AudioWorkletNode) throw new Error('This browser cannot send voice chat.');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('This page cannot ask for a microphone.');
     const context = audio();
     // The browser's own echo cancelling, noise suppression and levelling, all on: measured, with them a page's own sound does not
     // come back through the microphone.
@@ -332,12 +302,12 @@ registerProcessor('street-voice-chop', Chop);`;
     const plain = { codec: 'opus', sampleRate: context.sampleRate, numberOfChannels: 1, bitrate: 24000 };
     let use = null;
     for (const each of [config, plain]) { try { if ((await AudioEncoder.isConfigSupported(each)).supported) { use = each; break; } } catch (err) { /* try the next */ } }
-    if (!use) { stream.getTracks().forEach((t) => t.stop()); throw new Error('this browser cannot pack voice as opus'); }
+    if (!use) { stream.getTracks().forEach((t) => t.stop()); throw new Error('This browser cannot send voice chat.'); }
     chopReady = chopReady || context.audioWorklet.addModule(URL.createObjectURL(new Blob([CHOP], { type: 'text/javascript' })));
     await chopReady;
 
     const m = { stream, step: 0, openUntil: -1, held: [], room: 0.01 };
-    m.encoder = new AudioEncoder({ output: (chunk) => packed(m, chunk), error: (err) => { say('the voice encoder failed: ' + err.message); stopSending(); } });
+    m.encoder = new AudioEncoder({ output: (chunk) => packed(m, chunk), error: (err) => { say('The microphone was turned off: the browser could not pack your voice (' + err.message + ').'); stopSending('dropped'); } });
     m.encoder.configure(use);
     m.source = context.createMediaStreamSource(stream);
     m.node = new AudioWorkletNode(context, 'street-voice-chop', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit', processorOptions: { size } });
@@ -377,7 +347,7 @@ registerProcessor('street-voice-chop', Chop);`;
     if (!socket || socket.readyState !== 1 || !settings || packet.length > settings.messageBytes) return;
     socket.send(packet); count.sent++; count.sentBytes += packet.length;
   }
-  function stopSending() {
+  function stopSending(what) {
     const m = mic; mic = null; sending = false;
     if (m) {
       m.node.port.onmessage = null;
@@ -385,33 +355,44 @@ registerProcessor('street-voice-chop', Chop);`;
       try { m.encoder.close(); } catch (err) { /* closed already */ }
       m.stream.getTracks().forEach((t) => t.stop());        // lets go of the microphone: the browser's own sign that it is in use goes out
     }
+    settle(what);
+  }
+
+  // Open the microphone, or let it go. Opening makes the browser ask the visitor, the first time at least.
+  let opening = null;
+  function speak(on) {
+    if (!on) { stopSending(); return Promise.resolve(); }
+    if (sending) return Promise.resolve();
+    if (!settings) return Promise.reject(new Error('There is no voice chat here.'));
+    if (!opening) opening = openMicrophone().then((m) => {
+      opening = null;
+      if (!settings) { m.stream.getTracks().forEach((t) => t.stop()); throw new Error('The connection was lost.'); }       // they stopped being a denizen while the browser was asking
+      mic = m; sending = true; settle();
+    }, (err) => {
+      opening = null;
+      const refused = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
+      throw new Error(refused ? 'The browser would not allow the microphone. Check what this site is permitted, in the browser and on the device.' : err && err.name === 'Error' ? err.message : 'The microphone could not be opened (' + (err && (err.name + ': ' + err.message)) + ').');
+    });
+    return opening;
+  }
+  function listen(on) {
+    on = !!on;
+    if (on === listening) return;
+    listening = on;
+    if (listening) { audio(); if (!('AudioDecoder' in window)) say('This browser cannot play voice chat.'); } else forgetSpeakers();
     settle();
   }
 
-  sendBtn.onclick = async () => {
-    if (sending || sendBtn.disabled) { stopSending(); return; }
-    sendBtn.disabled = true; say('asking the browser for the microphone');
-    try { const m = await openMicrophone(); mic = m; sending = true; say(''); }
-    catch (err) { say('no microphone: ' + (err && (err.name === 'Error' ? err.message : err.name + ', ' + err.message))); }
-    sendBtn.disabled = false; settle();
-  };
-  listenBtn.onclick = () => {
-    listening = !listening;
-    if (listening) audio(); else forgetSpeakers();
-    if (listening && !('AudioDecoder' in window)) say('this browser cannot play voice chat');
-    settle();
-  };
-  for (const def of TUNE) if (def.set) def.set(tune[def.key]);       // what a browser remembered for a site's own controls
-  showNumbers(); show();
-
   return {
-    get listening() { return listening; }, get sending() { return sending; },
-    get tune() { return Object.assign({}, tune); }, setTune,
+    get available() { return !!settings; }, get listening() { return listening; }, get sending() { return sending; }, listen, speak,
+    get beingSent() { return !!mic && mic.step - 1 <= mic.openUntil; },
+    wake() { if (ctx && ctx.state !== 'running') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } },       // at a press or a key, in case the browser held the sound back until one
+    TUNE: TUNE.map((d) => Object.assign({}, d)), get tune() { return Object.assign({}, tune); }, setTune,
     stats() {
       let peak = 0;
       if (meter) { const wave = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(wave); for (const v of wave) peak = Math.max(peak, Math.abs(v)); }
       const loudest = (a) => { const wave = new Float32Array(a.fftSize); let most = 0; a.getFloatTimeDomainData(wave); for (const v of wave) most = Math.max(most, Math.abs(v)); return most; };
-      return Object.assign({ ears: ears ? ears.map(loudest) : null, shown: !bar.hidden, listening, sending, microphone: !!mic && mic.stream.getTracks().some((t) => t.readyState === 'live'), connected: !!socket && socket.readyState === 1, said, peak, context: ctx ? ctx.state : null,
+      return Object.assign({ ears: ears ? ears.map(loudest) : null, available: !!settings, listening, sending, microphone: !!mic && mic.stream.getTracks().some((t) => t.readyState === 'live'), connected: !!socket && socket.readyState === 1, peak, context: ctx ? ctx.state : null,
         gateOpen: !!mic && mic.step - 1 <= mic.openUntil, room: mic ? mic.room : null, loud: mic ? mic.loud : null,
         speakers: [...speakers.values()].map((s) => ({ id: s.id, played: s.played, level: s.level, side: s.side, behind: s.behind })) }, count);
     },

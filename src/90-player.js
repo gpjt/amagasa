@@ -26,7 +26,7 @@ const walker = wwwadWalk({
   stand: (x, z, y) => standAt(x, z, y),                    // for walking: only where the whole body has floor under it
   places: PLACES, offMenu: OFF_MENU,
   elements: { placesBtn: $('placesBtn'), places: $('places'), fsBtn: $('fsBtn'), hint: $('hint'), fade: $('fade'), joy: $('joy'), knob: $('knob') },
-  alsoButtons: [$('soundBtn')],
+  alsoButtons: [$('soundBtn'), $('soundMoreBtn'), $('micBtn')],
   canChat: () => net.present, openChat: () => net.chat.open(),
   onPlace() { standAside(); net.enter(); },                 // step aside from anyone already there, and tell the server
   onMode() { resize(true); },                                   // the overview and the walk have different fields of view
@@ -44,19 +44,23 @@ function standAt(x, z, y) {                              // ground height if the
 // --- sound: rain, made from noise; off until asked for, and duller when there is a roof overhead -----------
 let audio = null;
 let voice = null;                                          // voice chat (62-voice.js), once the page has a connection to ask
+let sound = null;                                          // the buttons and the menu for everything heard, and the microphone (64-sound.js)
 const voiceLooks = new THREE.Vector3();
 // How loud the rain is: less under a roof. Four fifths of what it was until 19 December 2026, when Giles found it "pretty loud",
 // and a voice too low against it. It is the same whether or not anyone is speaking: turning it down under a voice was tried that
-// day and was "very distracting". The voice panel has a control for it while the sound is being tuned (rainVolume).
-let rainVolume = 0.8;
+// day and was "very distracting". The sound menu's slider turns it up and down from there (rainVolume).
+const RAIN = 0.8;
+let rainVolume = RAIN;
 const rainLevel = () => (audio.on ? (audio.covered ? 0.07 : 0.12) * rainVolume : 0);
 function rainTo(seconds) { audio.out.gain.setTargetAtTime(rainLevel(), audio.ctx.currentTime, seconds); }
-function toggleSound() {
-  const btn = $('soundBtn');
+// Play the rain, or stop it. `level` is 1 for the street's own mix (the sound menu's slider, 64-sound.js). It is made the first
+// time it is asked for, which must be at a press or a key: a browser will not start sound before one.
+function rainSound(play, level) {
   if (!audio) {
+    if (!play) return;
     const AC = window.AudioContext || window.webkitAudioContext; let ctx = null;
     try { ctx = AC ? new AC() : null; } catch (err) { ctx = null; }
-    if (!ctx) { btn.hidden = true; return; }
+    if (!ctx) return;
     const n = ctx.sampleRate * 3, buf = ctx.createBuffer(2, n, ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
     const src = ctx.createBufferSource(), hiss = ctx.createBiquadFilter(), roof = ctx.createBiquadFilter(), rumble = ctx.createBiquadFilter(), low = ctx.createGain(), out = ctx.createGain();
@@ -66,11 +70,11 @@ function toggleSound() {
     src.connect(hiss); hiss.connect(roof); roof.connect(out); src.connect(rumble); rumble.connect(low); low.connect(out); out.connect(ctx.destination); src.start();
     audio = { ctx, roof, out, on: false, covered: false };
   }
-  audio.on = !audio.on;
-  if (audio.on && audio.ctx.state !== 'running') { const r = audio.ctx.resume(); if (r && r.catch) r.catch(() => {}); }
+  audio.on = play; rainVolume = RAIN * level;
+  if (play) rainWake();
   rainTo(0.25);
-  btn.textContent = audio.on ? 'Sound on' : 'Sound off'; btn.setAttribute('aria-pressed', String(audio.on));
 }
+function rainWake() { if (audio && audio.on && audio.ctx.state !== 'running') { const r = audio.ctx.resume(); if (r && r.catch) r.catch(() => {}); } }
 function soundFollows() {                                  // under the railway, the arcade roof or the noodle bar's eaves the rain is further away
   if (!audio || !audio.on) return;
   const y = camera.position.y, x = camera.position.x, z = camera.position.z;
@@ -174,16 +178,20 @@ async function main() {
   scene.updateMatrixWorld(true);
   tune.msaa0 = composer ? composer.renderTarget1.samples : 0; tune.mirror0 = mirrorEvery;
   resize(true);
-  $('soundBtn').addEventListener('click', toggleSound); walker.bind(); net.bind();
-  // Voice, where the place has it and the visitor is a denizen: a first cut (62-voice.js). With no server there is no connection to ask, and no voice.
-  if (net.client) voice = streetVoice({ client: net.client, bar: $('voiceBar'), me: () => [P.x, P.gy, P.z],
+  walker.bind(); net.bind();
+  // Voice, where there is a server to ask (62-voice.js). With none there is no voice, and the sound controls work the rain alone.
+  if (net.client) voice = streetVoice({ client: net.client, me: () => [P.x, P.gy, P.z],
     where: (id) => { const v = net.visitors.get(id); return v ? [v.x, v.y, v.z] : null; },
     facing: () => { camera.getWorldDirection(voiceLooks); return [voiceLooks.x, voiceLooks.z]; },       // the way the view looks: what is on the right of the screen is heard on the right
     // How the street answers a voice: a short, dull echo that carries a long way. Giles's numbers, by ear, 20 December 2026: "a
     // starting point", to be tweaked.
     tune: { reverb: 0.15, reverbSeconds: 1.1, reverbBright: 2200, reverbDelayMs: 15, reverbFar: 0.25 },
-    // The street's own control in the voice panel: how loud the rain is, as a percentage of what it was before 19 December 2026.
-    extras: [{ key: 'street', label: 'STREET SOUND (RAIN) VOLUME, % OF THE ORIGINAL', min: 0, max: 150, step: 5, value: 80, set: (v) => { rainVolume = v / 100; if (audio) rainTo(0.1); } }] });
+    changed: (what) => { if (sound) sound.voiceChanged(what); }, notice: (text) => { if (sound) sound.note(text); } });
+  const closePlaces = () => { $('places').hidden = true; $('placesBtn').setAttribute('aria-expanded', 'false'); };
+  sound = streetSound({ elements: { soundBtn: $('soundBtn'), moreBtn: $('soundMoreBtn'), micBtn: $('micBtn'), menu: $('soundMenu'), note: $('soundNote') },
+    voice, background: rainSound, backgroundLabel: 'Rain', wake: () => { rainWake(); if (voice) voice.wake(); },
+    closeOthers: closePlaces, refocus: () => $('view').focus({ preventScroll: true }) });
+  $('placesBtn').addEventListener('click', () => sound.closeMenu());
   const arrival = wwwadArrival();                           // did the link that brought them here say where to appear, or who they are?
   walker.startPlace = Math.max(0, PLACES.findIndex((p) => wwwadSlug(p[0]) === arrival.arrive));
   net.arrive(arrival);
@@ -222,7 +230,7 @@ function installDebug() {                                  // hooks for the head
       out.push({ to: pts[i], at: [+P.x.toFixed(2), +P.z.toFixed(2), +P.gy.toFixed(2)], ok: Math.hypot(pts[i][0] - P.x, pts[i][1] - P.z) < 0.3 }); } return out; },
     stats: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, colliders: colliders.length, floors: floors.length, lamps: lamps.length, programs: renderer.info.programs.length, post: !!composer, msaa: composer ? composer.renderTarget1.samples : -1, jp: HAS_JP }),
     instances: () => scene.children.filter((o) => o.isInstancedMesh).map((o) => { const out = [], m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < Math.min(o.count, 6); i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); out.push(v.toArray().map((x) => +x.toFixed(1))); } return { n: o.count, tris: o.geometry.index.count / 3, first: out }; }),
-    PLACES, net, get voice() { return voice; },
+    PLACES, net, get voice() { return voice; }, get sound() { return sound; }, rain: () => (audio ? { on: audio.on, volume: rainVolume } : null),
     right() { camera.updateMatrixWorld(); const e = camera.matrixWorld.elements; return [e[0], e[2]]; },       // the way the right-hand side of the view points, along the ground
     visitors: () => [...net.visitors.values()].map((v) => ({ id: v.id, name: v.name, colour: v.colour, at: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)], target: v.person.p, shown: v.el.style.display !== 'none' })),
     tune, giveUp, setRatio, P, keys, portalLeaving: () => portalWays.leaving, THREE, scene, camera, renderer, standAt, floorAt, get composer() { return composer; }, get bloom() { return bloomPass; }, get ground() { return ground; },

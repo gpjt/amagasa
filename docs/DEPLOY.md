@@ -262,17 +262,17 @@ It should read `voice is on: heard within 12 m, at most 4 voices to a
 listener`. Then, in two browsers signed in as two people, standing
 near each other, both joined in:
 
-1. Each has a yellow bar at the top with SEND MIC VOICE CHAT and
-   LISTEN TO VOICE CHAT, both OFF.
-2. In one press LISTEN, in the other press SEND and say yes when the
-   browser asks for the microphone. Speak: the first should hear it.
+1. Each has a microphone at the top, with a line through it, beside
+   the loudspeaker.
+2. In both, press the loudspeaker. In one, press the microphone and
+   say yes when the browser asks. Speak: the other should hear it.
    Use headphones on at least one if they are in the same room.
 3. Walk one of them away: the voice should fade, and be gone by
    twelve metres.
 
-**If LISTEN or SEND says ON and nothing is heard**, open the
+**If the sound and a microphone are on and nothing is heard**, open the
 browser's developer tools on the listening page, on its Network tab,
-filtered to WebSockets (`WS`), and press LISTEN off and on. There
+filtered to WebSockets (`WS`), and press the loudspeaker off and on. There
 should be a second connection, to `/voice?ticket=...`, that stays
 open. If it fails or closes at once, the trouble is between the
 browser and the site's server, and `/voice` not being passed on as a
