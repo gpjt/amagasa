@@ -133,7 +133,7 @@ function microphoneFile() {
   let facingHer = [0, 0];
   for (let i = 0; i < 80 && Math.max(...facingHer) < 0.03; i++) { facingHer = (await stats(ben)).ears; if (Math.max(...facingHer) < 0.03) await ben.waitForTimeout(100); }
   check('with her straight ahead or straight behind, it is the same in both ears', Math.abs(facingHer[0] - facingHer[1]) < Math.max(...facingHer) * 0.2, facingHer);
-  await ben.evaluate(() => __dbg.voice.setTune('reverb', 0.25));
+  await ben.evaluate(() => __dbg.voice.setTune('reverb', 0.15));
 
   console.log('--- tuning by ear');
   // The panel of numbers. A control is moved as a visitor would move it: its value changed and the page told.
@@ -176,10 +176,10 @@ function microphoneFile() {
   let oneEar = [0, 0];
   for (let i = 0; i < 80 && Math.max(...oneEar) < 0.03; i++) { oneEar = (await stats(ben)).ears; if (Math.max(...oneEar) < 0.03) await ben.waitForTimeout(100); }
   check('FAR EAR VOLUME at nothing: side-on to her, she is all in one ear', Math.min(...oneEar) < Math.max(...oneEar) * 0.05, oneEar);
-  await control(ben, 'farEar', 1); await control(ben, 'farDelay', true); await ben.waitForTimeout(800);
+  await control(ben, 'farEar', 1); await control(ben, 'farDelay', false); await ben.waitForTimeout(800);
   let level = [0, 0];
   for (let i = 0; i < 80 && Math.max(...level) < 0.03; i++) { level = (await stats(ben)).ears; if (Math.max(...level) < 0.03) await ben.waitForTimeout(100); }
-  check('at full, with the far ear\'s delay on: as loud in both, and still playing', Math.min(...level) > Math.max(...level) * 0.7, level);
+  check('at full, with the far ear\'s delay off: as loud in both, and still playing', Math.min(...level) > Math.max(...level) * 0.7, level);
   await control(ben, 'voice', 0); await ben.waitForTimeout(800);
   const before = (await stats(ben)).played; let hush = 0;
   for (let i = 0; i < 60 && (await stats(ben)).played < before + 30; i++) { hush = Math.max(hush, (await stats(ben)).peak); await ben.waitForTimeout(100); }
@@ -187,10 +187,10 @@ function microphoneFile() {
   await control(ben, 'street', 50);
   p = await panel(ben);
   const kept = await ben.evaluate(() => JSON.parse(localStorage.getItem('wwwad.voice.tune')));
-  check('the numbers as text follow the controls, and the browser keeps them', JSON.parse(p.numbers).voice === 0 && JSON.parse(p.numbers).farDelay === true && JSON.parse(p.numbers).street === 50 && kept.street === 50 && kept.farEar === 1, [p.numbers, kept]);
+  check('the numbers as text follow the controls, and the browser keeps them', JSON.parse(p.numbers).voice === 0 && JSON.parse(p.numbers).farDelay === false && JSON.parse(p.numbers).street === 50 && kept.street === 50 && kept.farEar === 1, [p.numbers, kept]);
   await ben.tap('#voiceBar .voice-reset');
   p = await panel(ben);
-  check('PUT THEM ALL BACK puts them all back', (() => { const n = JSON.parse(p.numbers); return n.voice === 1 && n.farEar === 0.3 && n.farDelay === false && n.reverb === 0.25 && n.reverbSeconds === 1.2 && n.street === 80; })(), p.numbers);
+  check('PUT THEM ALL BACK puts them all back', (() => { const n = JSON.parse(p.numbers); return n.voice === 1 && n.farEar === 0.3 && n.farDelay === true && n.farDelayMs === 1 && n.reverb === 0.15 && n.reverbSeconds === 1.1 && n.reverbBright === 2200 && n.reverbDelayMs === 15 && n.reverbFar === 0.25 && n.street === 80; })(), p.numbers);
   await ben.tap('#voiceBar .voice-tune');
   await ben.evaluate((at) => __dbg.view({ walk: at, yaw: 0 }), AT.front);
 

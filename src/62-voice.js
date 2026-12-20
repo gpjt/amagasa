@@ -53,12 +53,13 @@ function streetVoice(o) {
   // --- the numbers being tuned by ear ----------------------------------------------------------------------------------
   // Each has a control in a panel under the buttons (TUNE SOUND), so that they can be played with on a real device and the
   // ones that sound right read off and written in here, or in a site's own `tune`. A browser remembers what was set in it.
-  // The values here are guesses (19 December 2026).
+  // The far ear's numbers are Giles's, by ear on headphones (20 December 2026), "a starting point"; the reverb's here are
+  // guesses, for a site that gives none of its own.
   const TUNE = [
     { key: 'voice', label: 'VOICE VOLUME', min: 0, max: 2, step: 0.05, value: 1 },                        // every voice, times this
     { key: 'farEar', label: 'FAR EAR VOLUME', min: 0, max: 1, step: 0.05, value: 0.3 },                   // the far ear's share of someone square to one side: 1 is no stereo, 0 is all in one ear
-    { key: 'farDelay', label: 'FAR EAR DELAY', value: false },                                            // the far ear also hears them a moment later, as ears do
-    { key: 'farDelayMs', label: 'FAR EAR DELAY, MS', min: 0.1, max: 1.5, step: 0.1, value: 0.7 },         // how much later, for someone square to one side
+    { key: 'farDelay', label: 'FAR EAR DELAY', value: true },                                            // the far ear also hears them a moment later, as ears do
+    { key: 'farDelayMs', label: 'FAR EAR DELAY, MS', min: 0.1, max: 1.5, step: 0.1, value: 1 },         // how much later, for someone square to one side
     // Reverb: the place answering a voice. Made in the page, from noise that dies away (no recording of a real room).
     { key: 'reverb', label: 'REVERB AMOUNT', min: 0, max: 1.5, step: 0.05, value: 0.25 },                 // how loud the echo is beside the voice itself; 0 is none, and costs nothing
     { key: 'reverbSeconds', label: 'REVERB LENGTH, SECONDS', min: 0.2, max: 5, step: 0.1, value: 1.2 },   // how long it takes to die away

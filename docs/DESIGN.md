@@ -456,9 +456,15 @@ else of the street):
   starts and how it fades with distance, and the street's own
   control, the rain's volume. Under them all the numbers are given
   as text, with a button to copy them and one to put them all back.
-  A browser remembers what was set in it. **Every value in it is a
-  guess until he reports**; what he settles on is to be written
-  into the code as the values everyone gets. Whether the panel then
+  A browser remembers what was set in it. **The values everyone
+  gets are Giles's, by ear on 20 December 2026, "a starting
+  point"**: he found it hard to judge while both talking and
+  listening, and means to tweak them. Reverb: amount 0.15, length
+  1.1 s, brightness 2,200 Hz, starting after 15 ms, fading with
+  distance at 0.25 (so it carries a long way); these are the
+  street's own, in `90-player.js`. The far ear: volume 0.3, and the
+  delay on, at 1 ms; these are in the voice code, for any site.
+  Voice volume 1 and the rain at 80% stay as they were. Whether the panel then
   goes, or stays as "advanced sound options", is not decided: he is
   "less sure of that".
 - **The street's own sound** (the rain, behind "Sound off") is a

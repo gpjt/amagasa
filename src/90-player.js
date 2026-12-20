@@ -179,6 +179,9 @@ async function main() {
   if (net.client) voice = streetVoice({ client: net.client, bar: $('voiceBar'), me: () => [P.x, P.gy, P.z],
     where: (id) => { const v = net.visitors.get(id); return v ? [v.x, v.y, v.z] : null; },
     facing: () => { camera.getWorldDirection(voiceLooks); return [voiceLooks.x, voiceLooks.z]; },       // the way the view looks: what is on the right of the screen is heard on the right
+    // How the street answers a voice: a short, dull echo that carries a long way. Giles's numbers, by ear, 20 December 2026: "a
+    // starting point", to be tweaked.
+    tune: { reverb: 0.15, reverbSeconds: 1.1, reverbBright: 2200, reverbDelayMs: 15, reverbFar: 0.25 },
     // The street's own control in the voice panel: how loud the rain is, as a percentage of what it was before 19 December 2026.
     extras: [{ key: 'street', label: 'STREET SOUND (RAIN) VOLUME, % OF THE ORIGINAL', min: 0, max: 150, step: 5, value: 80, set: (v) => { rainVolume = v / 100; if (audio) rainTo(0.1); } }] });
   const arrival = wwwadArrival();                           // did the link that brought them here say where to appear, or who they are?

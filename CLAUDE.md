@@ -64,8 +64,8 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   are ugly on purpose, at Giles's word, and the design is put off:
   **do not tidy them up unasked.** A third button, TUNE SOUND,
   opens a panel of the numbers being tuned by ear (reverb, stereo,
-  volumes): its values are guesses until Giles reports the ones he
-  likes, which then go into the code. Deployed the same day, and tried
+  volumes): its values are Giles's, by ear, "a starting point" (20
+  December 2026): change them only to the numbers he gives. Deployed the same day, and tried
   once by two people, a desktop and an iPhone: heard both ways. It
   is meant to be lifted out for other sites later, so
   keep the street out of that file.
