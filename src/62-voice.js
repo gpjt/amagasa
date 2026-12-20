@@ -24,8 +24,13 @@
 //     where: (id) => [x, y, z] or null,     // where someone else is
 //     facing: () => [x, z],                 // optional: the way the visitor is looking, along the ground (any length). With it, a
 //                                           // voice comes from the side its speaker is on; without it, from the middle
+//     tune: { reverb: 0.25, ... },          // optional: this site's own values for the numbers below (TUNE), by key. This is
+//                                           // where a site says how much its place echoes
+//     extras: [{ key, label, min, max, step, value, set(v) }],       // optional: controls of the site's own to put in the same
+//                                           // panel (its own sound's volume, say); set is called with each new value
 //   });
 //   voice.stats()                           // counts, for a test or for someone looking into a fault
+//   voice.tune, voice.setTune(key, value)   // the numbers being tuned, and a way to set one
 // ===========================================================================
 
 function streetVoice(o) {
@@ -39,12 +44,34 @@ function streetVoice(o) {
   const PILE = 0.25;                                       // sound queued more than this far past its place arrived in a pile after a stall, and is thrown away
   const PAUSE_STEPS = 10;                                  // a silence this long (200 ms) or longer starts a new stretch of speech
   const FULL_WITHIN = 1.5;                                 // metres: nearer than this a voice is at full volume; from here it falls away to nothing at the place's radius
-  // Which side a voice comes from. Someone straight to the right is at full volume in the right ear and FAR_EAR of it in the
-  // left: never all in one ear, which is unpleasant in headphones and silent in one loudspeaker. Someone straight ahead, or
-  // straight behind, is the same in both: ahead cannot be told from behind. Nobody is made louder by it, only the far ear
-  // quieter. Nearer than SIDE_FROM a voice is in the middle, since two people standing on one spot have no side; by SIDE_BY it
-  // is fully to its side. All three are guesses (19 December 2026), to be judged by ear.
-  const FAR_EAR = 0.3, SIDE_FROM = 0.4, SIDE_BY = 1.6;
+  // Which side a voice comes from. Someone straight to the right is at full volume in the right ear and less in the left (the
+  // far ear's share is one of the numbers below). Someone straight ahead, or straight behind, is the same in both: ahead
+  // cannot be told from behind. Nobody is made louder by it, only the far ear quieter. Nearer than SIDE_FROM a voice is in the
+  // middle, since two people standing on one spot have no side; by SIDE_BY it is fully to its side.
+  const SIDE_FROM = 0.4, SIDE_BY = 1.6;
+
+  // --- the numbers being tuned by ear ----------------------------------------------------------------------------------
+  // Each has a control in a panel under the buttons (TUNE SOUND), so that they can be played with on a real device and the
+  // ones that sound right read off and written in here, or in a site's own `tune`. A browser remembers what was set in it.
+  // The values here are guesses (19 December 2026).
+  const TUNE = [
+    { key: 'voice', label: 'VOICE VOLUME', min: 0, max: 2, step: 0.05, value: 1 },                        // every voice, times this
+    { key: 'farEar', label: 'FAR EAR VOLUME', min: 0, max: 1, step: 0.05, value: 0.3 },                   // the far ear's share of someone square to one side: 1 is no stereo, 0 is all in one ear
+    { key: 'farDelay', label: 'FAR EAR DELAY', value: false },                                            // the far ear also hears them a moment later, as ears do
+    { key: 'farDelayMs', label: 'FAR EAR DELAY, MS', min: 0.1, max: 1.5, step: 0.1, value: 0.7 },         // how much later, for someone square to one side
+    // Reverb: the place answering a voice. Made in the page, from noise that dies away (no recording of a real room).
+    { key: 'reverb', label: 'REVERB AMOUNT', min: 0, max: 1.5, step: 0.05, value: 0.25 },                 // how loud the echo is beside the voice itself; 0 is none, and costs nothing
+    { key: 'reverbSeconds', label: 'REVERB LENGTH, SECONDS', min: 0.2, max: 5, step: 0.1, value: 1.2 },   // how long it takes to die away
+    { key: 'reverbBright', label: 'REVERB BRIGHTNESS, HZ', min: 500, max: 12000, step: 100, value: 4000 },       // what is above this is dulled: stone is bright, cloth and rain are not
+    { key: 'reverbDelayMs', label: 'REVERB STARTS AFTER, MS', min: 0, max: 100, step: 5, value: 20 },     // a gap before the echo begins, which keeps words clear
+    // Far-off voices are more echo and less voice, as in a real place: the echo fades with distance more slowly than the voice,
+    // and both are gone at the edge of earshot. 1 is "as the voice does"; lower carries the echo further.
+    { key: 'reverbFar', label: 'REVERB FADES WITH DISTANCE (1 = AS VOICE, LESS = CARRIES)', min: 0.2, max: 1, step: 0.05, value: 0.5 },
+  ].concat(o.extras || []);
+  const tune = {}, STORED = 'wwwad.voice.tune';
+  const fits = (def, value) => (typeof def.value === 'boolean' ? typeof value === 'boolean' : typeof value === 'number' && isFinite(value) && value >= def.min && value <= def.max);
+  for (const def of TUNE) { if (o.tune && fits(def, o.tune[def.key])) def.value = o.tune[def.key]; tune[def.key] = def.value; }
+  try { const kept = JSON.parse(localStorage.getItem(STORED) || '{}'); for (const def of TUNE) if (kept && fits(def, kept[def.key])) tune[def.key] = kept[def.key]; } catch (err) { /* nothing kept, or not allowed to look */ }
   // Sending. The gate decides whether the visitor is speaking, from how loud each 20 ms is against the room's own noise, which it
   // follows: a phone turns a quiet room up a long way, so no fixed level would do (measured, the same note).
   const GATE_ABOVE = 3.2;                                  // speaking is this many times the room's level (10 dB)
@@ -56,19 +83,50 @@ function streetVoice(o) {
   let listening = false, sending = false;                  // what the visitor has asked for with the two buttons
   let socket = null, asked = false, retryTimer = null, retries = 0;
   let ctx = null, out = null, meter = null, ears = null;   // one AudioContext for voice, apart from the street's own sound
+  let reverb = null;                                       // { into, wait, room, tone, wet, seconds, joined }: one echo, shared by every voice
   let mic = null;                                          // { stream, source, node, silent, encoder } while the microphone is open
   let said = '';                                           // the last thing worth telling the visitor, in the bar
   const speakers = new Map();                              // id -> what is needed to play one person's voice
   const count = { sent: 0, sentBytes: 0, heldBack: 0, received: 0, played: 0, dry: 0, thrownAway: 0, opened: 0 };
 
   // --- the buttons ------------------------------------------------------------------------------------------
-  const sendBtn = document.createElement('button'), listenBtn = document.createElement('button'), line = document.createElement('span');
-  sendBtn.type = listenBtn.type = 'button'; sendBtn.className = 'voice-send'; listenBtn.className = 'voice-listen'; line.className = 'voice-line';
-  bar.append(sendBtn, listenBtn, line); bar.hidden = true;
+  const make = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text) el.textContent = text; if (tag === 'button') el.type = 'button'; return el; };
+  const sendBtn = make('button', 'voice-send'), listenBtn = make('button', 'voice-listen'), tuneBtn = make('button', 'voice-tune'), line = make('span', 'voice-line');
+  // The panel: a control for each of the numbers, then all of them as text, to copy out and hand to whoever writes them in.
+  const panel = make('div', 'voice-panel'), numbers = make('textarea', 'voice-numbers'), controls = new Map();
+  panel.hidden = true; numbers.readOnly = true; numbers.rows = 4;
+  for (const def of TUNE) {
+    const row = make('label', 'voice-row'), value = make('b'), input = make('input'), check = typeof def.value === 'boolean';
+    if (check) input.type = 'checkbox'; else { input.type = 'range'; input.min = def.min; input.max = def.max; input.step = def.step; }
+    input.dataset.key = def.key;
+    input.addEventListener('input', () => setTune(def.key, check ? input.checked : Number(input.value)));
+    input.addEventListener('change', () => input.blur());       // or the arrow keys, which walk, would go on moving it
+    row.append(make('span', '', def.label + ': '), value, input); panel.append(row); controls.set(def.key, { input, value, check });
+  }
+  const copyBtn = make('button', 'voice-copy', 'COPY THESE NUMBERS'), resetBtn = make('button', 'voice-reset', 'PUT THEM ALL BACK');
+  copyBtn.onclick = () => { numbers.select(); try { navigator.clipboard.writeText(numbers.value).then(() => say('copied'), () => say('could not copy: select the text and copy it')); } catch (err) { say('could not copy: select the text and copy it'); } };
+  resetBtn.onclick = () => { for (const def of TUNE) setTune(def.key, def.value); };
+  tuneBtn.onclick = () => { panel.hidden = !panel.hidden; show(); };
+  panel.append(numbers, copyBtn, resetBtn);
+  bar.append(sendBtn, listenBtn, tuneBtn, line, panel); bar.hidden = true;
+  function showNumbers() {
+    for (const [key, c] of controls) { if (c.check) c.input.checked = tune[key]; else c.input.value = tune[key]; c.value.textContent = c.check ? (tune[key] ? 'ON' : 'OFF') : String(tune[key]); }
+    numbers.value = JSON.stringify(tune);
+  }
+  function setTune(key, value) {
+    const def = TUNE.find((d) => d.key === key);
+    if (!def || !fits(def, value)) return false;
+    tune[key] = value;
+    try { localStorage.setItem(STORED, JSON.stringify(tune)); } catch (err) { /* not allowed to keep it: it holds until the page is closed */ }
+    if (def.set) def.set(value);
+    retune(); showNumbers();
+    return true;
+  }
   function show() {
     bar.hidden = !settings;
     sendBtn.textContent = 'SEND MIC VOICE CHAT: ' + (sending ? 'ON' : 'OFF'); sendBtn.setAttribute('aria-pressed', String(sending));
     listenBtn.textContent = 'LISTEN TO VOICE CHAT: ' + (listening ? 'ON' : 'OFF'); listenBtn.setAttribute('aria-pressed', String(listening));
+    tuneBtn.textContent = 'TUNE SOUND: ' + (panel.hidden ? 'SHOW' : 'HIDE'); tuneBtn.setAttribute('aria-pressed', String(!panel.hidden));
     line.textContent = said;                                // textContent: some of this comes from the browser's own error messages
   }
   function say(text) { said = String(text).toUpperCase(); show(); }
@@ -126,9 +184,40 @@ function streetVoice(o) {
       out.channelCount = 2; out.channelCountMode = 'explicit';
       const split = ctx.createChannelSplitter(2); out.connect(split);
       ears = [0, 1].map((ear) => { const a = ctx.createAnalyser(); a.fftSize = 2048; split.connect(a, ear); return a; });
+      // The echo: every voice is sent into `into`, waits a moment, is answered by the room, dulled, and joins the voices.
+      reverb = { into: ctx.createGain(), wait: ctx.createDelay(0.2), room: null, tone: ctx.createBiquadFilter(), wet: ctx.createGain(), seconds: 0, joined: false };
+      reverb.tone.type = 'lowpass'; reverb.tone.connect(reverb.wet); reverb.wet.connect(out);
+      retune();
     }
     if (ctx.state !== 'running') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); }
     return ctx;
+  }
+
+  // Put the numbers into the sound. Called when the sound is first made and whenever a number changes.
+  function retune() {
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    out.gain.setTargetAtTime(tune.voice, now, 0.03);
+    reverb.wet.gain.setTargetAtTime(tune.reverb, now, 0.03); reverb.tone.frequency.setTargetAtTime(tune.reverbBright, now, 0.03); reverb.wait.delayTime.setTargetAtTime(tune.reverbDelayMs / 1000, now, 0.03);
+    if (reverb.seconds !== tune.reverbSeconds) {             // a room of another length is another room
+      if (reverb.room) { reverb.wait.disconnect(); reverb.room.disconnect(); }
+      reverb.room = ctx.createConvolver(); reverb.room.normalize = false; reverb.room.buffer = roomSound(tune.reverbSeconds); reverb.seconds = tune.reverbSeconds;
+      reverb.wait.connect(reverb.room); reverb.room.connect(reverb.tone);
+    }
+    // With no echo asked for, nothing is sent to the room at all, so it costs nothing.
+    if ((tune.reverb > 0) !== reverb.joined) { if (reverb.joined) reverb.into.disconnect(); else reverb.into.connect(reverb.wait); reverb.joined = !reverb.joined; }
+    for (const s of speakers.values()) volume(s, now);
+  }
+  // What a room of this length answers to a single clap: noise in each ear, different in each, dying away to a thousandth by
+  // the end. Scaled so that a room of any length is as loud as any other, and REVERB AMOUNT means the same for all.
+  function roomSound(seconds) {
+    const n = Math.max(1, Math.round(seconds * ctx.sampleRate)), sound = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let ear = 0; ear < 2; ear++) {
+      const d = sound.getChannelData(ear); let energy = 0;
+      for (let i = 0; i < n; i++) { d[i] = (Math.random() * 2 - 1) * Math.exp(-6.9 * i / n); energy += d[i] * d[i]; }
+      const scale = 1 / Math.sqrt(energy); for (let i = 0; i < n; i++) d[i] *= scale;
+    }
+    return sound;
   }
 
   // --- listening --------------------------------------------------------------------------------------------
@@ -141,10 +230,14 @@ function streetVoice(o) {
     if (!listening || format !== FORMAT || !('AudioDecoder' in window)) return;
     let s = speakers.get(id);
     if (!s) {
-      // Their sound goes through one volume for distance, then one for each ear, and the two ears are joined into one stereo sound.
-      s = { id, decoder: null, gain: ctx.createGain(), left: ctx.createGain(), right: ctx.createGain(), both: ctx.createChannelMerger(2),
-        steps: [], last: null, step: 0, next: 0, behind: BEHIND, played: 0 };
-      s.gain.gain.value = 0; s.gain.connect(s.left); s.gain.connect(s.right); s.left.connect(s.both, 0, 0); s.right.connect(s.both, 0, 1); s.both.connect(out);
+      // Their sound goes through one volume for distance, then one for each ear (and a delay for each, for the far ear), and the
+      // two ears are joined into one stereo sound. Beside that it is sent to the echo, at a volume of its own.
+      s = { id, decoder: null, input: ctx.createGain(), gain: ctx.createGain(), send: ctx.createGain(), left: ctx.createGain(), right: ctx.createGain(),
+        leftLate: ctx.createDelay(0.01), rightLate: ctx.createDelay(0.01), both: ctx.createChannelMerger(2), steps: [], last: null, step: 0, next: 0, behind: BEHIND, played: 0 };
+      s.gain.gain.value = 0; s.send.gain.value = 0;
+      s.input.connect(s.gain); s.gain.connect(s.left); s.gain.connect(s.right); s.left.connect(s.leftLate); s.right.connect(s.rightLate);
+      s.leftLate.connect(s.both, 0, 0); s.rightLate.connect(s.both, 0, 1); s.both.connect(out);
+      s.input.connect(s.send); s.send.connect(reverb.into);
       try {
         s.decoder = new AudioDecoder({ output: (sound) => play(s, sound), error: () => forgetSpeaker(id) });
         s.decoder.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 1 });
@@ -174,12 +267,12 @@ function streetVoice(o) {
     } else if (s.next > now + s.behind + PILE) { count.thrownAway++; return; }       // a pile arrived at once after a stall: sound that late is worth nothing
     volume(s, now);
     const buffer = ctx.createBuffer(1, frames, rate); buffer.copyToChannel(samples, 0);
-    const source = ctx.createBufferSource(); source.buffer = buffer; source.connect(s.gain); source.start(s.next);
+    const source = ctx.createBufferSource(); source.buffer = buffer; source.connect(s.input); source.start(s.next);
     s.next += frames / rate; s.played++; count.played++;
   }
   // How loud someone is: full when close, falling away evenly to nothing at the place's radius, which is where the server stops
   // sending them. Measured along the ground, as the server measures it here. And which side they are on: -1 is straight to the
-  // left of the way the visitor is looking, 1 straight to the right, 0 ahead or behind (see FAR_EAR).
+  // left of the way the visitor is looking, 1 straight to the right, 0 ahead or behind.
   function volume(s, now) {
     const a = o.me(), b = o.where(s.id), f = o.facing ? o.facing() : null;
     let level = 0, side = 0;
@@ -192,15 +285,19 @@ function streetVoice(o) {
     }
     s.level = level; s.side = side;
     s.gain.gain.setTargetAtTime(level, now, 0.05);
-    s.left.gain.setTargetAtTime(1 - (1 - FAR_EAR) * Math.max(0, side), now, 0.05);
-    s.right.gain.setTargetAtTime(1 - (1 - FAR_EAR) * Math.max(0, -side), now, 0.05);
+    const late = tune.farDelay ? tune.farDelayMs / 1000 : 0;
+    s.left.gain.setTargetAtTime(1 - (1 - tune.farEar) * Math.max(0, side), now, 0.05);
+    s.right.gain.setTargetAtTime(1 - (1 - tune.farEar) * Math.max(0, -side), now, 0.05);
+    s.leftLate.delayTime.setTargetAtTime(late * Math.max(0, side), now, 0.05);
+    s.rightLate.delayTime.setTargetAtTime(late * Math.max(0, -side), now, 0.05);
+    s.send.gain.setTargetAtTime(level > 0 ? Math.pow(level, tune.reverbFar) : 0, now, 0.05);
   }
   function forgetSpeaker(id) {
     const s = speakers.get(id);
     if (!s) return;
     speakers.delete(id);
     try { s.decoder.close(); } catch (err) { /* closed already */ }
-    s.gain.disconnect(); s.left.disconnect(); s.right.disconnect(); s.both.disconnect();
+    for (const node of [s.input, s.gain, s.send, s.left, s.right, s.leftLate, s.rightLate, s.both]) node.disconnect();
   }
   function forgetSpeakers() { for (const id of [...speakers.keys()]) forgetSpeaker(id); }
 
@@ -303,10 +400,12 @@ registerProcessor('street-voice-chop', Chop);`;
     if (listening && !('AudioDecoder' in window)) say('this browser cannot play voice chat');
     settle();
   };
-  show();
+  for (const def of TUNE) if (def.set) def.set(tune[def.key]);       // what a browser remembered for a site's own controls
+  showNumbers(); show();
 
   return {
     get listening() { return listening; }, get sending() { return sending; },
+    get tune() { return Object.assign({}, tune); }, setTune,
     stats() {
       let peak = 0;
       if (meter) { const wave = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(wave); for (const v of wave) peak = Math.max(peak, Math.abs(v)); }

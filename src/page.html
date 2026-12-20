@@ -85,13 +85,19 @@ body[data-mode="walk"] #labels { display: block; }
 body:not([data-mode="walk"]) #chat { display: none; }
 /* Voice chat, a first cut (src/62-voice.js): UGLY ON PURPOSE, so that nobody takes it for finished. Not the street's own
    furniture, not its type, not its colours. To be designed once it has been played with. */
-#voiceBar { position: fixed; left: 50%; top: 104px; transform: translateX(-50%); z-index: 5; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; width: max-content; max-width: calc(100% - 16px);
+#voiceBar { position: fixed; left: 50%; top: 104px; transform: translateX(-50%); z-index: 5; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; width: max-content; max-width: min(calc(100% - 16px), 620px);
   padding: 4px; background: #ff0; border: 3px dashed #f0f; font: bold 12px/1.2 "Courier New", monospace; color: #000; }
 #voiceBar[hidden] { display: none; }
 #voiceBar button { font: inherit; color: #000; background: #ccc; border: 3px outset #eee; border-radius: 0; padding: 6px 8px; }
 #voiceBar button[aria-pressed="true"] { background: #0c0; border-style: inset; }
 #voiceBar .voice-line { flex-basis: 100%; text-align: center; }
 #voiceBar .voice-line:empty { display: none; }
+#voiceBar .voice-panel { flex-basis: 100%; width: min(560px, 100%); max-height: 55vh; overflow-y: auto; background: #fff; border: 2px solid #000; padding: 4px; text-align: left; }
+#voiceBar .voice-panel[hidden] { display: none; }
+#voiceBar .voice-row { display: block; padding: 3px 0; border-bottom: 1px dotted #000; }
+#voiceBar .voice-row input[type="range"] { display: block; width: 100%; height: 26px; margin: 2px 0 0; }
+#voiceBar .voice-row input[type="checkbox"] { width: 22px; height: 22px; vertical-align: middle; margin-left: 8px; }
+#voiceBar .voice-numbers { display: block; width: 100%; box-sizing: border-box; margin: 4px 0; font: 11px/1.3 "Courier New", monospace; color: #000; background: #ffc; border: 1px solid #000; user-select: text; -webkit-user-select: text; }
 /* Where the gate on the catwalk leads, shown as the visitor comes up to it. */
 #door { position: fixed; left: 50%; top: 62px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 7px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--lantern); font-size: 13px; font-weight: 700; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
 #door.on { opacity: 1; }

@@ -49,7 +49,7 @@ function microphoneFile() {
   }
   const until = (page, js, ms = 20000) => page.waitForFunction(js, null, { timeout: ms }).then(() => true, () => false);
   const stats = (page) => page.evaluate(() => __dbg.voice.stats());
-  const bar = (page) => page.evaluate(() => { const el = document.getElementById('voiceBar'); return { shown: el.getClientRects().length > 0, text: [...el.querySelectorAll('button')].map((b) => b.textContent) }; });
+  const bar = (page) => page.evaluate(() => { const el = document.getElementById('voiceBar'); return { shown: el.getClientRects().length > 0, text: [...el.querySelectorAll('.voice-send, .voice-listen')].map((b) => b.textContent) }; });
   // Sign in (to the stand-in for Google and back, which loads the page again) and join in under a name.
   async function join(page, name) {
     await page.evaluate(() => { window.__before = true; });
@@ -112,6 +112,8 @@ function microphoneFile() {
   console.log('--- which side');
   // Ben turns so that Ada is square on one side of him, then the other. Which side that is is worked out here from the camera
   // itself (the way its own right-hand side points), not from the sum the page does.
+  // Measured with no reverb: the echo comes from all round, in both ears alike, and so narrows the difference between them.
+  await ben.evaluate(() => __dbg.voice.setTune('reverb', 0));
   const across = [AT.behind[0] - AT.front[0], AT.behind[1] - AT.front[1]];
   async function sideAt(yaw) {
     await ben.evaluate(([at, yaw]) => __dbg.view({ walk: at, yaw }), [AT.front, yaw]);
@@ -131,6 +133,66 @@ function microphoneFile() {
   let facingHer = [0, 0];
   for (let i = 0; i < 80 && Math.max(...facingHer) < 0.03; i++) { facingHer = (await stats(ben)).ears; if (Math.max(...facingHer) < 0.03) await ben.waitForTimeout(100); }
   check('with her straight ahead or straight behind, it is the same in both ears', Math.abs(facingHer[0] - facingHer[1]) < Math.max(...facingHer) * 0.2, facingHer);
+  await ben.evaluate(() => __dbg.voice.setTune('reverb', 0.25));
+
+  console.log('--- tuning by ear');
+  // The panel of numbers. A control is moved as a visitor would move it: its value changed and the page told.
+  const control = (page, key, value) => page.evaluate(([key, value]) => {
+    const input = document.querySelector('#voiceBar .voice-panel input[data-key="' + key + '"]');
+    if (input.type === 'checkbox') input.checked = value; else input.value = String(value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, [key, value]);
+  const panel = (page) => page.evaluate(() => { const el = document.querySelector('#voiceBar .voice-panel');
+    return { shown: el.getClientRects().length > 0, keys: [...el.querySelectorAll('input')].map((i) => i.dataset.key), numbers: el.querySelector('.voice-numbers').value }; });
+  check('the panel of numbers is not shown until it is asked for', !(await panel(ben)).shown && !(await panel(ada)).shown);
+  await ben.tap('#voiceBar .voice-tune'); await ada.click('#voiceBar .voice-tune');
+  let p = await panel(ben);
+  const KEYS = ['voice', 'farEar', 'farDelay', 'farDelayMs', 'reverb', 'reverbSeconds', 'reverbBright', 'reverbDelayMs', 'reverbFar', 'street'];
+  check('TUNE SOUND shows a control for each number, the street\'s own among them, and all of them as text', p.shown && p.keys.join() === KEYS.join() && Object.keys(JSON.parse(p.numbers)).join() === KEYS.join() && JSON.parse(p.numbers).street === 80, p);
+  await ada.screenshot({ path: path.join(SITE.shots, 'voice_desktop_tune.jpg'), type: 'jpeg', quality: 85 });
+  await ben.screenshot({ path: path.join(SITE.shots, 'voice_phone_tune.jpg'), type: 'jpeg', quality: 85 });
+  await ada.click('#voiceBar .voice-tune');
+
+  // What is left in Ben's ears once her voice has stopped arriving and what was waiting has been played: nothing, or the echo.
+  async function afterSheStops() {
+    let last = (await stats(ben)).received, quiet = 0, spoke = false;
+    for (let i = 0; i < 200 && !(spoke && quiet >= 3); i++) {
+      await ben.waitForTimeout(250);
+      const now = (await stats(ben)).received;
+      if (now > last) { spoke = true; quiet = 0; } else quiet++;
+      last = now;
+    }
+    return (await stats(ben)).peak;
+  }
+  await control(ben, 'reverb', 0);
+  const bare = await afterSheStops();
+  await control(ben, 'reverb', 1.5); await control(ben, 'reverbSeconds', 5);
+  const echoing = await afterSheStops();
+  check('with no reverb there is silence after her voice; with a long one, the place is still answering', bare < 0.002 && echoing > 0.004 && echoing > bare * 10, { bare, echoing });
+  await control(ben, 'reverb', 0);
+
+  await ben.evaluate((at) => __dbg.view({ walk: at, yaw: 90 }), AT.front);
+  await control(ben, 'farEar', 0); await ben.waitForTimeout(600);
+  let oneEar = [0, 0];
+  for (let i = 0; i < 80 && Math.max(...oneEar) < 0.03; i++) { oneEar = (await stats(ben)).ears; if (Math.max(...oneEar) < 0.03) await ben.waitForTimeout(100); }
+  check('FAR EAR VOLUME at nothing: side-on to her, she is all in one ear', Math.min(...oneEar) < Math.max(...oneEar) * 0.05, oneEar);
+  await control(ben, 'farEar', 1); await control(ben, 'farDelay', true); await ben.waitForTimeout(800);
+  let level = [0, 0];
+  for (let i = 0; i < 80 && Math.max(...level) < 0.03; i++) { level = (await stats(ben)).ears; if (Math.max(...level) < 0.03) await ben.waitForTimeout(100); }
+  check('at full, with the far ear\'s delay on: as loud in both, and still playing', Math.min(...level) > Math.max(...level) * 0.7, level);
+  await control(ben, 'voice', 0); await ben.waitForTimeout(800);
+  const before = (await stats(ben)).played; let hush = 0;
+  for (let i = 0; i < 60 && (await stats(ben)).played < before + 30; i++) { hush = Math.max(hush, (await stats(ben)).peak); await ben.waitForTimeout(100); }
+  check('VOICE VOLUME at nothing: her voice is still played, and nothing is heard', (await stats(ben)).played >= before + 30 && hush < 0.001, hush);
+  await control(ben, 'street', 50);
+  p = await panel(ben);
+  const kept = await ben.evaluate(() => JSON.parse(localStorage.getItem('wwwad.voice.tune')));
+  check('the numbers as text follow the controls, and the browser keeps them', JSON.parse(p.numbers).voice === 0 && JSON.parse(p.numbers).farDelay === true && JSON.parse(p.numbers).street === 50 && kept.street === 50 && kept.farEar === 1, [p.numbers, kept]);
+  await ben.tap('#voiceBar .voice-reset');
+  p = await panel(ben);
+  check('PUT THEM ALL BACK puts them all back', (() => { const n = JSON.parse(p.numbers); return n.voice === 1 && n.farEar === 0.3 && n.farDelay === false && n.reverb === 0.25 && n.reverbSeconds === 1.2 && n.street === 80; })(), p.numbers);
+  await ben.tap('#voiceBar .voice-tune');
+  await ben.evaluate((at) => __dbg.view({ walk: at, yaw: 0 }), AT.front);
 
   console.log('--- out of earshot and back');
   await ben.evaluate(() => __dbg.view({ place: 1 }));       // the crossing, some forty metres off

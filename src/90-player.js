@@ -47,8 +47,9 @@ let voice = null;                                          // voice chat (62-voi
 const voiceLooks = new THREE.Vector3();
 // How loud the rain is: less under a roof. Four fifths of what it was until 19 December 2026, when Giles found it "pretty loud",
 // and a voice too low against it. It is the same whether or not anyone is speaking: turning it down under a voice was tried that
-// day and was "very distracting".
-const rainLevel = () => (audio.on ? (audio.covered ? 0.056 : 0.096) : 0);
+// day and was "very distracting". The voice panel has a control for it while the sound is being tuned (rainVolume).
+let rainVolume = 0.8;
+const rainLevel = () => (audio.on ? (audio.covered ? 0.07 : 0.12) * rainVolume : 0);
 function rainTo(seconds) { audio.out.gain.setTargetAtTime(rainLevel(), audio.ctx.currentTime, seconds); }
 function toggleSound() {
   const btn = $('soundBtn');
@@ -177,7 +178,9 @@ async function main() {
   // Voice, where the place has it and the visitor is a denizen: a first cut (62-voice.js). With no server there is no connection to ask, and no voice.
   if (net.client) voice = streetVoice({ client: net.client, bar: $('voiceBar'), me: () => [P.x, P.gy, P.z],
     where: (id) => { const v = net.visitors.get(id); return v ? [v.x, v.y, v.z] : null; },
-    facing: () => { camera.getWorldDirection(voiceLooks); return [voiceLooks.x, voiceLooks.z]; } });       // the way the view looks: what is on the right of the screen is heard on the right
+    facing: () => { camera.getWorldDirection(voiceLooks); return [voiceLooks.x, voiceLooks.z]; },       // the way the view looks: what is on the right of the screen is heard on the right
+    // The street's own control in the voice panel: how loud the rain is, as a percentage of what it was before 19 December 2026.
+    extras: [{ key: 'street', label: 'STREET SOUND (RAIN) VOLUME, % OF THE ORIGINAL', min: 0, max: 150, step: 5, value: 80, set: (v) => { rainVolume = v / 100; if (audio) rainTo(0.1); } }] });
   const arrival = wwwadArrival();                           // did the link that brought them here say where to appear, or who they are?
   walker.startPlace = Math.max(0, PLACES.findIndex((p) => wwwadSlug(p[0]) === arrival.arrive));
   net.arrive(arrival);

@@ -429,7 +429,38 @@ else of the street):
   Tried by Giles the same evening, on headphones, speaking into his
   phone: "That worked well". Kept as a possible later addition, not
   built: a delay of under a millisecond to the far ear, the other
-  cue ears use for direction.
+  cue ears use for direction. (It was built the next day after
+  all, as a tick box in the tuning panel, off unless ticked.)
+- **Reverb** (built 20 December 2026; Giles: "it would be nice to
+  add... Different scenes will want different amounts"). The place
+  answers a voice. One echo is shared by every voice a listener
+  hears; it is made in the page from noise that dies away, not from
+  a recording of a real room (his choice, with a recording left as
+  a later option for a site that wants a sound of its own). It
+  comes from all round, the same whichever side the speaker is on,
+  so it narrows the difference between the ears a little. **A
+  far-off voice is more echo and less voice** (his choice): the
+  echo fades with distance more slowly than the voice does, and
+  both are gone at the edge of earshot, where the server stops
+  sending. **One setting for the whole street** (his choice); not
+  yet different under the railway. It is all the listening page's
+  doing: nothing of it is in the protocol or the server, and a site
+  says how much its place echoes in what it passes the voice code
+  (`tune`).
+- **The numbers are being tuned by ear, in a panel** (Giles's idea,
+  20 December 2026: "I can play around until I have something I'm
+  happy with, and give you all of the numbers in one go"). A third
+  ugly button, TUNE SOUND, shows a control for each: voice volume,
+  the far ear's volume, the far ear's delay (a tick box, and how
+  long), the reverb's amount, length, brightness, the gap before it
+  starts and how it fades with distance, and the street's own
+  control, the rain's volume. Under them all the numbers are given
+  as text, with a button to copy them and one to put them all back.
+  A browser remembers what was set in it. **Every value in it is a
+  guess until he reports**; what he settles on is to be written
+  into the code as the values everyone gets. Whether the panel then
+  goes, or stays as "advanced sound options", is not decided: he is
+  "less sure of that".
 - **The street's own sound** (the rain, behind "Sound off") is a
   separate thing, and neither is turned down for the other. On 19
   December 2026 Giles found a voice from his phone "too low in the
@@ -467,7 +498,14 @@ sent nothing of their own; out of earshot nothing arrives, and back
 in earshot it does; turning each off lets go of the microphone and
 the connection; and so, at once, does ceasing to be a denizen; a
 voice is louder in the ear on its speaker's side, in the other ear
-when the listener turns round, and even when she is straight ahead.
+when the listener turns round, and even when she is straight ahead;
+the panel has a control for each number and gives them as text; with
+no reverb there is silence after a voice and with a long one there
+is not; the far ear's volume at nothing puts a voice all in one ear;
+voice volume at nothing is silence; the browser keeps the numbers
+and the button puts them back. **No test can say how any of it
+sounds**: the reverb and the far ear's delay have been heard by
+nobody.
 The whole of the street's other tests passed with it in the page.
 
 **Put to Giles and left until it has been used** (19 December 2026:
