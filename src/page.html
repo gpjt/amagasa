@@ -91,7 +91,8 @@ body:not([data-mode="walk"]) #chat { display: none; }
 .icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .icon .on, .icon[aria-pressed="true"] .off { display: none; }
 .icon[aria-pressed="true"] .on { display: inline; }
-.icon:disabled { opacity: 0.4; cursor: default; }
+.icon:disabled { cursor: default; }
+.icon:disabled svg { opacity: 0.35; }
 /* The loudspeaker and the arrow that opens its menu are one button in two halves. */
 .pair { display: inline-flex; }
 .pair .icon:first-child { border-radius: 999px 0 0 999px; border-right: 0; width: 42px; }
@@ -124,9 +125,9 @@ body:not([data-mode="walk"]) #door { display: none; }
 </style>
 <div id="mark" class="hud ui"><span class="plate jp" lang="ja" aria-hidden="true">雨傘通り</span><span class="plate lat">Amagasa-dōri</span></div>
 <div id="tools" class="hud ui">
-  <button id="placesBtn" class="chip icon" type="button" aria-label="Places" title="Places: jump to another part of the street" aria-haspopup="true" aria-expanded="false" aria-controls="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-6.5-6.4-6.5-11.3a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11.3-6.5 11.3z"/><circle cx="12" cy="10" r="2.4"/></svg></button>
-  <button id="micBtn" class="chip icon" type="button" aria-pressed="false" aria-label="Microphone: off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11.2" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="off" d="M4 3.5l16 17"/></svg></button>
   <span class="pair"><button id="soundBtn" class="chip icon" type="button" aria-pressed="false" aria-label="Sound: off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/><path class="off" d="M4 3.5l16 17"/></svg></button><button id="soundMoreBtn" class="chip icon" type="button" aria-label="Sound mix" title="The sound mix" aria-haspopup="true" aria-expanded="false" aria-controls="soundMenu" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></span>
+  <button id="micBtn" class="chip icon" type="button" aria-pressed="false" aria-label="Microphone: off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11.2" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="off" d="M4 3.5l16 17"/></svg></button>
+  <button id="placesBtn" class="chip icon" type="button" aria-label="Places" title="Places: jump to another part of the street" aria-haspopup="true" aria-expanded="false" aria-controls="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-6.5-6.4-6.5-11.3a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11.3-6.5 11.3z"/><circle cx="12" cy="10" r="2.4"/></svg></button>
   <button id="fsBtn" class="chip icon" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
 </div>
 <div id="soundBox" class="ui"><div id="soundNote" role="status" aria-live="polite" hidden></div><div id="soundMenu" hidden></div></div>

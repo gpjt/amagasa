@@ -560,8 +560,9 @@ in `src/page.html`.
 **Four pictures at the top**, drawn here "as standard as possible"
 (Giles: "They are very standardised things, and while we don't want
 to use someone else's copyrighted assets, we can certainly create
-our own that will be instantly recognisable"): a pin for Places, a
-microphone, a loudspeaker with an arrow beside it, and corner arrows
+our own that will be instantly recognisable"), from left to right
+in the order he chose once he had seen them: a loudspeaker with an
+arrow beside it, a microphone, a pin for Places, and corner arrows
 for full screen, which point inward while the page is full screen.
 The microphone and the loudspeaker have a line through them when
 off. Each says what it is to a screen reader and on hover.
