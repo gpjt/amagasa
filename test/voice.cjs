@@ -159,6 +159,23 @@ function microphoneFile() {
   await ben.waitForTimeout(600);
   const facingHer = await earsOf(ben);
   check('with her straight ahead or straight behind, it is the same in both ears', Math.abs(facingHer[0] - facingHer[1]) < Math.max(...facingHer) * 0.2, facingHer);
+
+  console.log('--- how loud, for how far');
+  // What comes out of Ben's page, not what the page means to play: the loudest it gets over one whole stretch of her speech,
+  // from four and a half metres and then from ten. (On an iPhone the page meant to turn her down and did not: see `ease` in
+  // 62-voice.js. This is Chrome, which always did; the check is that it still does.)
+  async function loudestOver(ms) { let most = 0; for (const until = Date.now() + ms; Date.now() < until;) { most = Math.max(most, (await stats(ben)).peak); await ben.waitForTimeout(60); } return most; }
+  async function benTo(z) {                                 // in steps a walker could take, so that the server lets them pass
+    let at = await ben.evaluate(() => __dbg.P.z);
+    while (Math.abs(z - at) > 0.01) { at += Math.max(-1.8, Math.min(1.8, z - at)); await ben.evaluate(([x, z]) => __dbg.view({ walk: [x, z], yaw: 0 }), [AT.front[0], at]); await ben.waitForTimeout(700); }
+  }
+  const near = await loudestOver(4500);
+  await benTo(AT.front[1] - 5.4);
+  await ben.waitForTimeout(1500);
+  const far = await loudestOver(4500), farStats = (await stats(ben)).speakers[0];
+  check('Ben walks to ten metres from her: the page means to play her at about a fifth', farStats && Math.abs(farStats.distance - 9.9) < 0.3 && farStats.level > 0.12 && farStats.level < 0.3, farStats);
+  check('and what comes out is that much quieter', near > 0.03 && far < near * 0.5 && far > near * 0.1, { near, far, ratio: far / near });
+  await benTo(AT.front[1]);
   await ben.evaluate(() => __dbg.voice.setTune('reverb', 0.15));
 
   console.log('--- the sound menu');

@@ -165,6 +165,14 @@ function streetSound(o) {
     try { navigator.clipboard.writeText(json.value).then(() => note('Settings copied.'), failed); } catch (err) { failed(); }
   }).dataset.key = 'copy';
   json.readOnly = true; json.rows = 3; json.setAttribute('aria-label', 'Settings as JSON'); advanced.append(json);
+  // What the page is doing with the voices it hears, in words: for setting beside what is actually heard, when the two differ.
+  const heard = make('p', 'sound-heard'); advanced.append(heard);
+  if (voice) setInterval(() => {
+    if (el.menu.hidden || !advanced.open) return;
+    const all = voice.hearing().sort((a, b) => a.distance - b.distance);
+    heard.textContent = all.length ? 'Hearing ' + all.length + (all.length === 1 ? ' voice: ' : ' voices, the nearest ') + all[0].distance.toFixed(1) + ' m away, played at ' + Math.round(all[0].level * 100) + '% for distance'
+      + (Math.abs(all[0].side) > 0.05 ? ', to the ' + (all[0].side > 0 ? 'right' : 'left') : ', in the middle') + '.' : 'Hearing no voices at the moment.';
+  }, 400);
   el.menu.append(advanced);
 
   function closeMenu() { if (el.menu.hidden) return; el.menu.hidden = true; el.moreBtn.setAttribute('aria-expanded', 'false'); }

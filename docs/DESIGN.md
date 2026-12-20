@@ -544,6 +544,34 @@ that was the phone's own handling of its microphone and the
 automatic gain the page asks the browser for, and a voice is never
 played louder than it arrives.
 
+**Tried by two people again, with the sound controls** (20 December
+2026): Giles on his desktop and a second person on an iPhone, in
+Safari. "It worked really well!" **One fault: on the iPhone his
+voice did not get quieter as he walked away.** He stood beside her
+and backed off, counting; she heard him at one loudness all the way
+until he passed the radius and the server stopped sending, at
+voices 100% and at 200%. So the iPhone knew where he was (the
+server's cut depends on it) and the page's own turning-down was not
+happening there. The same code had turned a voice down properly in
+Chrome the day before.
+
+What was done, the same day: the page had been asking the browser,
+for every 20 ms of sound, to glide each volume to its new value
+(`setTargetAtTime`). It now sets each volume outright, easing it
+itself (`ease` in `62-voice.js`). **Why that should cure it is a
+likely story, not a finding**: WebKit has a report that several such
+requests at different times behave unpredictably (found by a web
+search on the day, not read through, and not reproduced: there is no
+iPhone to test on here). The test now measures what comes out of a
+page at four and a half metres and at ten, in Chrome, where it was
+never wrong. Under "Advanced" in the sound menu a line now says what
+the page is doing with the nearest voice ("10.2 m away, played at
+17% for distance, to the left"), so that on the next try what is
+heard can be set beside what the page means. **Not yet tried again
+on the iPhone.** The street's rain is still turned up and down by
+gliding (`rainTo` in `90-player.js`), less often; whether its slider
+works on the iPhone has not been asked.
+
 **Still not tried**: Firefox, Safari on a Mac, two people speaking
 at once, more than two people, a poor connection, and the two far
 enough apart to hear only the page.

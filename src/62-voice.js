@@ -34,6 +34,7 @@
 //   voice.speak(on), voice.sending          // open the microphone, or let it go. A promise: it fails with an Error whose message
 //                                           // can be shown when the microphone cannot be had
 //   voice.beingSent                         // true while the visitor is speaking and it is going out
+//   voice.hearing()                         // who is being heard now: [{ distance, level, side }]
 //   voice.wake()                            // call at a press or a key while listening: a browser may hold sound back until one
 //   voice.TUNE, voice.tune, voice.setTune(key, value)       // the numbers that can be tuned, what they are now, and setting one
 //   voice.stats()                           // counts, for a test or for someone looking into a fault
@@ -168,8 +169,9 @@ function streetVoice(o) {
   function retune() {
     if (!ctx) return;
     const now = ctx.currentTime;
-    out.gain.setTargetAtTime(tune.volume, now, 0.03);
-    reverb.wet.gain.setTargetAtTime(tune.reverb, now, 0.03); reverb.tone.frequency.setTargetAtTime(tune.reverbBright, now, 0.03); reverb.wait.delayTime.setTargetAtTime(tune.reverbDelayMs / 1000, now, 0.03);
+    // Set outright, as every volume here is: see `ease`, below, for why nothing is asked to glide.
+    out.gain.value = tune.volume;
+    reverb.wet.gain.value = tune.reverb; reverb.tone.frequency.value = tune.reverbBright; reverb.wait.delayTime.value = tune.reverbDelayMs / 1000;
     if (reverb.seconds !== tune.reverbSeconds) {             // a room of another length is another room
       if (reverb.room) { reverb.wait.disconnect(); reverb.room.disconnect(); }
       reverb.room = ctx.createConvolver(); reverb.room.normalize = false; reverb.room.buffer = roomSound(tune.reverbSeconds); reverb.seconds = tune.reverbSeconds;
@@ -177,7 +179,7 @@ function streetVoice(o) {
     }
     // With no echo asked for, nothing is sent to the room at all, so it costs nothing.
     if ((tune.reverb > 0) !== reverb.joined) { if (reverb.joined) reverb.into.disconnect(); else reverb.into.connect(reverb.wait); reverb.joined = !reverb.joined; }
-    for (const s of speakers.values()) volume(s, now);
+    for (const s of speakers.values()) { s.set = undefined; volume(s, now); }       // a number was changed: its effect is wanted now, not glided to
   }
   // What a room of this length answers to a single clap: noise in each ear, different in each, dying away to a thousandth by
   // the end. Scaled so that a room of any length is as loud as any other, and REVERB AMOUNT means the same for all.
@@ -205,7 +207,7 @@ function streetVoice(o) {
       // two ears are joined into one stereo sound. Beside that it is sent to the echo, at a volume of its own.
       s = { id, decoder: null, input: ctx.createGain(), gain: ctx.createGain(), send: ctx.createGain(), left: ctx.createGain(), right: ctx.createGain(),
         leftLate: ctx.createDelay(0.01), rightLate: ctx.createDelay(0.01), both: ctx.createChannelMerger(2), steps: [], last: null, step: 0, next: 0, behind: BEHIND, played: 0 };
-      s.gain.gain.value = 0; s.send.gain.value = 0;
+      s.gain.gain.value = 0; s.send.gain.value = 0;        // until their first sound says where they are (volume, below)
       s.input.connect(s.gain); s.gain.connect(s.left); s.gain.connect(s.right); s.left.connect(s.leftLate); s.right.connect(s.rightLate);
       s.leftLate.connect(s.both, 0, 0); s.rightLate.connect(s.both, 0, 1); s.both.connect(out);
       s.input.connect(s.send); s.send.connect(reverb.into);
@@ -255,13 +257,29 @@ function streetVoice(o) {
       if (looking > 0.001 && d > SIDE_FROM) side = ((dx * -f[1] + dz * f[0]) / (d * looking)) * Math.min(1, (d - SIDE_FROM) / (SIDE_BY - SIDE_FROM));
     }
     s.level = level; s.side = side;
-    s.gain.gain.setTargetAtTime(level, now, 0.05);
+    s.distance = a && b ? Math.hypot(b[0] - a[0], b[2] - a[2]) : null;
+    const first = s.set === undefined;                     // their first sound: nothing to glide from
+    if (first) s.set = {};
+    ease(s, 'gain', s.gain.gain, level, first);
     const late = tune.farDelay ? tune.farDelayMs / 1000 : 0;
-    s.left.gain.setTargetAtTime(1 - (1 - tune.farEar) * Math.max(0, side), now, 0.05);
-    s.right.gain.setTargetAtTime(1 - (1 - tune.farEar) * Math.max(0, -side), now, 0.05);
-    s.leftLate.delayTime.setTargetAtTime(late * Math.max(0, side), now, 0.05);
-    s.rightLate.delayTime.setTargetAtTime(late * Math.max(0, -side), now, 0.05);
-    s.send.gain.setTargetAtTime(level > 0 ? Math.pow(level, tune.reverbFar) : 0, now, 0.05);
+    ease(s, 'left', s.left.gain, 1 - (1 - tune.farEar) * Math.max(0, side), first);
+    ease(s, 'right', s.right.gain, 1 - (1 - tune.farEar) * Math.max(0, -side), first);
+    ease(s, 'leftLate', s.leftLate.delayTime, late * Math.max(0, side), first);
+    ease(s, 'rightLate', s.rightLate.delayTime, late * Math.max(0, -side), first);
+    ease(s, 'send', s.send.gain, level > 0 ? Math.pow(level, tune.reverbFar) : 0, first);
+  }
+  // Move one of a speaker's volumes (or delays) a third of the way to where it should be, and set it outright. This is called
+  // for every 20 ms of their sound, so a change is spread over a tenth of a second or so and nothing clicks.
+  //
+  // It used to be left to the browser, by asking each time for a glide to the new value (setTargetAtTime). Chrome did as
+  // asked. On an iPhone, in Safari, a voice stayed as loud as it first was however far its speaker walked, until the server
+  // stopped sending it (Giles and a second person, 20 December 2026). Asking for a new glide fifty times a second is the
+  // likely cause: WebKit has a report of it behaving unpredictably. Setting a value outright is the plainest thing a page can
+  // ask for, and the number is kept here, not read back, since a browser need not report a value it is gliding.
+  function ease(s, name, param, target, outright) {
+    const from = s.set[name];
+    const next = outright || from === undefined || Math.abs(target - from) < 1e-4 ? target : from + (target - from) / 3;
+    if (next !== from) { s.set[name] = next; param.value = next; }
   }
   function forgetSpeaker(id) {
     const s = speakers.get(id);
@@ -386,6 +404,9 @@ registerProcessor('street-voice-chop', Chop);`;
   return {
     get available() { return !!settings; }, get listening() { return listening; }, get sending() { return sending; }, listen, speak,
     get beingSent() { return !!mic && mic.step - 1 <= mic.openUntil; },
+    // Whoever is being heard at this moment: how far off each is, and how loud they are being played (0 to 1). For the sound
+    // menu to show, so that what the page means to do can be set beside what is heard.
+    hearing() { const now = ctx ? ctx.currentTime : 0; return [...speakers.values()].filter((s) => s.next > now - 0.5 && s.distance !== null && s.distance !== undefined).map((s) => ({ distance: s.distance, level: s.level, side: s.side })); },
     wake() { if (ctx && ctx.state !== 'running') { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); } },       // at a press or a key, in case the browser held the sound back until one
     TUNE: TUNE.map((d) => Object.assign({}, d)), get tune() { return Object.assign({}, tune); }, setTune,
     stats() {
@@ -394,7 +415,7 @@ registerProcessor('street-voice-chop', Chop);`;
       const loudest = (a) => { const wave = new Float32Array(a.fftSize); let most = 0; a.getFloatTimeDomainData(wave); for (const v of wave) most = Math.max(most, Math.abs(v)); return most; };
       return Object.assign({ ears: ears ? ears.map(loudest) : null, available: !!settings, listening, sending, microphone: !!mic && mic.stream.getTracks().some((t) => t.readyState === 'live'), connected: !!socket && socket.readyState === 1, peak, context: ctx ? ctx.state : null,
         gateOpen: !!mic && mic.step - 1 <= mic.openUntil, room: mic ? mic.room : null, loud: mic ? mic.loud : null,
-        speakers: [...speakers.values()].map((s) => ({ id: s.id, played: s.played, level: s.level, side: s.side, behind: s.behind })) }, count);
+        speakers: [...speakers.values()].map((s) => ({ id: s.id, played: s.played, level: s.level, side: s.side, distance: s.distance, set: s.set, behind: s.behind })) }, count);
     },
   };
 }
