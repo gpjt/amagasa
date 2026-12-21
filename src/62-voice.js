@@ -18,7 +18,7 @@
 //
 //   const voice = streetVoice({
 //     client,                               // from wwwadConnect: tells us of voice in 'welcome', and asks for a voice connection
-//     me: () => [x, y, z],                  // where the visitor is
+//     me: () => [x, y, z],                  // where the visitor is. Height counts: a voice fades with distance in a straight line
 //     where: (id) => [x, y, z] or null,     // where someone else is
 //     facing: () => [x, z],                 // optional: the way the visitor is looking, along the ground (any length). With it, a
 //                                           // voice comes from the side its speaker is on; without it, from the middle
@@ -244,20 +244,21 @@ function streetVoice(o) {
     s.next += frames / rate; s.played++; count.played++;
   }
   // How loud someone is: full when close, falling away evenly to nothing at the place's radius, which is where the server stops
-  // sending them. Measured along the ground, as the server measures it here. And which side they are on: -1 is straight to the
-  // left of the way the visitor is looking, 1 straight to the right, 0 ahead or behind.
+  // sending them. Measured in a straight line, height included, as the server measures it: someone on the catwalk is as far off
+  // as the catwalk is high. (Until 21 December 2026 both measured along the ground, and they were heard as if from beside.) And
+  // which side they are on: -1 is straight to the left of the way the visitor is looking, 1 straight to the right, 0 ahead or behind.
   function volume(s, now) {
     const a = o.me(), b = o.where(s.id), f = o.facing ? o.facing() : null;
     let level = 0, side = 0;
     if (a && b && settings) {
-      const dx = b[0] - a[0], dz = b[2] - a[2], d = Math.hypot(dx, dz);
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], d = Math.hypot(dx, dy, dz);
       level = Math.max(0, Math.min(1, (settings.radius - d) / Math.max(0.1, settings.radius - FULL_WITHIN)));
       const looking = f ? Math.hypot(f[0], f[1]) : 0;
       // To the right of someone looking along (fx, fz) is (-fz, fx): looking north, along -z, the right is east, along +x.
       if (looking > 0.001 && d > SIDE_FROM) side = ((dx * -f[1] + dz * f[0]) / (d * looking)) * Math.min(1, (d - SIDE_FROM) / (SIDE_BY - SIDE_FROM));
     }
     s.level = level; s.side = side;
-    s.distance = a && b ? Math.hypot(b[0] - a[0], b[2] - a[2]) : null;
+    s.distance = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) : null;
     const first = s.set === undefined;                     // their first sound: nothing to glide from
     if (first) s.set = {};
     ease(s, 'gain', s.gain.gain, level, first);

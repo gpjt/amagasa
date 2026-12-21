@@ -257,6 +257,19 @@ function microphoneFile() {
   await ben.evaluate(() => __dbg.view({ place: 0 }));       // back to the start of the street, a place in the menu, which the server lets anyone jump to
   check('he comes back, and hears her again', await until(ben, `(() => { const s = __dbg.voice.stats(); window.__mark = window.__mark === undefined ? s.received : window.__mark; return s.received > window.__mark + 20; })()`, 15000), await stats(ben));
 
+  console.log('--- from the catwalk');
+  // Ben goes up onto the catwalk, 4.4 m over the pavement (a place in the menu). How far off she is counts that height, on the
+  // page as on the server: until 21 December 2026 both measured along the ground.
+  await ben.evaluate(() => __dbg.view({ place: __dbg.PLACES.findIndex((p) => p[0] === 'Catwalk') }));
+  await until(ben, `(() => { const s = __dbg.voice.stats(); window.__m3 = window.__m3 === undefined ? s.played : window.__m3; return s.played > window.__m3 + 20; })()`, 15000);
+  const where = (page) => page.evaluate(() => [__dbg.P.x, __dbg.P.gy, __dbg.P.z]);
+  const hers = await where(ada), his = await where(ben), along = Math.hypot(his[0] - hers[0], his[2] - hers[2]), straight = Math.hypot(along, his[1] - hers[1]);
+  const fromAbove = (await stats(ben)).speakers[0];
+  check('on the catwalk he is over four metres up, and still in earshot of her', his[1] - hers[1] > 4 && straight < 12 && !!fromAbove, { hers, his, along, straight });
+  check('the page takes her to be as far off as she is in a straight line, and plays her quieter than it would for the distance along the ground',
+    fromAbove && Math.abs(fromAbove.distance - straight) < 0.2 && straight > along + 0.8 && Math.abs(fromAbove.level - (12 - straight) / 10.5) < 0.03 && fromAbove.level < (12 - along) / 10.5 - 0.05, { fromAbove, along, straight });
+  await ben.evaluate(() => __dbg.view({ place: 0 }));
+
   console.log('--- coming back to the page');
   // Ada's microphone is on. She loads the page again, as someone does who comes back later or through a gate.
   await ada.reload();

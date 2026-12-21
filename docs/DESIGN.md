@@ -406,9 +406,12 @@ street):
   thrown away. A pause in someone's speech is played as the same
   pause.
 - **Volume** is full within a metre and a half and falls evenly to
-  nothing at the radius, measured along the ground as the server
-  measures it. So someone on the catwalk is heard by someone under
-  it: neither the server nor this knows of floors or walls.
+  nothing at the radius, measured in a straight line with height
+  counted, as the server measures it (since 21 December 2026; see
+  "Height counts", below). Until then both measured along the
+  ground, and someone on the catwalk was heard by someone under it
+  as if from beside them. Neither the server nor this knows of
+  floors or walls.
 - **Which side** (added later on 19 December 2026, at Giles's word:
   "A speaker's voice should come from the side where the speaker
   is"). Someone to the right of the way the view is looking is
@@ -505,7 +508,8 @@ say how any of it sounds.**
    turning the microphone on turns the sound on.
 2. Volume is measured along the ground, as the server measures
    earshot, so that someone on the catwalk is heard by someone
-   standing under it.
+   standing under it. **Answered on 21 December 2026**: height
+   counts, on the server and here ("Height counts", below).
 3. The page's code is one file that knows nothing of the street, so
    that it can be lifted out for the second site.
 
@@ -578,6 +582,21 @@ works on the iPhone has not been asked.
 Giles: "otherwise people have to shout over it -- which would be
 actually pretty realistic in-world, but is too annoying". That level
 is the street's own mix, 100% on the rain's slider.
+
+**Height counts** (21 December 2026). Porting voice to Nerathis,
+where people swim, showed that one setting in the place file,
+`height_counts`, did two jobs on the server: whether the speed check
+measures a move up and down, and whether earshot does. Giles's
+decision: earshot is a straight line in every place, and the setting
+is about the speed check only (now `max_speed_counts_height`; this
+site leaves it out, as before, since stairs are the ground's
+business). Of this street: "The fade from the catwalk is realistic
+and I think would work well." So the page's fade counts height too
+(`volume` in `62-voice.js`), and the site moved to the core that
+measures earshot so. The catwalk is 4.4 m up: someone on it is
+heard from the pavement beneath at about seven tenths, where they
+were at full. The voice test stands one of its two on the catwalk
+and checks the distance and the level. In headless Chromium only.
 
 **Still not tried**: Firefox, Safari on a Mac, two people speaking
 at once, more than two people, a poor connection, and the two far

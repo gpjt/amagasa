@@ -44,6 +44,14 @@ those steps, and two people spoke through it, a desktop and an
 iPhone, each hearing the other. So `/voice` passes through this
 machine's nginx with nothing changed.
 
+**Height counts in how far a voice carries, from `wwwad-core`
+`1040bec`** (21 December 2026; `docs/DESIGN.md`, "Height counts").
+The server and the page change together, so it needs the whole
+update with the restart. To see it: one person on the catwalk and
+one on the pavement under it. The one above should sound clearly
+quieter than when they stand side by side, where before they were
+at full.
+
 ## What it is
 
 | | |
