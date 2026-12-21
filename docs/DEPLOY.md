@@ -50,7 +50,7 @@ The server and the page change together, so it needs the whole
 update with the restart. To see it: one person on the catwalk and
 one on the pavement under it. The one above should sound clearly
 quieter than when they stand side by side, where before they were
-at full.
+at full. Giles deployed it that day and reports that it works well.
 
 ## What it is
 

@@ -596,7 +596,8 @@ and I think would work well." So the page's fade counts height too
 measures earshot so. The catwalk is 4.4 m up: someone on it is
 heard from the pavement beneath at about seven tenths, where they
 were at full. The voice test stands one of its two on the catwalk
-and checks the distance and the level. In headless Chromium only.
+and checks the distance and the level. Giles deployed it the same
+day and tried the catwalk: "the street works well now."
 
 **Still not tried**: Firefox, Safari on a Mac, two people speaking
 at once, more than two people, a poor connection, and the two far
