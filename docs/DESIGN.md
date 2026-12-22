@@ -223,6 +223,8 @@ run again since.
   are as they were set for the old picture, which was as pale.
   Until then the picture was of the first moor, a henge with
   lintels, taken from `"walk":[-0.5,27],"yaw":0,"pitch":9`.
+  Deployed by Giles on 22 December 2026, who looked at the gate
+  there: "they look great".
 - The Interstice, in `gpjt/interstice` (made on 18 December 2026 at
   its commit `f801e06`, in a copy of that repository, so as to leave
   nothing behind in a repository another session keeps):
