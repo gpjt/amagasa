@@ -143,6 +143,6 @@ const portalWays = wwwadPortals({
   sign: document.getElementById('door'),
   identity: () => net.identity(),
   onStep(portal, url) { if (TEST) window.__dbg.portalTaken = url.href; return !(TEST && !TEST.portals); },       // under test, only go when the test asks for it
-  onLeave() { $('fade').classList.add('on'); if (document.pointerLockElement) document.exitPointerLock(); net.leave(); },
+  onLeave() { $('fade').classList.add('on'); net.leave(); },
   onReturn(portal) { $('fade').classList.remove('on'); goTo(PLACES.findIndex((p) => p[0] === portal.back)); },
 });
