@@ -59,7 +59,8 @@ goes out by "Updating", the whole of it with the restart, since
 `place.json` changes, and nothing a visitor meets is meant to: the
 buttons, the menu, the rain and what a browser remembered should be
 as they were. Worth a look after: the five buttons at the top right,
-the sound menu, and a voice from one side. Not yet deployed.
+the sound menu, and a voice from one side. Giles deployed it on 22
+December 2026.
 
 ## What it is
 
