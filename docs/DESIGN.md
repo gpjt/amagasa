@@ -883,6 +883,27 @@ settled (Giles is "less sure").
    the hint at the bottom; Giles thought it worth curing. Looked at in
    the voice test's phone pictures: the hint is clear of the line
    "One other person is here." Not yet deployed.
+9. Moved to wwwad-core `2d7a06a` and wwwad-walk `d1e4746` (22
+   December 2026), by the site template's entry for a copy that
+   already has voice ("22 December 2026, later: the owner's mix" in
+   its `CHANGES.md`). In that core a site can say how loud its own
+   sound and people's voices are for a visitor who has touched
+   nothing (`mix`, given to `wwwadSound`; core's `docs/VOICE.md`,
+   "How loud to make it: the mix"). **The street gives none, and
+   needs none**: Giles's mix here is the rain at `RAIN` in
+   `src/90-player.js`, turned down in the street's own code, with
+   voices at full, and the guide keeps that as a way of doing it.
+   So nothing in `src/` changed. If he tunes it again in the sound
+   menu and gives what "Copy settings as JSON" copies, that goes in
+   whole as `mix` and `tune`, and `RAIN` stays as it is: the copied
+   figure for the rain is a share of what the code plays. The
+   walking library's change is a refusal in words that this site
+   cannot meet (it gives no `alsoButtons`). The whole suite passes
+   on the new pins with no test changed, the street's own voice
+   test included, which checks what the menu copies. The phone's
+   menu was looked at (`shots/sound_phone_menu.jpg`): it opens
+   under the buttons and clear of the street's name. Not yet
+   deployed.
 
 ## Bots
 

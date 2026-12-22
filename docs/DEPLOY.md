@@ -62,6 +62,15 @@ as they were. Worth a look after: the five buttons at the top right,
 the sound menu, and a voice from one side. Giles deployed it on 22
 December 2026.
 
+**Moved to `wwwad-core` `2d7a06a` and `wwwad-walk` `d1e4746`** (22
+December 2026, later; `docs/DESIGN.md`, "Done since the move", 9). It
+goes out by "Updating", the whole of it, since `package.json`
+changes. Only the page's shared code is different, and nothing a
+visitor meets is meant to change: the rain and voices are as loud as
+they were, the sliders read as they did, and what a browser
+remembered is kept. The walking hint on a phone (8 in that list)
+goes out with it. Not yet deployed.
+
 ## What it is
 
 | | |
