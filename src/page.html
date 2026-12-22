@@ -76,6 +76,9 @@ body[data-mode="walk"] .hud { display: flex; }
 #places { min-width: 12.5rem; }
 #places button { padding: 8px 12px; }
 body[data-net="on"] #hint, body[data-net="watch"] #hint { bottom: 62px; }
+/* On a narrow screen the hint, in the middle, and the chat's newest lines, at the left, want the same strip above the chat's
+   buttons: there the hint sits higher, clear of two lines. */
+@media (max-width: 700px) { body[data-net="on"] #hint, body[data-net="watch"] #hint { bottom: 126px; } }
 /* Other visitors: a name over each head, and for a few seconds what they last said. Positioned by the script every frame. */
 /* Names over heads come from wwwad-visitors.js in wwwad-core, which brings their layout. Here: the colours of what is said, and only while walking. */
 #labels { display: none; --wwwad-bubble: rgba(245, 240, 228, 0.93); --wwwad-bubble-text: var(--ink); }

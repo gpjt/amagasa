@@ -876,6 +876,13 @@ settled (Giles is "less sure").
    Tallowwick", above.
 7. The gate to Nerathis taken out (19 December 2026): "The gate to
    Nerathis", above. The street has three gates.
+8. The walking hint lifted on a screen narrower than 700 px (22
+   December 2026; `src/page.html`, `bottom: 126px`), where the chat's
+   newest lines used to lie across it on a phone. Found by the agent
+   that keeps Hainmoor, in that site, and the same in every site with
+   the hint at the bottom; Giles thought it worth curing. Looked at in
+   the voice test's phone pictures: the hint is clear of the line
+   "One other person is here." Not yet deployed.
 
 ## Bots
 
