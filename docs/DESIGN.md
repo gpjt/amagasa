@@ -146,7 +146,7 @@ gates. They are not built into the page: the server sends them.
 
 Each gate shows the place it leads to: a small picture of that site's
 scene, because code here cannot draw another site's scene. The three
-are `portal-palazzo.jpg` (30 kB), `portal-hainmoor.jpg` (7 kB) and
+are `portal-palazzo.jpg` (30 kB), `portal-hainmoor.jpg` (15 kB) and
 `portal-interstice.jpg` (57 kB: a pen drawing, all fine lines, which
 does not pack down as the others do), in `static/pictures/`.
 
@@ -201,14 +201,28 @@ run again since.
 
   and copy its `shots/portal_view.jpg` over
   `static/pictures/portal-palazzo.jpg` here.
-- The moor, in `gpjt/hainmoor`:
+- The moor, in `gpjt/hainmoor` (remade on 22 December 2026 at its
+  commit `ed5df1a`, in a copy of that repository, so as to leave
+  nothing behind in a repository another session keeps):
 
   ```
-  npm run shot -- '{"w":216,"h":450,"shots":[{"out":"shots/portal_view_tall.jpg","ui":0,"walk":[-0.5,27],"yaw":0,"pitch":9}]}'
+  npm run shot -- '{"w":216,"h":450,"shots":[{"out":"shots/portal_view_tall.jpg","ui":0,"walk":[0.4,11.5],"yaw":352,"pitch":6,"part":0.4,"clock":1205,"t":4}]}'
   ```
 
   and copy its `shots/portal_view_tall.jpg` over
-  `static/pictures/portal-hainmoor.jpg` here.
+  `static/pictures/portal-hainmoor.jpg` here. The moor was made
+  again from 20 December 2026 (a ring of stones in fog that parts
+  and shuts, drawn as a watercolour), and its own notes say that
+  each site showing it through a door needs its picture remade.
+  This one is from "The ring" there, looking at the two tall
+  stones, with the fog held two fifths open (`"part":0.4`). With
+  the fog shut, which is how the moor mostly is, the stones were
+  all but lost behind the mist this gate adds of its own: both were
+  tried in the gate and looked at (`shots/gate_hainmoor.png`).
+  Nothing in `49-portal.js` changed: the gate's mist and contrast
+  are as they were set for the old picture, which was as pale.
+  Until then the picture was of the first moor, a henge with
+  lintels, taken from `"walk":[-0.5,27],"yaw":0,"pitch":9`.
 - The Interstice, in `gpjt/interstice` (made on 18 December 2026 at
   its commit `f801e06`, in a copy of that repository, so as to leave
   nothing behind in a repository another session keeps):
