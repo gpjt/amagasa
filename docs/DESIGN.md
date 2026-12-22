@@ -882,7 +882,7 @@ settled (Giles is "less sure").
    that keeps Hainmoor, in that site, and the same in every site with
    the hint at the bottom; Giles thought it worth curing. Looked at in
    the voice test's phone pictures: the hint is clear of the line
-   "One other person is here." Not yet deployed.
+   "One other person is here." Deployed by Giles on 22 December 2026.
 9. Moved to wwwad-core `2d7a06a` and wwwad-walk `d1e4746` (22
    December 2026), by the site template's entry for a copy that
    already has voice ("22 December 2026, later: the owner's mix" in
@@ -902,8 +902,8 @@ settled (Giles is "less sure").
    on the new pins with no test changed, the street's own voice
    test included, which checks what the menu copies. The phone's
    menu was looked at (`shots/sound_phone_menu.jpg`): it opens
-   under the buttons and clear of the street's name. Not yet
-   deployed.
+   under the buttons and clear of the street's name. Deployed by
+   Giles on 22 December 2026.
 
 ## Bots
 

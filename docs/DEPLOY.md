@@ -69,7 +69,7 @@ changes. Only the page's shared code is different, and nothing a
 visitor meets is meant to change: the rain and voices are as loud as
 they were, the sliders read as they did, and what a browser
 remembered is kept. The walking hint on a phone (8 in that list)
-goes out with it. Not yet deployed.
+goes out with it. Deployed by Giles on 22 December 2026.
 
 ## What it is
 
