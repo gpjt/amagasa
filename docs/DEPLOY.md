@@ -77,7 +77,7 @@ the move", 10). It goes out by "Updating", the whole of it, since
 `package.json` changes. Only the page is different. Worth a look
 after, on a desktop: a click on the view does nothing but give it
 the keyboard, a drag looks around, and the hint says nothing of
-holding the view. Not yet deployed.
+holding the view. Deployed by Giles on 22 December 2026, and right.
 
 ## What it is
 

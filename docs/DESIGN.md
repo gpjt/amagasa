@@ -916,7 +916,8 @@ settled (Giles is "less sure").
    opening the chat (`60-visitors.js`), came out: nothing holds it.
    The whole suite passes on the new pin; the walking library's
    test of the published page now checks that a click does not take
-   the mouse. Not yet deployed.
+   the mouse. Deployed by Giles on 22 December 2026, who looked at
+   it there and found it right.
 
 ## Bots
 
