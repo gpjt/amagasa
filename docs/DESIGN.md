@@ -391,7 +391,9 @@ site, and then to core, which was the order Giles set. What follows
 is kept as the record of how they came to be as they are; where it
 names those two files, read core's. What is still this site's: the
 rain and its level, the reverb's numbers and the radius, where the
-box sits (`src/page.html`), and the pin and full-screen buttons. The
+box sits (`src/page.html`), and the pin and full-screen buttons,
+whose pictures and round look are core's too since 22 December
+(`client/wwwad-icons.js`: `wwwadIcon`, called in `90-player.js`). The
 controls now make their own buttons and bring their own styles, as
 the chat box does, taking colours from the same variables; the
 street's page gives them two empty elements, `#sound` and

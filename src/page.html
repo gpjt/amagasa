@@ -84,15 +84,8 @@ body[data-mode="walk"] #labels { display: block; }
 /* Chat is the shared box from wwwad-chat.js in wwwad-core, which brings its own layout. Here: only while walking. */
 body:not([data-mode="walk"]) #chat { display: none; }
 /* The buttons at the top are pictures: a loudspeaker with an arrow beside it, a microphone, a pin and full screen. The first
-   three, with their notice and menu, are made and styled by wwwad-core's wwwad-sound.js, in #sound and #soundBox. The pin
-   and full screen are this page's own, drawn to match: a picture has parts for "on" and for "off", shown by aria-pressed. */
-.icon { width: 40px; height: 40px; padding: 0; display: inline-grid; place-items: center; }
-.icon[hidden] { display: none; }
-.icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.icon .on, .icon[aria-pressed="true"] .off { display: none; }
-.icon[aria-pressed="true"] .on { display: inline; }
-.icon:disabled { cursor: default; }
-.icon:disabled svg { opacity: 0.35; }
+   three, with their notice and menu, are made by wwwad-core's wwwad-sound.js, in #sound and #soundBox. The pin and full
+   screen are this page's own buttons, given their pictures by wwwad-core's wwwad-icons.js, which holds the look of all five. */
 /* Under the buttons: a notice, when there is something to say, and the sound menu. Only while walking. */
 #soundBox { top: 58px; z-index: 6; }
 body:not([data-mode="walk"]) #soundBox { display: none; }
@@ -104,8 +97,8 @@ body:not([data-mode="walk"]) #door { display: none; }
 <div id="mark" class="hud ui"><span class="plate jp" lang="ja" aria-hidden="true">雨傘通り</span><span class="plate lat">Amagasa-dōri</span></div>
 <div id="tools" class="hud ui">
   <span id="sound"></span>
-  <button id="placesBtn" class="chip icon" type="button" aria-label="Places" title="Places: jump to another part of the street" aria-haspopup="true" aria-expanded="false" aria-controls="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-6.5-6.4-6.5-11.3a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11.3-6.5 11.3z"/><circle cx="12" cy="10" r="2.4"/></svg></button>
-  <button id="fsBtn" class="chip icon" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+  <button id="placesBtn" class="chip" type="button" aria-label="Places" title="Places: jump to another part of the street" aria-haspopup="true" aria-expanded="false" aria-controls="places"></button>
+  <button id="fsBtn" class="chip" type="button" aria-label="Full screen" title="Full screen"></button>
 </div>
 <div id="soundBox" class="ui"></div>
 <nav id="places" class="ui" aria-label="Jump to a place" hidden></nav>

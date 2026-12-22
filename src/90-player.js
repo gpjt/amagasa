@@ -19,6 +19,7 @@ const PLACES = [   // name, x, z, heading (0 = up the street toward the railway,
 // the other end of each portal asks for its one by name, and place.json lists them all.
 const OFF_MENU = ['Hainmoor gate', 'Palazzo gate', 'Interstice gate'];
 
+wwwadIcon($('placesBtn'), 'places'); wwwadIcon($('fsBtn'), 'fullscreen');       // their pictures, from wwwad-core's wwwad-icons.js; what they do is the walking library's
 const walker = wwwadWalk({
   view: canvas, camera, colliders, floors, reduced: REDUCED, test: !!TEST,
   body: { radius: 0.36, step: 0.5, drop: 0.95, eye: 1.66 }, speed: { walk: 2.6, run: 5.4 }, start: { x: 0.6, z: 58, yaw: 0 },

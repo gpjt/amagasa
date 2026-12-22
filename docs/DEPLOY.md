@@ -52,6 +52,15 @@ one on the pavement under it. The one above should sound clearly
 quieter than when they stand side by side, where before they were
 at full. Giles deployed it that day and reports that it works well.
 
+**The voice code and the buttons' pictures come from `wwwad-core`
+`4e7830c`** (22 December 2026): the site keeps no copy of either. It
+goes out by "Updating", the whole of it with the restart, since
+`package.json` changes. Nothing in nginx's file, the settings or
+`place.json` changes, and nothing a visitor meets is meant to: the
+buttons, the menu, the rain and what a browser remembered should be
+as they were. Worth a look after: the five buttons at the top right,
+the sound menu, and a voice from one side. Not yet deployed.
+
 ## What it is
 
 | | |

@@ -63,7 +63,10 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   loudspeaker switch and its menu, the microphone's switch, the
   notices, what a browser remembers) began here and are
   wwwad-core's since 21 December 2026: `client/wwwad-voice.js` and
-  `client/wwwad-sound.js` there. Change them there, not here.
+  `client/wwwad-sound.js` there. Change them there, not here. The
+  pictures on all five buttons at the top are core's
+  `client/wwwad-icons.js` (22 December); the pin and full-screen
+  buttons themselves are this page's, worked by the walking library.
   `src/90-player.js` tells them of the street (positions, the rain,
   the reverb), and `src/page.html` gives them two empty elements.
   `test/voice.cjs` checks them here in two headless browsers. The
