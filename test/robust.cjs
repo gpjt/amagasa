@@ -31,9 +31,9 @@ const { site, launch, serve, watch, checker } = require('wwwad-core/test/tools/b
   check('portrait widens the vertical field of view', z.fov > start.fov, z);
   const before = await page.evaluate(() => [__dbg.P.x, __dbg.P.z]);
   await page.evaluate(() => __dbg.setRatio(1)); await page.waitForTimeout(800);
-  await page.click('#soundBtn'); await page.waitForTimeout(300);
+  await page.click('.wwwad-sound-on'); await page.waitForTimeout(300);
   await page.click('#placesBtn'); await page.click('#places button:nth-child(5)'); await page.waitForTimeout(1500);
-  const sound = await page.evaluate(() => document.getElementById('soundBtn').getAttribute('aria-label') + (__dbg.rain() && __dbg.rain().on ? ', and the rain is playing' : '')), at = await page.evaluate(() => [__dbg.P.x, __dbg.P.z]);
+  const sound = await page.evaluate(() => document.querySelector('.wwwad-sound-on').getAttribute('aria-label') + (__dbg.rain() && __dbg.rain().on ? ', and the rain is playing' : '')), at = await page.evaluate(() => [__dbg.P.x, __dbg.P.z]);
   console.log('sound:', sound, '| place:', JSON.stringify(at));
   check('the sound button turns sound on', sound === 'Sound: on, and the rain is playing', sound);
   check('a Places entry moves the visitor', Math.hypot(at[0] - before[0], at[1] - before[1]) > 5, { before, at });

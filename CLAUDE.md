@@ -59,12 +59,14 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   on for the machine the same day.
 - **Voice chat** (19 and 20 December 2026; `docs/DESIGN.md`, "Voice:
   a first cut" and "The sound controls"). `place.json` turns it on
-  with a radius of 12 m. `src/62-voice.js` is the voice code, which
-  draws nothing; `src/64-sound.js` is the controls: the loudspeaker
-  switch and its menu, the microphone's switch, the notices, and
-  what a browser remembers. Neither knows anything of the street:
-  they are meant to be lifted out for other sites, so keep it that
-  way. `test/voice.cjs` checks them in two headless browsers. The
+  with a radius of 12 m. The voice code and the controls (the
+  loudspeaker switch and its menu, the microphone's switch, the
+  notices, what a browser remembers) began here and are
+  wwwad-core's since 21 December 2026: `client/wwwad-voice.js` and
+  `client/wwwad-sound.js` there. Change them there, not here.
+  `src/90-player.js` tells them of the street (positions, the rain,
+  the reverb), and `src/page.html` gives them two empty elements.
+  `test/voice.cjs` checks them here in two headless browsers. The
   controls were designed point by point with Giles: change how they
   behave only at his word. The voice code's numbers (reverb, the far
   ear) are his, by ear, "a starting point": change them only to

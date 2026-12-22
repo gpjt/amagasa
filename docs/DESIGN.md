@@ -83,13 +83,11 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
 - `60-visitors.js` what core's visitors code needs to know about the
   street, with the hooks that stop walking while the chat box is open
   (the figure is in `47-people.js`)
-- `62-voice.js` voice chat: the microphone, and playing the people
-  nearby ("Voice: a first cut", below). It draws nothing and knows
-  nothing of the street
-- `64-sound.js` the sound controls: the loudspeaker and its menu, the
-  microphone's button, the notices, and what a browser remembers
-  ("The sound controls", below). It knows nothing of the street or of
-  how voice works
+- voice chat and the sound controls are not here: they are
+  wwwad-core's `client/wwwad-voice.js` and `client/wwwad-sound.js`,
+  which began here as `62-voice.js` and `64-sound.js` ("Voice: a
+  first cut" and "The sound controls", below). `90-player.js` tells
+  them of the street: where people are, the rain, the reverb
 - `90-player.js` the places, what wwwad-walk needs to know about the
   street (its ground rule: floors only), then sound, the quality tuner,
   the frame loop, start-up and the tests' hooks
@@ -384,6 +382,23 @@ of numbers to be tuned by ear. They were ugly on purpose and are
 gone: "The sound controls", below, took their place on 20 December.
 What follows in this section, how voice works and what was tried, is
 as it stands.
+
+**The voice code and the sound controls are wwwad-core's now** (21
+December 2026): `client/wwwad-voice.js` and `client/wwwad-sound.js`
+there, with its `docs/VOICE.md` as the guide. They began here as
+`src/62-voice.js` and `src/64-sound.js`, went to Nerathis as a second
+site, and then to core, which was the order Giles set. What follows
+is kept as the record of how they came to be as they are; where it
+names those two files, read core's. What is still this site's: the
+rain and its level, the reverb's numbers and the radius, where the
+box sits (`src/page.html`), and the pin and full-screen buttons. The
+controls now make their own buttons and bring their own styles, as
+the chat box does, taking colours from the same variables; the
+street's page gives them two empty elements, `#sound` and
+`#soundBox`. Which side a voice is on is now worked out from the
+view's right-hand side in three dimensions, where it was the way the
+view looks along the ground. Nothing a visitor meets was meant to
+change, and what their browser remembered carries over.
 
 **How it works** (`src/62-voice.js`, which is given the connection
 and where people are, draws nothing, and knows nothing else of the

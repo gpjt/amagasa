@@ -26,7 +26,6 @@ const walker = wwwadWalk({
   stand: (x, z, y) => standAt(x, z, y),                    // for walking: only where the whole body has floor under it
   places: PLACES, offMenu: OFF_MENU,
   elements: { placesBtn: $('placesBtn'), places: $('places'), fsBtn: $('fsBtn'), hint: $('hint'), fade: $('fade'), joy: $('joy'), knob: $('knob') },
-  alsoButtons: [$('soundBtn'), $('soundMoreBtn'), $('micBtn')],
   canChat: () => net.present, openChat: () => net.chat.open(),
   onPlace() { standAside(); net.enter(); },                 // step aside from anyone already there, and tell the server
   onMode() { resize(true); },                                   // the overview and the walk have different fields of view
@@ -43,8 +42,8 @@ function standAt(x, z, y) {                              // ground height if the
 
 // --- sound: rain, made from noise; off until asked for, and duller when there is a roof overhead -----------
 let audio = null;
-let voice = null;                                          // voice chat (62-voice.js), once the page has a connection to ask
-let sound = null;                                          // the buttons and the menu for everything heard, and the microphone (64-sound.js)
+let voice = null;                                          // voice chat (wwwad-core's wwwad-voice.js), once the page has a connection to ask
+let sound = null;                                          // the buttons and the menu for everything heard, and the microphone (wwwad-core's wwwad-sound.js)
 const voiceLooks = new THREE.Vector3();
 // How loud the rain is: less under a roof. RAIN is its level beside what it was until 19 December 2026. It went to four fifths
 // that day, when Giles found it "pretty loud" and a voice too low against it, and to three fifths of that on 20 December, when
@@ -55,7 +54,7 @@ const RAIN = 0.48;
 let rainVolume = RAIN;
 const rainLevel = () => (audio.on ? (audio.covered ? 0.07 : 0.12) * rainVolume : 0);
 function rainTo(seconds) { audio.out.gain.setTargetAtTime(rainLevel(), audio.ctx.currentTime, seconds); }
-// Play the rain, or stop it. `level` is 1 for the street's own mix (the sound menu's slider, 64-sound.js). It is made the first
+// Play the rain, or stop it. `level` is 1 for the street's own mix (the sound menu's slider, in wwwad-core's wwwad-sound.js). It is made the first
 // time it is asked for, which must be at a press or a key: a browser will not start sound before one.
 function rainSound(play, level) {
   if (!audio) {
@@ -181,16 +180,16 @@ async function main() {
   tune.msaa0 = composer ? composer.renderTarget1.samples : 0; tune.mirror0 = mirrorEvery;
   resize(true);
   walker.bind(); net.bind();
-  // Voice, where there is a server to ask (62-voice.js). With none there is no voice, and the sound controls work the rain alone.
-  if (net.client) voice = streetVoice({ client: net.client, me: () => [P.x, P.gy, P.z],
+  // Voice, where there is a server to ask (wwwad-core's wwwad-voice.js). With none there is no voice, and the sound controls work the rain alone.
+  if (net.client) voice = wwwadVoice({ client: net.client, me: () => [P.x, P.gy, P.z],
     where: (id) => { const v = net.visitors.get(id); return v ? [v.x, v.y, v.z] : null; },
-    facing: () => { camera.getWorldDirection(voiceLooks); return [voiceLooks.x, voiceLooks.z]; },       // the way the view looks: what is on the right of the screen is heard on the right
+    right: () => { camera.updateMatrixWorld(); voiceLooks.setFromMatrixColumn(camera.matrixWorld, 0); return [voiceLooks.x, voiceLooks.y, voiceLooks.z]; },       // the view's right-hand side: what is on the right of the screen is heard on the right
     // How the street answers a voice: a short, dull echo that carries a long way. Giles's numbers, by ear, 20 December 2026: "a
     // starting point", to be tweaked.
     tune: { reverb: 0.15, reverbSeconds: 1.1, reverbBright: 2200, reverbDelayMs: 15, reverbFar: 0.25 },
     changed: (what) => { if (sound) sound.voiceChanged(what); }, notice: (text) => { if (sound) sound.note(text); } });
   const closePlaces = () => { $('places').hidden = true; $('placesBtn').setAttribute('aria-expanded', 'false'); };
-  sound = streetSound({ elements: { soundBtn: $('soundBtn'), moreBtn: $('soundMoreBtn'), micBtn: $('micBtn'), menu: $('soundMenu'), note: $('soundNote') },
+  sound = wwwadSound({ buttons: $('sound'), box: $('soundBox'), buttonClass: 'chip',
     voice, background: rainSound, backgroundLabel: 'Rain', wake: () => { rainWake(); if (voice) voice.wake(); },
     closeOthers: closePlaces, refocus: () => $('view').focus({ preventScroll: true }) });
   $('placesBtn').addEventListener('click', () => sound.closeMenu());
