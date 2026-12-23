@@ -934,6 +934,18 @@ settled (Giles is "less sure").
    test of the published page now checks that a click does not take
    the mouse. Deployed by Giles on 22 December 2026, who looked at
    it there and found it right.
+11. **Moved to wwwad-core `39b4d7e` for a fault in voice** (23
+   December 2026): someone who turned their microphone off and on again was not
+   heard again by anyone who had heard them before, until some
+   twenty-two minutes after they first turned it on. Found on 23
+   December 2026 by a new test in core, of four people speaking at
+   once, and cured there in one line of the shared voice code
+   (core's `client/wwwad-voice.js`, `play()`). Nothing in
+   `src/` changed, and nothing but that is different for a
+   visitor. The whole suite passes on the new pin with no test
+   changed. No test here has a microphone turned off and on with a
+   listener by: that is core's, where the fault was seen and then
+   seen gone. Not yet deployed.
 
 ## Bots
 

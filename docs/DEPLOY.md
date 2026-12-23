@@ -79,6 +79,13 @@ after, on a desktop: a click on the view does nothing but give it
 the keyboard, a drag looks around, and the hint says nothing of
 holding the view. Deployed by Giles on 22 December 2026, and right.
 
+**Moved to `wwwad-core` `39b4d7e`: a microphone turned off and on is
+heard again** (23 December 2026; `docs/DESIGN.md`, "Done since the
+move", 11). It goes out by "Updating", the whole of it, since
+`package.json` changes. Only the page's shared code is different.
+Worth trying after, with a second person: turn the microphone off
+and on, and be heard again. Not yet deployed.
+
 ## What it is
 
 | | |
