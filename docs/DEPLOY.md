@@ -84,7 +84,8 @@ heard again** (23 December 2026; `docs/DESIGN.md`, "Done since the
 move", 11). It goes out by "Updating", the whole of it, since
 `package.json` changes. Only the page's shared code is different.
 Worth trying after, with a second person: turn the microphone off
-and on, and be heard again. Not yet deployed.
+and on, and be heard again. Deployed by Giles on 23 December 2026,
+who checked it and found it working.
 
 ## What it is
 

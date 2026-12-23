@@ -945,7 +945,8 @@ settled (Giles is "less sure").
    visitor. The whole suite passes on the new pin with no test
    changed. No test here has a microphone turned off and on with a
    listener by: that is core's, where the fault was seen and then
-   seen gone. Not yet deployed.
+   seen gone. Deployed by Giles on 23 December 2026, who checked it
+   there and found it working.
 
 ## Bots
 
