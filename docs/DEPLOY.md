@@ -87,6 +87,15 @@ Worth trying after, with a second person: turn the microphone off
 and on, and be heard again. Deployed by Giles on 23 December 2026,
 who checked it and found it working.
 
+**The arrow keys look; moved to `wwwad-walk` `a6aa1fd` and
+`wwwad-core` `081245f`** (29 December 2026; `docs/DESIGN.md`, "Done
+since the move", 12). It goes out by "Updating", the whole of it,
+with the restart: the server's code is newer too, and the server
+and the page go together. No avatars here: the place file does not
+ask for them. Worth a look after, on a desktop: W, A, S and D walk,
+the four arrows look, and the hint says so; and voice with a second
+person, as before. Not yet deployed.
+
 ## What it is
 
 | | |

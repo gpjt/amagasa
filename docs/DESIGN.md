@@ -947,6 +947,21 @@ settled (Giles is "less sure").
    listener by: that is core's, where the fault was seen and then
    seen gone. Deployed by Giles on 23 December 2026, who checked it
    there and found it working.
+12. **The arrow keys look; moved to the newest of both shared
+   libraries** (29 December 2026): wwwad-walk `a6aa1fd`, where W,
+   A, S and D walk and the four arrow keys look, as dragging does
+   (the up and down arrows walked until then; a visitor asked, and
+   Giles agreed), and wwwad-core `081245f`, which has all that core
+   gained since the 23rd: what a wall may do to a voice, and
+   avatars of a visitor's own. **The street uses neither of
+   those**: its place file does not say `"avatars": true`, so
+   nobody is offered one and the server takes none, and it gives
+   the voice code no walls. Giles: only the palace has avatars for
+   now. Nothing in `src/` changed. For a visitor the differences
+   are the keys, the hint ("W A S D to walk, arrows or drag to
+   look"), and in the box for joining in a tick for showing their
+   position and "Cancel" where it said "Not now". The whole suite
+   passes on the new pins with no test changed. Not yet deployed.
 
 ## Bots
 
