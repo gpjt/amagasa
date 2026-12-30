@@ -158,6 +158,16 @@ that day: he joined with a Google account that was on no list,
 was turned away with an address in the list of those kept out, and
 found whose account a name was by the log.
 
+**Moved to `wwwad-core` `149a785`: a "Privacy" link beside the button
+that signs in** (30 December 2026; `docs/DESIGN.md`,
+"Done since the move", 16). The page alone changed, so `git pull` and
+the build line are enough, with no restart ("Updating"). To check
+it: open the site in a window that is not signed in. "Privacy"
+should stand to the right of "Sign in with Google", and lead to
+`https://wwwad.gpjt.dev/privacy.html` in a tab of its own. On a
+phone the two should fit the row. Once joined in, both are gone and
+Chat and You are there. Not yet deployed.
+
 ## What it is
 
 | | |
