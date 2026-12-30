@@ -1024,7 +1024,12 @@ settled (Giles is "less sure").
    wording when an account is turned away. The server's log now has
    the address beside the name on each arrival. Nothing in `src/`
    changed, and the whole suite passes on the new pin with no test
-   changed. Not yet deployed.
+   changed. Deployed by Giles on 30 December 2026 and
+   opened that day, with the list of those kept out empty. Tried by
+   him with the real Google: an account that was on no list signed in
+   and joined; an address put in the list was turned away; and the log
+   gave the address behind a name. **The site is open to anyone with a
+   Google account.**
 
 ## Bots
 
