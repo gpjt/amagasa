@@ -975,8 +975,8 @@ settled (Giles is "less sure").
    street does not use**: it takes no avatars, its own figures
    are of a height, and with nothing asked of it the walking
    library walks as it did. Nothing in `src/` changed, and the
-   whole suite passes on the new pins with no test changed. Not
-   yet deployed. (**Wrong in one thing**, as 14 found: the
+   whole suite passes on the new pins with no test changed.
+   Deployed with 14. (**Wrong in one thing**, as 14 found: the
    street's figures are not all of a height.)
 14. **A visitor sees from the visor of their own figure** (30
    December 2026): moved to wwwad-core `01b5c9c`. Giles, of the
@@ -1004,8 +1004,14 @@ settled (Giles is "less sure").
    two facing each other and one to the side: the taller sees
    the other's visor a little below the middle of the view, the
    shorter a little above it, and from the side their two
-   heights can be told apart. **Not checked:** a phone in the
-   hand, and nobody has yet tried it. Not yet deployed.
+   heights can be told apart. Deployed by Giles on 30 December
+   2026 and tried with a second person: both checks passed, the
+   gaze and the microphone across a change of colour. **Found
+   by him:** nobody can see whether another is looking up or
+   down. The figure does not show it, and the page does not send
+   it (`me` in `src/60-visitors.js` gives the heading alone). On
+   his list for every site (`world-wide-wad`'s design note,
+   "Open questions for Giles").
 
 ## Bots
 

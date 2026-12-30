@@ -104,7 +104,7 @@ to `wwwad-core` `6f94661` and `wwwad-walk` `59b59ac`** (30 December
 with a second person: with the microphone on, open You, change the
 name or the colour, press Change, and go on talking; the other
 should hear you again within a second or two, with nothing pressed.
-Walking should be as it was. Not yet deployed.
+Walking should be as it was. Deployed with the next.
 
 **A visitor sees from the visor of their own figure; moved to
 `wwwad-core` `01b5c9c`** (30 December 2026; `docs/DESIGN.md`, "Done
@@ -114,7 +114,8 @@ after, with a second person: stand facing each other a couple of
 metres apart and look at each other's visors. Each should see the
 other's visor near the middle of the view, a little above or below
 it by their difference in height, and neither should seem to look
-over the other's head. Not yet deployed.
+over the other's head. Deployed by Giles on 30 December 2026 and
+tried: right.
 
 ## What it is
 
