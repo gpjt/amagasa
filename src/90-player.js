@@ -22,7 +22,7 @@ const OFF_MENU = ['Hainmoor gate', 'Palazzo gate', 'Interstice gate'];
 wwwadIcon($('placesBtn'), 'places'); wwwadIcon($('fsBtn'), 'fullscreen');       // their pictures, from wwwad-core's wwwad-icons.js; what they do is the walking library's
 const walker = wwwadWalk({
   view: canvas, camera, colliders, floors, reduced: REDUCED, test: !!TEST,
-  body: { radius: 0.36, step: 0.5, drop: 0.95, eye: 1.66 }, speed: { walk: 2.6, run: 5.4 }, start: { x: 0.6, z: 58, yaw: 0 },
+  body: { radius: 0.36, step: 0.5, drop: 0.95, eye: EYES }, speed: { walk: 2.6, run: 5.4 }, start: { x: 0.6, z: 58, yaw: 0 },
   ground(x, z, y) { const g = floorAt(x, z, y); return g === -Infinity ? 0 : g; },       // for putting the visitor somewhere: the floor there
   stand: (x, z, y) => standAt(x, z, y),                    // for walking: only where the whole body has floor under it
   places: PLACES, offMenu: OFF_MENU,

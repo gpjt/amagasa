@@ -19,6 +19,10 @@ const net = wwwadVisitors({
     onOpen() { keys.clear(); closePlaces(); },      // stop walking while typing
     onClose(byUser) { if (byUser) canvas.focus({ preventScroll: true }); } },                                      // and hand the keys back to walking afterwards
   onJoin() { standAside(); },
+  // The view is at the eyes of the figure the others see. Each visitor's figure is drawn at a size of its own (v.s and v.tall, in
+  // drawVisitors), and core says here what this visitor's is. The street takes no avatars, so `figure` is null; the line is the
+  // site template's whole, for the day it does.
+  worn: (figure, drawn) => walker.setBody(figure ? { eye: figure.eyes, fore: figure.fore, aft: figure.aft } : { eye: EYES * drawn.s * drawn.tall }),
   onStatus() { walker.refreshHint(); },                    // while there is a server, the hint says how to chat
 });
 

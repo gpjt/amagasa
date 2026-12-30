@@ -100,6 +100,17 @@ function microphoneFile() {
   console.log('--- joining in');
   check('both join in', (await join(ada, 'Ada')) && (await join(ben, 'Ben')));
   check('each sees the other', (await until(ada, '__dbg.visitors().length === 1')) && (await until(ben, '__dbg.visitors().length === 1')));
+  // Where each is looking from: the visor of their own figure (1.6 m up at the middle size: EYES in src/47-people.js), at the
+  // size the other one's page draws it. Not a matter of voice; it is here because this test has two visitors who are in.
+  const sizeSeen = (page) => page.evaluate(() => { const v = [...__dbg.net.visitors.values()][0]; return v.s * v.tall; });
+  const eyesUp = (page) => page.evaluate(() => __dbg.camera.position.y - __dbg.P.gy);
+  const adaSize = await sizeSeen(ben), benSize = await sizeSeen(ada);
+  await until(ada, 'Math.abs(__dbg.camera.position.y - __dbg.P.gy - ' + 1.6 * adaSize + ') < 0.005', 5000);
+  await until(ben, 'Math.abs(__dbg.camera.position.y - __dbg.P.gy - ' + 1.6 * benSize + ') < 0.005', 5000);
+  const adaUp = await eyesUp(ada), benUp = await eyesUp(ben);
+  check('each sees from the visor of their own figure, at the size the other sees it (the `worn` line in src/60-visitors.js)',
+    Math.abs(adaUp - 1.6 * adaSize) < 0.005 && Math.abs(benUp - 1.6 * benSize) < 0.005 && (Math.abs(adaSize - 1) > 0.008 || Math.abs(benSize - 1) > 0.008),
+    { ada: [adaUp, adaSize], ben: [benUp, benSize] });
   a = await ui(ada); b = await ui(ben);
   check('a denizen has a microphone button, and it is off', a.mic && b.mic && !a.micOn && !b.micOn, [a, b]);
   check('Ada\'s browser remembered that her sound was on, across signing in; Ben\'s is still off', a.sound && a.state.kept.on === true && !b.sound && b.state.kept.on === undefined, [a.state, b.state]);

@@ -976,7 +976,36 @@ settled (Giles is "less sure").
    are of a height, and with nothing asked of it the walking
    library walks as it did. Nothing in `src/` changed, and the
    whole suite passes on the new pins with no test changed. Not
-   yet deployed.
+   yet deployed. (**Wrong in one thing**, as 14 found: the
+   street's figures are not all of a height.)
+14. **A visitor sees from the visor of their own figure** (30
+   December 2026): moved to wwwad-core `01b5c9c`. Giles, of the
+   deployed sites: a gaze that misses is seen at once, so two who
+   face each other must each see the other looking at them. Each
+   visitor's figure here is drawn at a size of its own (`v.s` and
+   `v.tall` in `drawVisitors`, which core makes from the id of
+   their stay), from 9 per cent shorter than the middle to 8 per
+   cent taller, and every view was from 1.66 m, above most of
+   their visors. Now `EYES` in `src/47-people.js` is the visor's
+   height at the middle size, 1.6 m; core tells the page how its
+   own visitor's figure is drawn (`worn` in `src/60-visitors.js`),
+   and the view is at `EYES` times that size, from 1.46 m to
+   1.73 m. Before joining in, and for a watcher, it is 1.6 m. So
+   most views are a little lower than they were. A change of
+   name or colour is a new stay with a new size, and the view
+   may shift a little with it. The line is the site template's
+   whole, avatars and all, though the street takes none.
+   `test/voice.cjs`, which has two visitors who are in, checks
+   that each sees from 1.6 m times the size the other's page
+   draws them at; with the line taken out it fails, both views
+   at 1.6 m against figures 3 per cent taller and 4 per cent
+   shorter. The whole suite passes; no walking route was
+   re-recorded. Looked at with three visitors of three sizes,
+   two facing each other and one to the side: the taller sees
+   the other's visor a little below the middle of the view, the
+   shorter a little above it, and from the side their two
+   heights can be told apart. **Not checked:** a phone in the
+   hand, and nobody has yet tried it. Not yet deployed.
 
 ## Bots
 

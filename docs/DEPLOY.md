@@ -106,6 +106,16 @@ name or the colour, press Change, and go on talking; the other
 should hear you again within a second or two, with nothing pressed.
 Walking should be as it was. Not yet deployed.
 
+**A visitor sees from the visor of their own figure; moved to
+`wwwad-core` `01b5c9c`** (30 December 2026; `docs/DESIGN.md`, "Done
+since the move", 14). It goes out by "Updating", the whole of it,
+with the restart, and takes the entry above with it. Worth trying
+after, with a second person: stand facing each other a couple of
+metres apart and look at each other's visors. Each should see the
+other's visor near the middle of the view, a little above or below
+it by their difference in height, and neither should seem to look
+over the other's head. Not yet deployed.
+
 ## What it is
 
 | | |

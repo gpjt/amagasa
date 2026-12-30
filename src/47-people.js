@@ -11,6 +11,9 @@
 
 const VISITOR_MAX = 32;                                    // how many visitors from the network are drawn at once
 let drawVisitors = () => 0;                                // set by buildPeople; draws the visitors in the list and says how many
+// How high a figure's eyes are, at the middle size: its visor. A visitor sees from there (90-player.js), times the size their own
+// figure is drawn at (60-visitors.js), so that two who face each other look each other in the visor. Move the visor and move this.
+const EYES = 1.6;
 const COATS = [[0.022, 0.022, 0.03], [0.04, 0.032, 0.026], [0.02, 0.03, 0.045], [0.055, 0.055, 0.052], [0.06, 0.014, 0.014], [0.065, 0.058, 0.04], [0.03, 0.03, 0.03]];
 
 // aPart: 0 coat and hood, 1 face, 3 legs and shaft, 4 visor, 5 the tip of the shaft
