@@ -1012,6 +1012,19 @@ settled (Giles is "less sure").
    it (`me` in `src/60-visitors.js` gives the heading alone). On
    his list for every site (`world-wide-wad`'s design note,
    "Open questions for Giles").
+15. **Moved to wwwad-core `55b4e5f`: the site may be opened to
+   everyone** (30 December 2026). Giles means to write about the
+   project in public, so a list of friends will no longer do: core
+   lets a site keep a list of those kept out in its place, with
+   anyone else who signs in with Google let in (decision 21's
+   addendum in `world-wide-wad`'s design note). Which list a site
+   has is a line of its settings on the machine, so nothing here
+   says: `docs/DEPLOY.md` has the two commands, to be run after the
+   update. For a visitor the one difference before then is the
+   wording when an account is turned away. The server's log now has
+   the address beside the name on each arrival. Nothing in `src/`
+   changed, and the whole suite passes on the new pin with no test
+   changed. Not yet deployed.
 
 ## Bots
 
