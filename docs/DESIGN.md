@@ -964,6 +964,19 @@ settled (Giles is "less sure").
    passes on the new pins with no test changed. Deployed by Giles,
    who reported on 30 December 2026 that he had tried it there and
    found all of it right.
+13. **The microphone stays on across a change of name or colour;
+   moved to the newest of both shared libraries** (30 December
+   2026): wwwad-core `6f94661` and wwwad-walk `59b59ac`. Found by
+   Giles in a long talk by voice on the 29th: changing what he was
+   seen as turned his microphone off, and it had to be turned on
+   again. Core now keeps it open across a change the visitor has
+   just made themselves, for eight seconds at the most. The same
+   commits carry the view from an avatar's eyes, which **the
+   street does not use**: it takes no avatars, its own figures
+   are of a height, and with nothing asked of it the walking
+   library walks as it did. Nothing in `src/` changed, and the
+   whole suite passes on the new pins with no test changed. Not
+   yet deployed.
 
 ## Bots
 
