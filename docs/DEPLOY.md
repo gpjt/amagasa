@@ -94,7 +94,8 @@ with the restart: the server's code is newer too, and the server
 and the page go together. No avatars here: the place file does not
 ask for them. Worth a look after, on a desktop: W, A, S and D walk,
 the four arrows look, and the hint says so; and voice with a second
-person, as before. Not yet deployed.
+person, as before. Deployed by Giles, who reported on 30 December
+2026 that he had tried it and found all of it right.
 
 ## What it is
 

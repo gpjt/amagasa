@@ -961,7 +961,9 @@ settled (Giles is "less sure").
    are the keys, the hint ("W A S D to walk, arrows or drag to
    look"), and in the box for joining in a tick for showing their
    position and "Cancel" where it said "Not now". The whole suite
-   passes on the new pins with no test changed. Not yet deployed.
+   passes on the new pins with no test changed. Deployed by Giles,
+   who reported on 30 December 2026 that he had tried it there and
+   found all of it right.
 
 ## Bots
 
