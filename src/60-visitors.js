@@ -15,7 +15,7 @@ const net = wwwadVisitors({
   draw: (list) => drawVisitors(list),
   dress(v, n) { v.rgb = new THREE.Color(v.colour).toArray(); v.coat = COATS[n % COATS.length]; },       // the umbrella's colour as the shaders want it, and a coat (47-people.js)
   ...((el) => ({ labels: el('labels'), who: el('who'), nameBox: el('name'), swatchRow: el('swatches'), chat: el('chat') }))((id) => document.getElementById(id)),       // the page's elements
-  privacy: 'https://wwwad.gpjt.dev/privacy.html',          // what these sites keep, log and send: a "Privacy" link beside the button that signs in
+  privacy: 'https://wwwad.gpjt.dev/privacy.html',          // what these sites keep, log and send: a "Privacy" link, last in the row of buttons
   chatOptions: { buttonClass: 'chip',
     onOpen() { keys.clear(); closePlaces(); },      // stop walking while typing
     onClose(byUser) { if (byUser) canvas.focus({ preventScroll: true }); } },                                      // and hand the keys back to walking afterwards

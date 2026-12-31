@@ -1030,18 +1030,23 @@ settled (Giles is "less sure").
    and joined; an address put in the list was turned away; and the log
    gave the address behind a name. **The site is open to anyone with a
    Google account.**
-16. **Moved to wwwad-core `149a785`: a "Privacy" link** (30
+16. **Moved to wwwad-core `0ff39b7`: a "Privacy" link** (30
     December 2026). With the site open to strangers, its server's log
     holds their email addresses, and nothing on the site said so.
     Giles wrote a privacy page for the seven sites he runs
     (`https://wwwad.gpjt.dev/privacy.html`, from `gpjt/wwwad.gpjt.dev`),
     and core's visitors code now takes a page's address and shows a
-    "Privacy" link beside the button that signs in or joins in, for
-    as long as that button is there: one line where this site calls
-    `wwwadVisitors`. Looked at in pictures at a phone's width and a
-    desktop's: the link sits to the right of the button, in the
-    site's own panel colours, and the row fits. The whole suite
-    passes with no test changed. **That page says what this site
+    "Privacy" link last in the row of buttons at the foot of the
+    page: one line where this site calls `wwwadVisitors`. A
+    watcher sees it beside "Sign in with Google"; someone who has
+    joined in sees it after Chat, the count of watchers and You
+    (Giles, that evening: people expect to find a thing in the
+    same place, so it does not go when they join in, as it did at
+    first, nor move into the You panel). Looked at in pictures at
+    a phone's width and a desktop's, as a watcher and as someone
+    joined in with one watcher there: in the site's own panel
+    colours, and the four fit one row at 390 pixels. The whole
+    suite passes with no test changed. **That page says what this site
     keeps, logs and sends: a change here to any of it is a change
     there** (core's `docs/PRIVACY.md` has the shared part). This
     site's own share of it: it fetches three.js from jsDelivr and
