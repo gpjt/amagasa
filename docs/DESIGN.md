@@ -1070,8 +1070,8 @@ settled (Giles is "less sure").
     pictures from both, at seven angles. `test/voice.cjs`, which
     has two visitors who are in, checks that the second page is
     told and tips the head as far, and stops at the limit. The
-    view is still from 1.6 m whichever way the head tips. Not yet
-    deployed.
+    view is still from 1.6 m whichever way the head tips. Deployed
+    by Giles on 31 December 2026 and tried: right.
 
 ## Bots
 

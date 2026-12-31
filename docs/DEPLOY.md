@@ -179,7 +179,8 @@ in, or one person in two windows signed in as two accounts: one
 looks up and then down, and the other should see
 the hood and its lit visor tip up and down with them, from in front
 and from the side. Looking straight up or down, the head stops
-about a third of the way. Not yet deployed.
+about a third of the way. Deployed by Giles on 31 December 2026
+and tried: right.
 
 ## What it is
 
