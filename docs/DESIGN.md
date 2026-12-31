@@ -1051,8 +1051,9 @@ settled (Giles is "less sure").
     there** (core's `docs/PRIVACY.md` has the shared part). This
     site's own share of it: it fetches three.js from jsDelivr and
     its fonts from Google. What a bot let in here does with what
-    it is sent is that bot's own, and the page names each. Not yet
-    deployed.
+    it is sent is that bot's own, and the page names each. Deployed by
+    Giles on 31 December 2026 and tried on a desktop and a phone:
+    right.
 
 ## Bots
 

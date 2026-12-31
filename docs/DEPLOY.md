@@ -168,7 +168,8 @@ Google", and lead to `https://wwwad.gpjt.dev/privacy.html` in a tab
 of its own. Sign in and join in: it should still be there, last in
 the row after Chat, the count of watchers (when someone is watching)
 and You, and on a phone the four should fit one row. It goes while
-the You panel or the box for typing chat is open. Not yet deployed.
+the You panel or the box for typing chat is open. Deployed by Giles
+on 31 December 2026 and tried on a desktop and a phone: right.
 
 ## What it is
 
