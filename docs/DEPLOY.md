@@ -171,6 +171,16 @@ and You, and on a phone the four should fit one row. It goes while
 the You panel or the box for typing chat is open. Deployed by Giles
 on 31 December 2026 and tried on a desktop and a phone: right.
 
+**Heads that tip with a visitor's view** (31 December 2026;
+`docs/DESIGN.md`, "Done since the move", 17). The page alone
+changed, so `git pull` and the build line are enough, with no
+restart ("Updating"). To check it, with two people who have joined
+in, or one person in two windows signed in as two accounts: one
+looks up and then down, and the other should see
+the hood and its lit visor tip up and down with them, from in front
+and from the side. Looking straight up or down, the head stops
+about a third of the way. Not yet deployed.
+
 ## What it is
 
 | | |

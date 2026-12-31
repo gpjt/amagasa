@@ -11,7 +11,7 @@
 const net = wwwadVisitors({
   url: TEST && TEST.server !== undefined ? TEST.server || null : wwwadServerUrl(),       // a test can name a server, or say there is none
   camera, view: canvas, headHeight: 2.36,
-  me: () => [P.x, P.gy, P.z, P.yaw],
+  me: () => [P.x, P.gy, P.z, P.yaw, P.pitch],              // where this visitor is, and the way they look: round, and up or down
   draw: (list) => drawVisitors(list),
   dress(v, n) { v.rgb = new THREE.Color(v.colour).toArray(); v.coat = COATS[n % COATS.length]; },       // the umbrella's colour as the shaders want it, and a coat (47-people.js)
   ...((el) => ({ labels: el('labels'), who: el('who'), nameBox: el('name'), swatchRow: el('swatches'), chat: el('chat') }))((id) => document.getElementById(id)),       // the page's elements

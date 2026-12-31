@@ -1054,6 +1054,24 @@ settled (Giles is "less sure").
     it is sent is that bot's own, and the page names each. Deployed by
     Giles on 31 December 2026 and tried on a desktop and a phone:
     right.
+17. **A figure's head tips with its visitor's view** (31 December
+    2026). Giles, trying the street the day before, found it
+    "another site where you can't see the pitch of someone's gaze":
+    the page told the shared code which way a visitor faced and
+    not how far up or down they looked. It now sends that too (the
+    fifth number of `me` in `src/60-visitors.js`; the protocol
+    always carried it, so nothing changed on the server), and
+    each figure's hood, face and visor tip about the neck as far
+    as its visitor looks (`aHead` and `aPitch` in
+    `src/47-people.js`, a turn in the vertex shader), up to 34
+    degrees either way: a visitor may look nearly straight up or
+    down, and past a neck's reach the head stays. The visor is
+    what shows it, from in front and from the side. Looked at in
+    pictures from both, at seven angles. `test/voice.cjs`, which
+    has two visitors who are in, checks that the second page is
+    told and tips the head as far, and stops at the limit. The
+    view is still from 1.6 m whichever way the head tips. Not yet
+    deployed.
 
 ## Bots
 

@@ -111,6 +111,14 @@ function microphoneFile() {
   check('each sees from the visor of their own figure, at the size the other sees it (the `worn` line in src/60-visitors.js)',
     Math.abs(adaUp - 1.6 * adaSize) < 0.005 && Math.abs(benUp - 1.6 * benSize) < 0.005 && (Math.abs(adaSize - 1) > 0.008 || Math.abs(benSize - 1) > 0.008),
     { ada: [adaUp, adaSize], ben: [benUp, benSize] });
+  // Where each is looking, up or down: sent with where they stand, and drawn by the other's page as a tip of the head (aPitch
+  // in src/47-people.js). Here for the same reason as the visor above.
+  const headSeen = (page) => page.evaluate(() => { const v = [...__dbg.net.visitors.values()][0]; return { told: v.pitch, drawn: __dbg.scene.getObjectByName('visitors').geometry.attributes.aPitch.getX(0) }; });
+  const looks = async (degrees) => { await ada.evaluate(([at, pitch]) => __dbg.view({ walk: at, yaw: 0, pitch }), [AT.behind, degrees]); await until(ben, `Math.abs([...__dbg.net.visitors.values()][0].pitch - ${degrees * Math.PI / 180}) < 0.01`, 8000); await ben.waitForTimeout(200); return headSeen(ben); };
+  const lookUp = await looks(20), lookDown = await looks(-60), lookLevel = await looks(0);
+  check('Ada looks up twenty degrees: Ben\'s page is told, and tips her figure\'s head up that far', Math.abs(lookUp.told - 0.349) < 0.01 && Math.abs(lookUp.drawn - 0.349) < 0.01, lookUp);
+  check('she looks sixty degrees down: he is told that, and her head tips as far as a neck goes and no further', Math.abs(lookDown.told + 1.047) < 0.01 && Math.abs(lookDown.drawn + 0.6) < 0.001, lookDown);
+  check('and level again', Math.abs(lookLevel.told) < 0.01 && Math.abs(lookLevel.drawn) < 0.01, lookLevel);
   a = await ui(ada); b = await ui(ben);
   check('a denizen has a microphone button, and it is off', a.mic && b.mic && !a.micOn && !b.micOn, [a, b]);
   check('Ada\'s browser remembered that her sound was on, across signing in; Ben\'s is still off', a.sound && a.state.kept.on === true && !b.sound && b.state.kept.on === undefined, [a.state, b.state]);
