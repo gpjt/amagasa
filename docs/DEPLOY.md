@@ -193,7 +193,8 @@ arrows should step through six views. Load the page again at any
 of them: it should open at the same one. And on an iPhone, if one
 is to hand: walk with the left thumb held on the joystick and tap
 the left of the screen with another finger. The joystick should
-stay under the thumb.
+stay under the thumb. Deployed by Giles on 1 January 2027, after he
+had looked at the tour from a served working copy.
 
 ## What it is
 
