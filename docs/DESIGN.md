@@ -1159,6 +1159,28 @@ settled (Giles is "less sure").
     turn. The whole suite passed on it that evening, run by the
     street's new keeper: eleven minutes, with one wait for the
     Interstice's tests.
+21. **The build checks what it is built from** (1 January 2027,
+    at Giles's word, after the street was found deployed with no
+    `.venv` for its server: `docs/DEPLOY.md`, "What has been
+    deployed, and when"). `build.mjs` refuses, before it writes
+    anything, when a shared library in `node_modules` is not at
+    the commit `package.json` names (read from npm's own note of
+    what it installed, `node_modules/.package-lock.json`): a `git
+    pull` that moved a pin, built without `npm ci`, would
+    otherwise make a page with the old shared code in it and say
+    nothing. And it prints a `NOTE`, without failing, when
+    `node_modules/wwwad-core/server/.venv` is not there: `npm ci`
+    takes it away, and a deployed server then cannot start again.
+    It is a note and not a refusal because a fresh copy on a
+    developer's machine has none until `npm run serve` or a test
+    makes it. **The first check alone would not have caught what
+    happened here**, where `npm ci` was run and `uv sync` was
+    not; the note would have. Tried by hand in four cases: as it
+    is (built, and the page the same as the live one byte for
+    byte), a pin changed in `package.json` (refused, nothing
+    written), the `.venv` moved aside (built, with the note), and
+    npm's note moved aside (refused). No test in the suite does
+    this. Offered to the site template's keeper through Giles.
 
 ## Bots
 
@@ -1222,14 +1244,12 @@ What nobody has tried or reported here:
    visitors has not been reported on. Signing out and in works
    (Giles). It concerns every site on the machine, not this place
    alone.
-2. **Ivo as he runs is on a core of 15 December 2026**, and the
-   street's server has moved many times since. The protocol's
-   version has not changed, and Giles saw him at the counter on
-   the night of 31 December 2026. His repository was moved to the
-   core the street has, `47b8c79`, on 1 January 2027, the new
+2. **Ivo was on a core of 15 December 2026** until 1 January
+   2027, while the street's server moved many times. He was moved
+   that day to the core the street has, `47b8c79`, the new
    keeper's first change as Giles had set it (`ivo-bot`'s
-   `CLAUDE.md` has how): his tests pass on it unchanged. Nothing
-   need be deployed for that, so the Ivo at the counter is the
-   older one until he is next updated.
+   `CLAUDE.md` has how): his tests pass on it unchanged. Giles
+   deployed him the same evening, "with the expected results".
+   Nothing is open here now; it is kept as the record.
 3. The tests run in headless Chromium only. Firefox, and Safari on
    a Mac, have not been tried by anyone.

@@ -321,7 +321,15 @@ sudo systemctl restart amagasa
 
 `npm ci` empties `node_modules` and fills it again, which takes the
 server's `.venv` with it; that is why `uv sync` is run every time, and
-why the service is restarted afterwards. When only this site's own page
+why the service is restarted afterwards. **Never the one without the
+other**: a site left with no `.venv` runs on from memory and cannot
+start again, and nothing shows it (it happened here on 1 January
+2027; "What has been deployed, and when"). The build helps, since
+that day: it refuses to build when `node_modules` does not hold the
+commits `package.json` names, which is what the short update would
+meet after a pin has moved, and it prints a `NOTE` when the server
+has no `.venv`. A `NOTE` on the deployed machine means `uv sync`
+before anything else. When only this site's own page
 has changed (`package.json` and `place.json` untouched), `git pull` and
 the build line are enough, with no restart: the server reads the page
 from disk for each request.
@@ -523,6 +531,47 @@ is to hand: walk with the left thumb held on the joystick and tap
 the left of the screen with another finger. The joystick should
 stay under the thumb. Deployed by Giles on 1 January 2027, after he
 had looked at the tour from a served working copy.
+
+**That entry was wrong, and it left the site unable to start again.**
+It says the short update was enough. But the commit moved both pins
+in `package.json`, and the page is built from `node_modules`, which
+`git pull` does not change: "Updating" has the rule, and the entry
+broke it. Found that evening by the street's new keeper, from the
+live page having the walking library's new code in it, and shown on
+the machine by Giles: `node_modules` was at the new pins, so `npm ci`
+had been run; the server's `.venv`, which `npm ci` takes away, was
+not there; and the service had last started on 30 December. The
+server was running from memory, and would not have come back from a
+restart or a reboot. Nothing a visitor met was wrong meanwhile. The
+cure is the entry after next. The palace's and Nerathis's notes had
+the same sentence for their tours, and their keeper was told through
+Giles.
+
+**Notes and a comment, by the street's new keeper** (1 January 2027,
+evening; commit `e414343`). Nothing a visitor meets was meant to
+change, and nothing did: `git pull` and the build line ("Updating"),
+with no restart. The page at the public address was fetched before
+and after and compared with the page built from that commit: the
+same, byte for byte, both times. The service file's comment changed
+in the repository; the installed copy was left as it was. Deployed
+by Giles that evening: "done with the expected results". **The
+machine's `node_modules` was not touched**, so it held the core of
+the tours' entry while `package.json` named `47b8c79`: the two differ
+in test tools alone.
+
+**The server's `.venv` put back; the build now checks** (1 January
+2027, later that evening). For what the second entry above found,
+Giles was given the whole of "Updating" in two parts: the files,
+ending with a look that the server's program is there, and only
+then the restart. Seen since, in a listing he ran: the machine has
+`node_modules/wwwad-core/server/.venv/bin/wwwad-server` again, made
+at 22:09. The page, a gate's picture and the sign-in's redirect
+answered from outside afterwards, the page the same byte for byte.
+Then the restart, by Giles: `systemctl is-active` said `active`
+five seconds after it. From outside after that: the page the same
+again, core's `static.cjs check` said `ok`, the sign-in led to
+Google, and a WebSocket opened at `/ws`. So the server starts from
+what is on disk.
 
 ## How the pictures were brought out of the page
 

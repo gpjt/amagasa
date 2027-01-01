@@ -17,7 +17,10 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   the tests are this repository's own.
 - `src/*.js` the scene, joined in name order; `src/page.html` the page.
   `build.mjs` joins wwwad-core's client files, wwwad-walk and the scene
-  into `dist/index.html`. `place.json` is what the server is told about
+  into `dist/index.html`. It refuses if `node_modules` does not hold
+  the commits `package.json` names (run `npm ci`), and prints a `NOTE`
+  if the server there has no `.venv` (`docs/DESIGN.md`, "Done since
+  the move", 21). `place.json` is what the server is told about
   the place. `npm run serve` runs wwwad-core's server (its `scripts/serve.cjs`).
 - `static/pictures/`: the views through the three gates. They are files
   served beside the page, not part of it (since 17 December 2026;
