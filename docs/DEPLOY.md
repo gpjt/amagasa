@@ -573,6 +573,13 @@ again, core's `static.cjs check` said `ok`, the sign-in led to
 Google, and a WebSocket opened at `/ws`. So the server starts from
 what is on disk.
 
+**The build's checks, on the machine** (1 January 2027, last; commit
+`21a4a9b`). `build.mjs` and notes alone, so `git pull` and the build
+line, with no restart. It was the checks' first run there: Giles
+reports the expected line, `built dist/index.html from 15 parts and
+the shared code`, with no `NOTE` and no refusal. The page fetched
+from outside afterwards was the same again, byte for byte.
+
 ## How the pictures were brought out of the page
 
 A record, 17 December 2026. The machine ran the street with its
