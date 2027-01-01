@@ -96,6 +96,17 @@ body:not([data-mode="walk"]) #soundBox { display: none; }
 #door { position: fixed; left: 50%; top: 62px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 7px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--lantern); font-size: 13px; font-weight: 700; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
 #door.on { opacity: 1; }
 body:not([data-mode="walk"]) #door { display: none; }
+/* A tour's bar (src/55-tour.js): shown only when the page's address asks for a tour. Two arrows, the name of the view between
+   them (press it to come back to the view, from its start), and a way out. The hint gives way to it. */
+#tour { left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; align-items: center; gap: 2px;
+  padding: 3px 6px; border-radius: 999px; background: var(--glass); border: 1px solid var(--lantern); }
+body:not(.tour) #tour { display: none; }
+#tour button, #tour a { background: none; border: 0; color: inherit; text-decoration: none; min-width: 44px; min-height: 40px; display: grid; place-items: center; font-size: 22px; line-height: 1; }
+#tour #tourHere { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px 6px; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.15; text-align: center; }
+#tour #tourName { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tour #tourCount { font-size: 11px; font-weight: 400; color: var(--mist); }
+#tour #tourExit { color: var(--mist); }
+body.tour #hint { display: none !important; }
 </style>
 <div id="mark" class="hud ui"><span class="plate jp" lang="ja" aria-hidden="true">雨傘通り</span><span class="plate lat">Amagasa-dōri</span></div>
 <div id="tools" class="hud ui">
@@ -106,6 +117,12 @@ body:not([data-mode="walk"]) #door { display: none; }
 <div id="soundBox" class="ui"></div>
 <nav id="places" class="ui" aria-label="Jump to a place" hidden></nav>
 <div id="hint" class="hud ui"></div>
+<div id="tour" class="hud ui" role="group" aria-label="Tour">
+  <button id="tourPrev" type="button" aria-label="Previous view">&#8249;</button>
+  <button id="tourHere" type="button" title="Back to this view, from its start"><span id="tourName"></span><span id="tourCount"></span></button>
+  <button id="tourNext" type="button" aria-label="Next view">&#8250;</button>
+  <a id="tourExit" aria-label="Leave the tour" title="Leave the tour">&#215;</a>
+</div>
 <div id="door" class="ui" aria-live="polite"></div>
 <div id="joy" class="ui"><div id="knob"></div></div>
 <div id="labels" class="ui" aria-hidden="true"></div>

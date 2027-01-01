@@ -41,6 +41,11 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   need of the page. Until 14 December 2026 this repository had its own
   copies. A fix to a tool is made in its library, and this site pinned
   to the new commit.
+- **Tours** (1 January 2027; `docs/DESIGN.md`, "Done since the
+  move", 18): `?tour=street` after the page's address opens the page
+  alone at the first of six views, with a bar to step through them.
+  `src/55-tour.js` is the site template's file with the street's
+  stops, and "Showing the owner", below, says what they are for.
 - Nothing about a bot is here (decision 29 in `world-wide-wad`'s design
   note). A bot has a repository of its own, and what lets it in is a
   line in the list of bots on the machine. Do not add bot code, service
@@ -100,7 +105,8 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
 
 ```
 npm run check       # build + syntax check
-npm test            # check, then test:page, test:walk, test:pictures, test:presence, test:portal
+npm test            # check, then test:page, test:walk, test:pictures, test:presence, test:portal, test:voice, test:tour
+npm run test:tour   # builds, then the tour's bar and its stops, at a desktop's shape and a phone's (src/55-tour.js)
 npm run serve       # http://127.0.0.1:8765/
 npm run shot -- '{"shots":[{"out":"shots/look.jpg","place":1}]}'     # a picture, to be looked at
 ```
@@ -135,6 +141,11 @@ without one the Japanese signage goes untested.
   code. After any visual change, render pictures with `npm run shot` and
   view them. After any change to geometry or colliders, run
   `npm run test:walk`.
+- **Make it easy for Giles to look too.** When he says to try
+  something that can be seen, what comes back from you is links that
+  open the page at views of it, and not a description of it. It is
+  built in for good when he has looked and said it is right.
+  "Showing the owner", below, has how.
 - **The page works alone.** With the server unreachable it must still
   load and be walkable, empty of other people.
 - **A file beside the page may come late, or never.** The place starts
@@ -171,6 +182,146 @@ without one the Japanese signage goes untested.
   must work and look acceptable without it.
 - Phones matter as much as desktops. Test touch as well as keyboard and
   mouse.
+
+## Showing the owner
+
+Giles cannot review the street by reading what you say you built,
+any more than you can by reading code. The way of working that has
+served best in the project's sites (this is the site template's
+section of the same name, with the street's own names in it; Giles
+is the owner it speaks of):
+
+1. The owner says what they would like, or you suggest something and
+   say briefly what you would do. Once they have said to try it, or
+   to build what was their own idea, that is the go-ahead: do not ask
+   twice.
+2. **You build the least that shows it, look at it yourself, and send
+   links** that open the page at views of it, with what you make of
+   it.
+3. They look, usually on a phone, and say what they think. You change
+   it and they load the same links again, as often as it takes.
+4. When they say it is right, it is finished properly (tests, notes)
+   and it stays. Until then it is a trial. "That is right" is not
+   "commit it" ("Rules").
+
+The links are there to get the two of you standing in the same spot.
+What is said there can go anywhere. An owner who starts on another
+idea while looking at this one is doing what the views are for: go
+with them, and do not hold them to the question you asked.
+
+This is for whatever one visitor can see or hear. For sign-in,
+putting the site on the web or a fix to a test, a test's result or a
+plain account is the answer. For what visitors see and hear of each
+other (whether two figures' eyes meet, how a voice carries), give the
+owner a short script for two devices: what to do on each, in order,
+and what should then be seen or heard.
+
+In the order you will come to them:
+
+- **Settle how Giles will look at work in progress, if it is not
+  settled.** He looks mostly on a phone. The working copy is served
+  to it by `npm run serve -- --host` and an address of this machine's
+  on a private network of his, with no sign-in set up, so that every
+  visitor there is a watcher. Which network the machine is opened to
+  is his decision, **and the address is his: do not write it in the
+  repository**, nor the machine's name. Before you send a first
+  link, check that the server answers at it, with the page you have
+  just built (`npm run build`; nothing is restarted). If his device
+  cannot reach this machine at all, send pictures (`npm run shot`)
+  and say that a link would be better.
+- **One question at a time, and the smallest thing that settles it.**
+  One tree stood in an empty glasshouse settles how big the trees
+  are, and the garden is then designed round a tree that is known to
+  be right. A whole garden built first is expensive to think again
+  about. Small is not rough: the one tree must be finished enough to
+  judge what standing under it is like.
+- **Decide where the owner will stand as you decide what to build.**
+  Ask yourself from where the thing will be judged, and what must be
+  in view together for that. It often changes what you build.
+  Something that passes, and a thing that records its passing, want
+  one view with both in it and one close on the record, both at the
+  same moment. Sometimes what is to be judged is going from one spot
+  to another (through a doorway, round a corner, past something that
+  hides something else), and no view from one spot shows it: start
+  the owner where the movement starts, and say what to do.
+- **Choose the views that help them judge it.** A tour is a list in
+  `src/55-tour.js` and a view is a row of it, a stop; the top of
+  that file says all that a stop can hold. `?tour=street.counter`
+  after the page's address opens the page there, alone, with arrows
+  to the tour's other stops. Every stop is there because it helps
+  the owner judge something. Sometimes that is one stop; a walk
+  through a new part of the place may be twelve. Do not make a tour
+  because this file says to: a lamp moved a little is one link to a
+  stop that is there already, and a sentence. For a thing nobody can
+  walk close to, a stop can bring the view nearer (`zoom`). For
+  something that moves, give the stop a time (`t`) a second or two
+  before the moment worth seeing: the owner sees it at once, and
+  again by pressing the stop's name. That works because every moving
+  thing here goes by the page's one clock, which a stop can set. If
+  you make something go by the time of day, so that all visitors see
+  it together, give it a clock that a tour can set as well, and see
+  that all that depends on the moment agrees when it is played again:
+  the train, the pen that records it, and what is already drawn on
+  the paper.
+- **Let the owner try a choice with their own hands.** Where the
+  question is which of two looks better, or how much of something is
+  right (a colour, a size, a speed), a switch or a slider on the
+  page, for a while, answers it faster than rounds of pictures: how
+  loud the rain is beside people's voices was set that way. Show the
+  number it is at, so that they can send it back to you. A setting
+  in the address (`?tour=street.counter&paint=off`) is kept from
+  stop to stop, so two links can show the two ways. When the choice
+  is made, write the number into the code and take the control out.
+- **Look at every stop yourself before you send it**, as the owner
+  will see it: with the bar, and at a phone's shape as well as a
+  desktop's.
+
+  ```
+  npm run build
+  npm run shot -- '{"w":390,"h":780,"address":"?tour=street","shots":[{"out":"shots/try.jpg","tour":"street.counter"}]}'
+  ```
+
+  (`npm run shot` does not build the page here: build first.) See
+  that the thing is in the view at all, and not under the bar: a
+  good view of the street is the wrong link if a stall stands
+  between it and what you changed. Run the tests that bear on the
+  change too (`npm run test:walk` after a change to what is solid).
+  The owner should not be the first to find that a trial is broken.
+- **Send the links, and say what you make of it.** The owner has a
+  collaborator who has looked, and not only a builder. Say what
+  changed and what did not, give each link whole with what to look
+  for, and say what you think. If a choice is left, or you are
+  unsure of something, say what. Like this (the address is made up):
+
+  > The gate to the Interstice glows a little brighter, so that it
+  > is not lost under the big screen. Nothing else has changed.
+  >
+  > http://192.0.2.10:8765/?tour=street.interstice
+  > The gate from a few steps off. Its light now reaches the wet
+  > ground in front of it.
+  >
+  > http://192.0.2.10:8765/?tour=street.screen
+  > The screen above it, from where a visitor stands to watch. The
+  > gate is at the foot of the view, and should be found without
+  > looking for it.
+  >
+  > Close to, I think it is right. Under the screen it is still
+  > the quieter of the two, which may be as it should be. Would
+  > you have it brighter yet?
+
+  Do not find a doubt to fill the space. Sometimes the whole message
+  is one link and "I think we have it." For a long tour, send the
+  link to its start and perhaps two stops worth going straight to.
+- **When the owner says something is wrong, keep everything that was
+  right**: what they had agreed to, and the stop and the moment they
+  looked from, so that they compare like with like. If they tell you
+  where they stood when they saw a fault (`#position=on` after the
+  address shows it), make that the first stop of what you send back.
+- **Afterwards**, keep the tours that show something the owner
+  agreed to, and say in `docs/DESIGN.md`, with the thing itself,
+  which link shows it (`?tour=street.counter`). Take out those of
+  trials that were dropped. A tour on the published site can be
+  opened by anyone who has its address.
 
 ## Owner preferences
 

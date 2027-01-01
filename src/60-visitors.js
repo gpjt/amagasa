@@ -9,7 +9,7 @@
 // --- everything else ---------------------------------------------------------------
 // Who is here, their names and what they say, the name box and the chat: the shared code in wwwad-visitors.js in wwwad-core.
 const net = wwwadVisitors({
-  url: TEST && TEST.server !== undefined ? TEST.server || null : wwwadServerUrl(),       // a test can name a server, or say there is none
+  url: tour ? null : TEST && TEST.server !== undefined ? TEST.server || null : wwwadServerUrl(),       // a tour is walked alone (55-tour.js); a test can name a server, or say there is none
   camera, view: canvas, headHeight: 2.36,
   me: () => [P.x, P.gy, P.z, P.yaw, P.pitch],              // where this visitor is, and the way they look: round, and up or down
   draw: (list) => drawVisitors(list),

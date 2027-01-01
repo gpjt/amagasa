@@ -182,6 +182,19 @@ and from the side. Looking straight up or down, the head stops
 about a third of the way. Deployed by Giles on 31 December 2026
 and tried: right.
 
+**Tours; moved to `wwwad-walk` `6ef3ccb` and `wwwad-core`
+`e7389ac`** (1 January 2027; `docs/DESIGN.md`, "Done since the
+move", 18 and 19). The page alone changed (core's part is a test
+tool), so `git pull` and the build line are enough, with no restart
+("Updating"). To check it, put `?tour=street` after the site's
+address: the page should open where a visitor arrives, with a bar
+at the foot, nobody else there and no way to sign in, and the
+arrows should step through six views. Load the page again at any
+of them: it should open at the same one. And on an iPhone, if one
+is to hand: walk with the left thumb held on the joystick and tap
+the left of the screen with another finger. The joystick should
+stay under the thumb.
+
 ## What it is
 
 | | |

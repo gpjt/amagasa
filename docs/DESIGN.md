@@ -80,6 +80,8 @@ materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
   the gate is made ("The views through the gates", below)
 - `50-fx.js` sky, wet ground, rain, steam, train, koi, big screen, post
   chain
+- `55-tour.js` tours: views for Giles to look at, opened by the
+  page's address ("Done since the move", 18)
 - `60-visitors.js` what core's visitors code needs to know about the
   street, with the hooks that stop walking while the chat box is open
   (the figure is in `47-people.js`)
@@ -1072,6 +1074,55 @@ settled (Giles is "less sure").
     told and tips the head as far, and stops at the limit. The
     view is still from 1.6 m whichever way the head tips. Deployed
     by Giles on 31 December 2026 and tried: right.
+18. **Tours for Giles to look at** (1 January 2027). Giles would
+    have every site's agent answer "give it a go" with links to
+    views of the thing, and build it in for good only once he has
+    looked (`world-wide-wad`'s design note, "Tours for the owner
+    to look at"). Taken from the site template's entries of 31
+    December 2026 and 1 January 2027 in its `CHANGES.md`.
+    `?tour=street` after the page's address opens the page alone,
+    with no connection for presence, chat or voice, at the first
+    of six views, with a bar at the foot to step through them:
+    where a visitor arrives (`?tour=street.street`), the noodle
+    counter (`.counter`), the big screen (`.screen`), the gate to
+    the Interstice under it (`.interstice`), the gate to the moor
+    (`.moor`) and the gate to the palace, on the catwalk
+    (`.palace`). `src/55-tour.js` is the template's file with the
+    street's stops, numbered to come before the file that starts
+    the visitors code, which reads `tour` as the page loads;
+    `CLAUDE.md` has the rule and the section, "Showing the owner".
+    **One thing here the steps did not foresee**: a stop may bring
+    the view nearer (the camera's `zoom`), and the rain's drops
+    are sized from the view by a number worked out in `resize()`.
+    That number takes the zoom now, and the tour sets a zoom
+    through `resize()`, or drops in a view brought twice as near
+    would have been drawn half the size they should be. No stop
+    of the street's asks for a nearer view yet; the test takes
+    one to check it (`shots/tour_screen_near.jpg`). `npm run
+    test:tour` passes (16 and 2 checks): the bar, the stops, the
+    address following the stop with the rest of it kept, the page
+    loaded again at a stop and opening there, a named shot moving
+    the bar, a nearer view and the drops with it, and at a
+    phone's shape a bar that fits. It opens the page at a real
+    address, as a link does. The thirteen pictures were looked
+    at: each gate is in its view, clear of the bar, at both
+    shapes. Headless Chromium; nobody has opened the street's
+    tour on a device.
+19. **Moved to wwwad-walk `6ef3ccb` and wwwad-core `e7389ac`** (1
+    January 2027). Core's part is the shot tool that the tour's
+    tests use. The walking library's: it kept the browser's number
+    for the touch on the joystick, and for the one that looks,
+    and took a number below zero as no touch at all. An iPhone's
+    numbers are reported to be large and sometimes negative, and
+    there a second thumb on one side took over from the first.
+    Found by reading, after two visitors could not swim in
+    Nerathis on their iPhones on 31 December 2026: that place's
+    own code asked the same question where it stopped them
+    moving, and its cure was confirmed on one of the phones.
+    Nobody has reported the fault here. Nothing in `src/` changed
+    for it; `npm run test:page` has the check, in the walking
+    library's tool. The whole suite passes (exit 0) on both pins
+    with the tours in.
 
 ## Bots
 

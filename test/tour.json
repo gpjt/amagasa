@@ -1,0 +1,27 @@
+{"w":900,"h":600,"address":"?tour=street","tol":0.02,"eval":[
+{"js":"['a tour asked for: the bar is shown, at its first stop', document.body.classList.contains('tour'), getComputedStyle(document.getElementById('tour')).display, [...document.getElementById('tourHere').children].map((e) => e.textContent).join(', ')]","expect":["a tour asked for: the bar is shown, at its first stop",true,"flex","On arriving, 1 of 6"]},
+{"js":"['the visitor stands at that stop, and the address names it', __dbg.P.x, __dbg.P.z, location.search]","expect":["the visitor stands at that stop, and the address names it",0.6,58,"?tour=street.street"]},
+{"js":"['a tour is walked alone: no connection for presence, chat or voice', __dbg.net.client === null, __dbg.net.state]","expect":["a tour is walked alone: no connection for presence, chat or voice",true,"closed"]},
+{"js":"['the way out is the page with no tour', document.getElementById('tourExit').getAttribute('href') === location.pathname, location.pathname.includes('tour')]","expect":["the way out is the page with no tour",true,false]},
+{"js":"(history.replaceState(null, '', '?paint=off&tour=street.street#kept'), document.getElementById('tourNext').click(), ['next: the noodle counter, and the rest of the address is kept', [...document.getElementById('tourHere').children].map((e) => e.textContent).join(', '), __dbg.P.x, __dbg.P.z, location.search, location.hash])","expect":["next: the noodle counter, and the rest of the address is kept","The noodle counter, 2 of 6",-1.6,-17.4,"?paint=off&tour=street.counter","#kept"]},
+{"js":"['the way out keeps what else the address holds, and drops the tour', document.getElementById('tourExit').getAttribute('href') === location.pathname + '?paint=off#kept']","expect":["the way out keeps what else the address holds, and drops the tour",true]},
+{"js":"(__dbg.view({ walk: [0.6, 50], t: 9 }), document.getElementById('tourHere').click(), ['walked away, then the words pressed: back at the view', __dbg.P.x, __dbg.P.z])","expect":["walked away, then the words pressed: back at the view",-1.6,-17.4]},
+{"js":"(__dbg.view({ walk: [0.6, 50], t: 9 }), ['walked away again, and the address still names the stop', location.search, location.hash])","expect":["walked away again, and the address still names the stop","?paint=off&tour=street.counter","#kept"]},
+{"reload":true},
+{"js":"['the page loaded again: the same stop by the address alone, and the rest of the address kept', [...document.getElementById('tourHere').children].map((e) => e.textContent).join(', '), __dbg.P.x, __dbg.P.z, location.search, location.hash]","expect":["the page loaded again: the same stop by the address alone, and the rest of the address kept","The noodle counter, 2 of 6",-1.6,-17.4,"?paint=off&tour=street.counter","#kept"]},
+{"js":"['and still alone', __dbg.net.client === null]","expect":["and still alone",true]},
+{"js":"(history.replaceState(null, '', location.pathname + '?tour=street.counter'), document.getElementById('tourPrev').click(), document.getElementById('tourPrev').click(), ['back from the first is the last, on the catwalk', [...document.getElementById('tourHere').children].map((e) => e.textContent).join(', '), location.search, __dbg.P.gy > 3])","expect":["back from the first is the last, on the catwalk","The palace gate, 6 of 6","?tour=street.palace",true]},
+{"js":"(document.getElementById('tourNext').click(), ['next from the last is the first', [...document.getElementById('tourHere').children].map((e) => e.textContent).join(', '), location.search])","expect":["next from the last is the first","On arriving, 1 of 6","?tour=street.street"]},
+{"js":"(__dbg.view({ tour: 'street.screen' }), ['a shot may name a stop: the same view, and the bar and the address are that stop\\'s', __dbg.P.x, __dbg.P.z, __dbg.zoom, [...document.getElementById('tourHere').children].map((e) => e.textContent).join(', '), location.search])","expect":["a shot may name a stop: the same view, and the bar and the address are that stop's",0,85.5,1,"The big screen, 3 of 6","?tour=street.screen"]},
+{"js":"(__dbg.view({ walk: [0.6, 50] }), document.getElementById('tourHere').click(), ['and the words pressed after it come back to that stop, not to the one before', __dbg.P.x, __dbg.P.z])","expect":["and the words pressed after it come back to that stop, not to the one before",0,85.5]},
+{"js":"(window.drops1 = __dbg.drops, __dbg.view({ tour: 'street.screen', zoom: 2 }), ['a shot may bring the view nearer, and the rain\\'s drops with it', __dbg.zoom, +(__dbg.drops / window.drops1).toFixed(2)])","expect":["a shot may bring the view nearer, and the rain's drops with it",2,2]},
+{"js":"(__dbg.view({ tour: 'street.screen', t: 5, after: 1.2 }), ['the next is as near as usual again; a shot may give a time, and be some seconds after it', __dbg.zoom, +(__dbg.drops / window.drops1).toFixed(2), +__dbg.clock.toFixed(3)])","expect":["the next is as near as usual again; a shot may give a time, and be some seconds after it",1,1,6.2]}
+],"shots":[
+{"out":"shots/tour_street.jpg","tour":"street.street","ui":1},
+{"out":"shots/tour_counter.jpg","tour":"street.counter","ui":1},
+{"out":"shots/tour_screen.jpg","tour":"street.screen","ui":1},
+{"out":"shots/tour_screen_near.jpg","tour":"street.screen","zoom":2,"ui":1},
+{"out":"shots/tour_interstice.jpg","tour":"street.interstice","ui":1},
+{"out":"shots/tour_moor.jpg","tour":"street.moor","ui":1},
+{"out":"shots/tour_palace.jpg","tour":"street.palace","ui":1}
+]}

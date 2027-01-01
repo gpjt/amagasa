@@ -95,7 +95,7 @@ function resize(force) {
     camera.aspect = w / h;
     camera.fov = camera.aspect >= 1.2 ? (walker.mode === 'intro' ? 54 : 64) : clamp(2 * Math.atan(Math.tan(29 * PI / 180) / camera.aspect) * 180 / PI, 62, 86);   // keep the width of view on a tall phone
     camera.updateProjectionMatrix();
-    pxScale.value = h * pixelRatio / (2 * Math.tan(camera.fov * PI / 360));
+    pxScale.value = h * pixelRatio * camera.zoom / (2 * Math.tan(camera.fov * PI / 360));       // a view brought nearer (a tour's stop may ask it) brings the drops nearer too
   }
 }
 function setRatio(r) { pixelRatio = r; renderer.setPixelRatio(r); if (composer) composer.setPixelRatio(r); resize(); }
@@ -202,6 +202,7 @@ async function main() {
   window.__boot('ready'); document.body.dataset.ready = '1';
   walker.land(walker.startPlace); canvas.focus({ preventScroll: true });       // straight in: there is no title card (decision 20 in the design note)
   if (net.returning) { const [x, y, z, yaw] = net.returning; placeAt(x, z, yaw * 180 / PI, 0, y + 1); }       // back from signing in: put them where they stood
+  if (tour) tourBegin();                                    // the address asked for a tour: its bar, and its first view (55-tour.js)
 
   if (TEST) installDebug();
   if (!TEST || !TEST.manual) requestAnimationFrame((t) => { lastT = t; frame_(t); });
@@ -214,9 +215,12 @@ function installDebug() {                                  // hooks for the head
   window.__dbg = {
     view(s) {
       if (s.ui !== undefined) document.body.dataset.ui = s.ui ? '1' : '0';
+      if (s.tour) { const stop = tourShot(s.tour); if (!stop) throw new Error('no such stop of a tour: ' + s.tour); s = Object.assign(stop, s); }       // a stop of a tour (55-tour.js): the view the owner is shown by that name
+      if (s.after) s.t = (s.t || 0) + s.after;
       if (s.t !== undefined) clock = s.t;
+      camera.zoom = s.zoom || 1;                            // a view that asks for none is at 1, whatever the one before was. Before resize(), which works the projection out
       if (s.place !== undefined) { const p = PLACES[s.place]; placeAt(p[1], p[2], s.yaw ?? p[3], s.pitch ?? p[4]); walkMode(); update(0); }
-      else if (s.walk) { placeAt(s.walk[0], s.walk[1], s.yaw || 0, s.pitch || 0); walkMode(); update(0); }
+      else if (s.walk) { placeAt(s.walk[0], s.walk[1], s.yaw || 0, s.pitch || 0, s.under); walkMode(); update(0); }
       else if (s.intro !== undefined) { walker.setMode('intro'); clock = s.intro; update(0); }
       else { walker.mode = 'free'; update(0); camera.position.fromArray(s.pos); camera.lookAt(new THREE.Vector3().fromArray(s.look)); }
       resize(true); if (walker.mode === 'intro') update(0);
@@ -226,6 +230,7 @@ function installDebug() {                                  // hooks for the head
       scene.fog.density = d;
       const r = renderer.info.render; return { calls: r.calls, tris: r.triangles, cam: camera.position.toArray().map((v) => +v.toFixed(1)), post: !!composer };
     },
+    get clock() { return clock; }, get zoom() { return camera.zoom; }, get drops() { return pxScale.value; },       // the page's clock, how near the view is brought (what a stop of a tour sets), and the size the rain's drops are drawn at, which goes with it
     walk: (from, to, speed, under) => walker.walkLine(from, to, speed, under, 6000),       // drive the real body in a straight line and report where it ends up
     route(pts) { const out = []; placeAt(pts[0][0], pts[0][1], 0); for (let i = 1; i < pts.length; i++) { let steps = 0;
       for (; steps < 6000; steps++) { const dx = pts[i][0] - P.x, dz = pts[i][1] - P.z, d = Math.hypot(dx, dz); if (d < 0.25) break; const px = P.x, pz = P.z; tryMove(dx / d * 2.6 / 60, dz / d * 2.6 / 60); if (Math.hypot(P.x - px, P.z - pz) < 1e-4) break; }
