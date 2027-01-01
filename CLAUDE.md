@@ -46,10 +46,12 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   alone at the first of six views, with a bar to step through them.
   `src/55-tour.js` is the site template's file with the street's
   stops, and "Showing the owner", below, says what they are for.
-- Nothing about a bot is here (decision 29 in `world-wide-wad`'s design
-  note). A bot has a repository of its own, and what lets it in is a
-  line in the list of bots on the machine. Do not add bot code, service
-  files or tests to this repository.
+- No bot's code, service file or test is here (decision 29 in
+  `world-wide-wad`'s design note). A bot has a repository of its own,
+  and what lets it in is a line in the list of bots on the machine. Do
+  not add any of the three to this repository. What these notes do
+  say of Ivo is who keeps him ("Who keeps what") and what is open
+  about him (`docs/DESIGN.md`, "Open").
 - `docs/DEPLOY.md`, `deploy/amagasa.service` and `deploy/nginx.conf` (this
   site's part of the web server's configuration): how it is deployed at
   `amagasa.gpjt.dev`.
@@ -105,12 +107,13 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
 ## Who keeps what
 
 Giles runs eight sites' worth of repositories with several coding
-agents, each keeping its own. He agreed on 31 December 2026 that
-**the street goes to an agent of its own, and Ivo with it**
-(`gpjt/ivo-bot`, the bot at the noodle counter; its own `CLAUDE.md`
-has its rules). Until then the street was kept by the session that
-keeps the shared code. If you are reading this as the street's
-keeper, this is what the rest of the project is to you:
+agents, each keeping its own. **The street and Ivo have been kept
+by a session of their own since 1 January 2027** (`gpjt/ivo-bot`,
+the bot at the noodle counter; its own `CLAUDE.md` has its rules).
+Giles agreed to that on 31 December 2026; until 1 January both were
+kept by the session that keeps the shared code. If you are reading
+this as the street's keeper, this is what the rest of the project
+is to you:
 
 - **Yours:** this repository and `ivo-bot`. Nothing else.
 - **The shared code** (`gpjt/wwwad-core`, `gpjt/wwwad-walk`), the
@@ -140,11 +143,13 @@ keeper, this is what the rest of the project is to you:
 - **What other sites need of this one:** the places their portals
   ask for by name (`docs/DESIGN.md`, "Things to know before editing
   it"), and a picture of the street, which the palace and Hainmoor
-  each show where they lead here. The palace's is made here ("The
-  views through the gates" has the command); where Hainmoor's
-  present one came from has not been checked. A change to how the
-  street looks from that spot means telling Giles, for their
-  keepers.
+  each show where they lead here. It is one picture, made here
+  ("The views through the gates" has the command): the two sites'
+  files were the same, byte for byte, on 1 January 2027. A change
+  to how the street looks from that spot means telling Giles, for
+  their keepers. The Interstice shows the street too, but paints
+  its own picture, which is not a likeness: nothing is remade for
+  it.
 - **The project's own notes** are `DESIGN.md` and `CLAUDE.md` of
   `gpjt/world-wide-wad`: the decisions by number, the milestones,
   "Tried by people", and the order of work Giles has set ("Open
@@ -295,15 +300,17 @@ In the order you will come to them:
 
 - **Settle how Giles will look at work in progress, if it is not
   settled.** He looks mostly on a phone. The working copy is served
-  to it by `npm run serve -- --host` and an address of this machine's
-  on a private network of his, with no sign-in set up, so that every
-  visitor there is a watcher. Which network the machine is opened to
-  is his decision, **and the address is his: do not write it in the
-  repository**, nor the machine's name. Before you send a first
-  link, check that the server answers at it, with the page you have
-  just built (`npm run build`; nothing is restarted). If his device
-  cannot reach this machine at all, send pictures (`npm run shot`)
-  and say that a link would be better.
+  to it by `npm run serve -- --host <address>`, the address being
+  one of this machine's on a private network of his, with no sign-in
+  set up, so that every visitor there is a watcher. (`--host` alone
+  is refused: it takes the address to listen at.) Which network the
+  machine is opened to is his decision, **and the address is his: do
+  not write it in the repository**, nor the machine's name. So it is
+  written nowhere: ask him for it the first time you need it. Before
+  you send a first link, check that the server answers at it, with
+  the page you have just built (`npm run build`; nothing is
+  restarted). If his device cannot reach this machine at all, send
+  pictures (`npm run shot`) and say that a link would be better.
 - **One question at a time, and the smallest thing that settles it.**
   One tree stood in an empty glasshouse settles how big the trees
   are, and the garden is then designed round a tree that is known to

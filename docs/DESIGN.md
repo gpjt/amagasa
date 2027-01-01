@@ -54,8 +54,11 @@ the tools need of a page is now written down, in each library's
 ## The files
 
 Test flag `window.__SCENE_TEST__`; served on port 8765. No lights at
-runtime: lighting is baked into vertex colours. 17 custom shader
-materials. Post-processing: bloom, a colour grade, FXAA or MSAA.
+runtime: lighting is baked into vertex colours. Nearly everything is
+drawn by a shader material of the street's own: one is made in 18
+places in `src/` (counted on 1 January 2027; this note said 17
+materials until then, and some of the 18 make more than one).
+Post-processing: bloom, a colour grade, FXAA or MSAA.
 
 - `00-core.js` renderer, quality settings (`Q`), fog, camera, seeded
   random, and the list of files still on their way (`arriving`)
@@ -153,10 +156,12 @@ does not pack down as the others do), in `static/pictures/`.
 **They are files beside the page, since 17 December 2026** (decision 30
 in `world-wide-wad`'s design note; wwwad-core's `docs/STATIC.md` is the
 account of such files). Until then the build wrote them into the page
-as text, and the page was 413 kB; it is now 340 kB. `place.json` lists
-the folder under `static`, with the name `pictures` and the address
-`/static/pictures/`. The build writes that name and address into the
-page (`build.mjs`), and `49-portal.js` asks for each picture by name
+as text, and the page was 413 kB; without them it was 340 kB. (It is
+502 kB on 1 January 2027, 227 kB of that the shared code, which has
+gained voice, the sound controls and much else since.) `place.json`
+lists the folder under `static`, with the name `pictures` and the
+address `/static/pictures/`. The build writes that name and address
+into the page (`build.mjs`), and `49-portal.js` asks for each picture by name
 (`wwwadStatic('pictures', ...)`) as it makes the gate. The gates
 themselves are drawn exactly as before.
 
@@ -243,7 +248,9 @@ run again since.
 A replaced picture needs no build: the page holds only its name.
 
 **Pictures of the street that others show** are made here. The one the
-palace shows:
+palace and Hainmoor both show (their two files, each
+`static/pictures/portal-amagasa.jpg`, were the same byte for byte in
+the checkouts beside this one on 1 January 2027):
 
 ```
 npm run shot -- '{"w":328,"h":400,"shots":[{"out":"shots/portal_view.jpg","ui":0,"walk":[0.8,30],"yaw":0,"pitch":14,"t":4}]}'
@@ -256,6 +263,11 @@ Interstice (kept here as the record; nothing shows it now):
 ```
 npm run shot -- '{"w":320,"h":440,"shots":[{"out":"shots/portal_view_for_template.jpg","ui":0,"walk":[0.8,30],"yaw":0,"pitch":14,"t":4}]}'
 ```
+
+The Interstice shows the street through its door too, but not by a
+picture made here: it paints one of its own, which is not a likeness
+(`tools/amagasa-picture.cjs` there; its `docs/DESIGN.md` says why).
+A change to the street means nothing to remake for it.
 
 ## The gate to the Interstice
 
@@ -643,8 +655,12 @@ Designed with Giles on 20 December 2026, over an afternoon of
 proposals and answers, and built that day. They take the place of
 the three buttons of words the street had at the top (Places, Sound
 off, Full screen) and of the ugly buttons of the first cut of voice.
-`src/64-sound.js` is the code; the buttons' pictures and looks are
-in `src/page.html`.
+As built, `src/64-sound.js` was the code and the buttons' pictures
+and looks were in `src/page.html`. **Neither is here now**: the code
+is wwwad-core's `client/wwwad-sound.js` since 21 December 2026 and
+the pictures its `client/wwwad-icons.js` since the 22nd ("Voice: a
+first cut", above). What follows is how they behave, which did not
+change in the move.
 
 **Four pictures at the top**, drawn here "as standard as possible"
 (Giles: "They are very standardised things, and while we don't want
@@ -1134,7 +1150,15 @@ settled (Giles is "less sure").
     agents that know nothing of each other, do not run together
     (core's `docs/TESTING.md`, "The tools"). Nothing a visitor
     meets changed, and nothing is to be deployed for it.
-    `npm run test:tour` passes on the pin.
+    `npm run test:tour` passes on the pin. This is the site
+    template's entry "1 January 2027, later: one site's browser
+    tests at a time", the newest in its `CHANGES.md` that day and
+    **the last one taken**. The street's own two tests
+    (`test/robust.cjs`, `test/voice.cjs`) start their browsers
+    with core's `launch()`, as that entry asks, and so take their
+    turn. The whole suite passed on it that evening, run by the
+    street's new keeper: eleven minutes, with one wait for the
+    Interstice's tests.
 
 ## Bots
 
@@ -1198,11 +1222,14 @@ What nobody has tried or reported here:
    visitors has not been reported on. Signing out and in works
    (Giles). It concerns every site on the machine, not this place
    alone.
-2. **Ivo is pinned to a core of 15 December 2026** (`ivo-bot`'s
-   `package.json`), and the street's server has moved many times
-   since. The protocol's version has not changed, and Giles saw
-   him at the counter on the night of 31 December 2026. Moving
-   him to the newest core is to be the new keeper's first change
-   (Giles, 1 January 2027).
+2. **Ivo as he runs is on a core of 15 December 2026**, and the
+   street's server has moved many times since. The protocol's
+   version has not changed, and Giles saw him at the counter on
+   the night of 31 December 2026. His repository was moved to the
+   core the street has, `47b8c79`, on 1 January 2027, the new
+   keeper's first change as Giles had set it (`ivo-bot`'s
+   `CLAUDE.md` has how): his tests pass on it unchanged. Nothing
+   need be deployed for that, so the Ivo at the counter is the
+   older one until he is next updated.
 3. The tests run in headless Chromium only. Firefox, and Safari on
    a Mac, have not been tried by anyone.

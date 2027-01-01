@@ -13,8 +13,9 @@ After=network.target
 User=wwwad
 Group=wwwad
 WorkingDirectory=/opt/amagasa
-# PORT and the WWWAD_ settings (the Google keys, the session secret, the list of allowed
-# emails, the site's public address).
+# PORT and the WWWAD_ settings (the Google keys, the session secret, the site's public address,
+# and the list of addresses kept out: the site is open to everyone since 30 December 2026, and
+# had a list of those let in until then).
 EnvironmentFile=/etc/wwwad/amagasa.env
 # The server is wwwad-core's, which `npm ci` puts in node_modules and `uv sync` installs there.
 # It listens on 127.0.0.1 only, which is the default: nginx on this machine is the way in.

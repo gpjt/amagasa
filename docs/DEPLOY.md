@@ -19,182 +19,9 @@ that day the machine's nginx had every site in one file, kept in
 `world-wide-wad`. Giles installed this site's file and switched nginx to
 include it the same day, and reports that it went smoothly.
 
-**The gates' pictures are files beside the page since 17 December
-2026, and nginx serves them.** Until that day they were written into
-the page. Giles brought them out on the deployed site that day, by the
-steps this note then had, with Claude checking the public side from
-another machine. It was the first time nginx had served a site's files
-by wwwad-core's lines, and each thing those lines are meant to do was
-checked: "How the pictures were brought out of the page", near the
-end, is the record. "Installing", as it stands with those pieces in
-it, has not been followed from nothing.
-
-A fourth picture, for the gate to Tallowwick, went out the same
-evening by "Updating" alone: nginx serves the folder, so a new file in
-it needs nothing done to nginx. On 18 December 2026 that gate was
-taken out and one to the Interstice built, so one picture goes and
-another comes, the same way.
-
-**Voice chat, a first cut, goes out by "Updating"** (built 19
-December 2026; `docs/DESIGN.md`, "Voice: a first cut"). It needs the
-whole update with the restart, since `package.json` and `place.json`
-both change. Nothing in nginx's file or the settings changes. "Voice",
-below, says what to look for. Giles deployed it that evening by
-those steps, and two people spoke through it, a desktop and an
-iPhone, each hearing the other. So `/voice` passes through this
-machine's nginx with nothing changed.
-
-**Height counts in how far a voice carries, from `wwwad-core`
-`1040bec`** (21 December 2026; `docs/DESIGN.md`, "Height counts").
-The server and the page change together, so it needs the whole
-update with the restart. To see it: one person on the catwalk and
-one on the pavement under it. The one above should sound clearly
-quieter than when they stand side by side, where before they were
-at full. Giles deployed it that day and reports that it works well.
-
-**The voice code and the buttons' pictures come from `wwwad-core`
-`4e7830c`** (22 December 2026): the site keeps no copy of either. It
-goes out by "Updating", the whole of it with the restart, since
-`package.json` changes. Nothing in nginx's file, the settings or
-`place.json` changes, and nothing a visitor meets is meant to: the
-buttons, the menu, the rain and what a browser remembered should be
-as they were. Worth a look after: the five buttons at the top right,
-the sound menu, and a voice from one side. Giles deployed it on 22
-December 2026.
-
-**Moved to `wwwad-core` `2d7a06a` and `wwwad-walk` `d1e4746`** (22
-December 2026, later; `docs/DESIGN.md`, "Done since the move", 9). It
-goes out by "Updating", the whole of it, since `package.json`
-changes. Only the page's shared code is different, and nothing a
-visitor meets is meant to change: the rain and voices are as loud as
-they were, the sliders read as they did, and what a browser
-remembered is kept. The walking hint on a phone (8 in that list)
-goes out with it. Deployed by Giles on 22 December 2026.
-
-**A click no longer takes hold of the mouse; moved to `wwwad-walk`
-`ebac33f`** (22 December 2026, last; `docs/DESIGN.md`, "Done since
-the move", 10). It goes out by "Updating", the whole of it, since
-`package.json` changes. Only the page is different. Worth a look
-after, on a desktop: a click on the view does nothing but give it
-the keyboard, a drag looks around, and the hint says nothing of
-holding the view. Deployed by Giles on 22 December 2026, and right.
-
-**Moved to `wwwad-core` `39b4d7e`: a microphone turned off and on is
-heard again** (23 December 2026; `docs/DESIGN.md`, "Done since the
-move", 11). It goes out by "Updating", the whole of it, since
-`package.json` changes. Only the page's shared code is different.
-Worth trying after, with a second person: turn the microphone off
-and on, and be heard again. Deployed by Giles on 23 December 2026,
-who checked it and found it working.
-
-**The arrow keys look; moved to `wwwad-walk` `a6aa1fd` and
-`wwwad-core` `081245f`** (29 December 2026; `docs/DESIGN.md`, "Done
-since the move", 12). It goes out by "Updating", the whole of it,
-with the restart: the server's code is newer too, and the server
-and the page go together. No avatars here: the place file does not
-ask for them. Worth a look after, on a desktop: W, A, S and D walk,
-the four arrows look, and the hint says so; and voice with a second
-person, as before. Deployed by Giles, who reported on 30 December
-2026 that he had tried it and found all of it right.
-
-**The microphone stays on across a change of name or colour; moved
-to `wwwad-core` `6f94661` and `wwwad-walk` `59b59ac`** (30 December
-2026; `docs/DESIGN.md`, "Done since the move", 13). It goes out by
-"Updating", the whole of it, with the restart. Worth trying after,
-with a second person: with the microphone on, open You, change the
-name or the colour, press Change, and go on talking; the other
-should hear you again within a second or two, with nothing pressed.
-Walking should be as it was. Deployed with the next.
-
-**A visitor sees from the visor of their own figure; moved to
-`wwwad-core` `01b5c9c`** (30 December 2026; `docs/DESIGN.md`, "Done
-since the move", 14). It goes out by "Updating", the whole of it,
-with the restart, and takes the entry above with it. Worth trying
-after, with a second person: stand facing each other a couple of
-metres apart and look at each other's visors. Each should see the
-other's visor near the middle of the view, a little above or below
-it by their difference in height, and neither should seem to look
-over the other's head. Deployed by Giles on 30 December 2026 and
-tried: right.
-
-**Moved to `wwwad-core` `55b4e5f`: the site may be opened to everyone**
-(30 December 2026; `docs/DESIGN.md`, "Done since the move", 15). It
-goes out by "Updating", the whole of it, with the restart, and
-comes up as it was: friends only. Opening it is a change to the
-settings, made
-**after** the update and not before, since the older server does not
-start with the new line. Once for the machine, an empty list of those
-kept out:
-
-```
-sudo touch /etc/wwwad/blocked.txt && sudo chown root:wwwad /etc/wwwad/blocked.txt && sudo chmod 640 /etc/wwwad/blocked.txt
-```
-
-Then for this site, the one line of its settings changed, and a
-restart:
-
-```
-sudo sed -i 's|^WWWAD_ALLOWED_EMAILS=.*|WWWAD_BLOCKED_EMAILS=/etc/wwwad/blocked.txt|' /etc/wwwad/amagasa.env && sudo systemctl restart amagasa
-```
-
-To see that it took (this prints the name of a file and nobody's
-address):
-
-```
-sudo journalctl -u amagasa -n 30 --no-pager | grep "may join in"
-```
-
-It should say that anyone with a Google account may join in, but for
-those listed in `/etc/wwwad/blocked.txt`. To go back to friends only:
-
-```
-sudo sed -i 's|^WWWAD_BLOCKED_EMAILS=.*|WWWAD_ALLOWED_EMAILS=/etc/wwwad/allowed.txt|' /etc/wwwad/amagasa.env && sudo systemctl restart amagasa
-```
-
-Keeping someone out, and finding the address behind a name, is in
-core's `docs/SIGN-IN-SETUP.md`, "Keeping someone out of an open
-site". Deployed by Giles on 30 December 2026, and the site opened
-that day: he joined with a Google account that was on no list,
-was turned away with an address in the list of those kept out, and
-found whose account a name was by the log.
-
-**Moved to `wwwad-core` `0ff39b7`: a "Privacy" link in the row of
-buttons** (30 December 2026; `docs/DESIGN.md`,
-"Done since the move", 16). The page alone changed, so
-`git pull` and the build line are enough, with no restart
-("Updating"). To check it: open the site in a window that is not
-signed in. "Privacy" should stand to the right of "Sign in with
-Google", and lead to `https://wwwad.gpjt.dev/privacy.html` in a tab
-of its own. Sign in and join in: it should still be there, last in
-the row after Chat, the count of watchers (when someone is watching)
-and You, and on a phone the four should fit one row. It goes while
-the You panel or the box for typing chat is open. Deployed by Giles
-on 31 December 2026 and tried on a desktop and a phone: right.
-
-**Heads that tip with a visitor's view** (31 December 2026;
-`docs/DESIGN.md`, "Done since the move", 17). The page alone
-changed, so `git pull` and the build line are enough, with no
-restart ("Updating"). To check it, with two people who have joined
-in, or one person in two windows signed in as two accounts: one
-looks up and then down, and the other should see
-the hood and its lit visor tip up and down with them, from in front
-and from the side. Looking straight up or down, the head stops
-about a third of the way. Deployed by Giles on 31 December 2026
-and tried: right.
-
-**Tours; moved to `wwwad-walk` `6ef3ccb` and `wwwad-core`
-`e7389ac`** (1 January 2027; `docs/DESIGN.md`, "Done since the
-move", 18 and 19). The page alone changed (core's part is a test
-tool), so `git pull` and the build line are enough, with no restart
-("Updating"). To check it, put `?tour=street` after the site's
-address: the page should open where a visitor arrives, with a bar
-at the foot, nobody else there and no way to sign in, and the
-arrows should step through six views. Load the page again at any
-of them: it should open at the same one. And on an iPhone, if one
-is to hand: walk with the left thumb held on the joystick and tap
-the left of the screen with another finger. The joystick should
-stay under the thumb. Deployed by Giles on 1 January 2027, after he
-had looked at the tour from a served working copy.
+Every deploy since is written down in "What has been deployed, and
+when", after "Updating": what went out, how, what to look at
+afterwards, and what Giles reported. The newest is the last there.
 
 ## What it is
 
@@ -255,9 +82,9 @@ once").
    leave the gates' pictures to nginx (step 4, and "The gates'
    pictures" below). The file is never put in a repository.
 
-   **The site is open to everyone since 30 December 2026** (the entry
-   near the top of this file): on the machine the sixth line is now
-   `WWWAD_BLOCKED_EMAILS=/etc/wwwad/blocked.txt`, a list of the
+   **The site is open to everyone since 30 December 2026** ("What has
+   been deployed, and when", below): on the machine the sixth line is
+   now `WWWAD_BLOCKED_EMAILS=/etc/wwwad/blocked.txt`, a list of the
    addresses kept out, where the other was a list of those let in.
    A site has one or the other.
 
@@ -512,6 +339,191 @@ To go back to an earlier build, do the same with
 If `deploy/nginx.conf` or `deploy/amagasa.service` has changed, copy it
 again as in steps 3 and 4.
 
+## What has been deployed, and when
+
+Oldest first; a new one goes at the end, once Giles says it is done
+and what he looked at. Until 1 January 2027 these stood at the top of
+this note. The one of 30 December 2026 that opens the site to
+everyone has commands that are still the way to do it, and to undo
+it.
+
+**The gates' pictures are files beside the page since 17 December
+2026, and nginx serves them.** Until that day they were written into
+the page. Giles brought them out on the deployed site that day, by the
+steps this note then had, with Claude checking the public side from
+another machine. It was the first time nginx had served a site's files
+by wwwad-core's lines, and each thing those lines are meant to do was
+checked: "How the pictures were brought out of the page", near the
+end, is the record. "Installing", as it stands with those pieces in
+it, has not been followed from nothing.
+
+A fourth picture, for the gate to Tallowwick, went out the same
+evening by "Updating" alone: nginx serves the folder, so a new file in
+it needs nothing done to nginx. On 18 December 2026 that gate was
+taken out and one to the Interstice built, so one picture goes and
+another comes, the same way.
+
+**Voice chat, a first cut, goes out by "Updating"** (built 19
+December 2026; `docs/DESIGN.md`, "Voice: a first cut"). It needs the
+whole update with the restart, since `package.json` and `place.json`
+both change. Nothing in nginx's file or the settings changes. "Voice",
+below, says what to look for. Giles deployed it that evening by
+those steps, and two people spoke through it, a desktop and an
+iPhone, each hearing the other. So `/voice` passes through this
+machine's nginx with nothing changed.
+
+**Height counts in how far a voice carries, from `wwwad-core`
+`1040bec`** (21 December 2026; `docs/DESIGN.md`, "Height counts").
+The server and the page change together, so it needs the whole
+update with the restart. To see it: one person on the catwalk and
+one on the pavement under it. The one above should sound clearly
+quieter than when they stand side by side, where before they were
+at full. Giles deployed it that day and reports that it works well.
+
+**The voice code and the buttons' pictures come from `wwwad-core`
+`4e7830c`** (22 December 2026): the site keeps no copy of either. It
+goes out by "Updating", the whole of it with the restart, since
+`package.json` changes. Nothing in nginx's file, the settings or
+`place.json` changes, and nothing a visitor meets is meant to: the
+buttons, the menu, the rain and what a browser remembered should be
+as they were. Worth a look after: the five buttons at the top right,
+the sound menu, and a voice from one side. Giles deployed it on 22
+December 2026.
+
+**Moved to `wwwad-core` `2d7a06a` and `wwwad-walk` `d1e4746`** (22
+December 2026, later; `docs/DESIGN.md`, "Done since the move", 9). It
+goes out by "Updating", the whole of it, since `package.json`
+changes. Only the page's shared code is different, and nothing a
+visitor meets is meant to change: the rain and voices are as loud as
+they were, the sliders read as they did, and what a browser
+remembered is kept. The walking hint on a phone (8 in that list)
+goes out with it. Deployed by Giles on 22 December 2026.
+
+**A click no longer takes hold of the mouse; moved to `wwwad-walk`
+`ebac33f`** (22 December 2026, last; `docs/DESIGN.md`, "Done since
+the move", 10). It goes out by "Updating", the whole of it, since
+`package.json` changes. Only the page is different. Worth a look
+after, on a desktop: a click on the view does nothing but give it
+the keyboard, a drag looks around, and the hint says nothing of
+holding the view. Deployed by Giles on 22 December 2026, and right.
+
+**Moved to `wwwad-core` `39b4d7e`: a microphone turned off and on is
+heard again** (23 December 2026; `docs/DESIGN.md`, "Done since the
+move", 11). It goes out by "Updating", the whole of it, since
+`package.json` changes. Only the page's shared code is different.
+Worth trying after, with a second person: turn the microphone off
+and on, and be heard again. Deployed by Giles on 23 December 2026,
+who checked it and found it working.
+
+**The arrow keys look; moved to `wwwad-walk` `a6aa1fd` and
+`wwwad-core` `081245f`** (29 December 2026; `docs/DESIGN.md`, "Done
+since the move", 12). It goes out by "Updating", the whole of it,
+with the restart: the server's code is newer too, and the server
+and the page go together. No avatars here: the place file does not
+ask for them. Worth a look after, on a desktop: W, A, S and D walk,
+the four arrows look, and the hint says so; and voice with a second
+person, as before. Deployed by Giles, who reported on 30 December
+2026 that he had tried it and found all of it right.
+
+**The microphone stays on across a change of name or colour; moved
+to `wwwad-core` `6f94661` and `wwwad-walk` `59b59ac`** (30 December
+2026; `docs/DESIGN.md`, "Done since the move", 13). It goes out by
+"Updating", the whole of it, with the restart. Worth trying after,
+with a second person: with the microphone on, open You, change the
+name or the colour, press Change, and go on talking; the other
+should hear you again within a second or two, with nothing pressed.
+Walking should be as it was. Deployed with the next.
+
+**A visitor sees from the visor of their own figure; moved to
+`wwwad-core` `01b5c9c`** (30 December 2026; `docs/DESIGN.md`, "Done
+since the move", 14). It goes out by "Updating", the whole of it,
+with the restart, and takes the entry above with it. Worth trying
+after, with a second person: stand facing each other a couple of
+metres apart and look at each other's visors. Each should see the
+other's visor near the middle of the view, a little above or below
+it by their difference in height, and neither should seem to look
+over the other's head. Deployed by Giles on 30 December 2026 and
+tried: right.
+
+**Moved to `wwwad-core` `55b4e5f`: the site may be opened to everyone**
+(30 December 2026; `docs/DESIGN.md`, "Done since the move", 15). It
+goes out by "Updating", the whole of it, with the restart, and
+comes up as it was: friends only. Opening it is a change to the
+settings, made
+**after** the update and not before, since the older server does not
+start with the new line. Once for the machine, an empty list of those
+kept out:
+
+```
+sudo touch /etc/wwwad/blocked.txt && sudo chown root:wwwad /etc/wwwad/blocked.txt && sudo chmod 640 /etc/wwwad/blocked.txt
+```
+
+Then for this site, the one line of its settings changed, and a
+restart:
+
+```
+sudo sed -i 's|^WWWAD_ALLOWED_EMAILS=.*|WWWAD_BLOCKED_EMAILS=/etc/wwwad/blocked.txt|' /etc/wwwad/amagasa.env && sudo systemctl restart amagasa
+```
+
+To see that it took (this prints the name of a file and nobody's
+address):
+
+```
+sudo journalctl -u amagasa -n 30 --no-pager | grep "may join in"
+```
+
+It should say that anyone with a Google account may join in, but for
+those listed in `/etc/wwwad/blocked.txt`. To go back to friends only:
+
+```
+sudo sed -i 's|^WWWAD_BLOCKED_EMAILS=.*|WWWAD_ALLOWED_EMAILS=/etc/wwwad/allowed.txt|' /etc/wwwad/amagasa.env && sudo systemctl restart amagasa
+```
+
+Keeping someone out, and finding the address behind a name, is in
+core's `docs/SIGN-IN-SETUP.md`, "Keeping someone out of an open
+site". Deployed by Giles on 30 December 2026, and the site opened
+that day: he joined with a Google account that was on no list,
+was turned away with an address in the list of those kept out, and
+found whose account a name was by the log.
+
+**Moved to `wwwad-core` `0ff39b7`: a "Privacy" link in the row of
+buttons** (30 December 2026; `docs/DESIGN.md`,
+"Done since the move", 16). The page alone changed, so
+`git pull` and the build line are enough, with no restart
+("Updating"). To check it: open the site in a window that is not
+signed in. "Privacy" should stand to the right of "Sign in with
+Google", and lead to `https://wwwad.gpjt.dev/privacy.html` in a tab
+of its own. Sign in and join in: it should still be there, last in
+the row after Chat, the count of watchers (when someone is watching)
+and You, and on a phone the four should fit one row. It goes while
+the You panel or the box for typing chat is open. Deployed by Giles
+on 31 December 2026 and tried on a desktop and a phone: right.
+
+**Heads that tip with a visitor's view** (31 December 2026;
+`docs/DESIGN.md`, "Done since the move", 17). The page alone
+changed, so `git pull` and the build line are enough, with no
+restart ("Updating"). To check it, with two people who have joined
+in, or one person in two windows signed in as two accounts: one
+looks up and then down, and the other should see
+the hood and its lit visor tip up and down with them, from in front
+and from the side. Looking straight up or down, the head stops
+about a third of the way. Deployed by Giles on 31 December 2026
+and tried: right.
+
+**Tours; moved to `wwwad-walk` `6ef3ccb` and `wwwad-core`
+`e7389ac`** (1 January 2027; `docs/DESIGN.md`, "Done since the
+move", 18 and 19). The page alone changed (core's part is a test
+tool), so `git pull` and the build line are enough, with no restart
+("Updating"). To check it, put `?tour=street` after the site's
+address: the page should open where a visitor arrives, with a bar
+at the foot, nobody else there and no way to sign in, and the
+arrows should step through six views. Load the page again at any
+of them: it should open at the same one. And on an iPhone, if one
+is to hand: walk with the left thumb held on the joystick and tap
+the left of the screen with another finger. The joystick should
+stay under the thumb. Deployed by Giles on 1 January 2027, after he
+had looked at the tour from a served working copy.
+
 ## How the pictures were brought out of the page
 
 A record, 17 December 2026. The machine ran the street with its
@@ -593,9 +605,10 @@ on:
 - **Not reported:** chat between two signed-in visitors with it on.
 
 On this site nothing can be seen to change either way: its server now
-sends only the page, 340 kB, which the machine's own buffers take from
-it at once whatever nginx does. The setting matters where a site's
-server sends files of several megabytes through nginx.
+sends only the page, 340 kB then and 502 kB on 1 January 2027, which
+the machine's own buffers take from it at once whatever nginx does.
+The setting matters where a site's server sends files of several
+megabytes through nginx.
 
 To turn it off again:
 

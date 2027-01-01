@@ -19,10 +19,24 @@ from there at `amagasa.gpjt.dev` on 10 December 2026. On 14 December
 wwwad-walk; the place itself is unchanged. Three portals lead out, to
 the Palazzo Lariano, Hainmoor and the Interstice, the tower with a
 door to every site, and each of those has a portal here. Nerathis and
-Tallowwick are reached through the Interstice. Since 17 December 2026 the views through its
-gates are pictures served beside the page, where they used to be
-written into it, and nginx serves them on the deployed site. See `docs/DESIGN.md`;
-`docs/DEPLOY.md` is how it is deployed, at `amagasa.gpjt.dev`.
+Tallowwick are reached through the Interstice. Since 17 December 2026
+the views through its gates are pictures served beside the page, where
+they used to be written into it, and nginx serves them on the deployed
+site.
+
+Since then: visitors who have joined in can talk by voice, heard
+within twelve metres (19 December 2026; the voice code and the sound
+controls began here and are wwwad-core's now). The site is open to
+anyone with a Google account (30 December 2026), and links to the
+privacy page the project's sites share. A visitor sees from the visor
+of their own figure, and its head tips as they look up and down. A bot,
+Ivo, stands at the noodle counter; he has a repository of his own
+([ivo-bot](https://github.com/gpjt/ivo-bot)), and no code of his is
+here. `?tour=street` after the page's address opens it alone at the
+first of six views, for its owner to look at work by (1 January 2027).
+
+See `docs/DESIGN.md`; `docs/DEPLOY.md` is how it is deployed, at
+`amagasa.gpjt.dev`.
 
 ## Commands
 
@@ -31,9 +45,15 @@ npm install
 npx playwright install chromium     # once, for the tests; or set CHROME_PATH
 npm run check                       # build + syntax check
 npm run smoke                       # check, then one quick headless look at the page
-npm test                            # check, then every test (about five minutes)
+npm test                            # check, then every test (about eleven minutes)
 npm run serve                       # build, then serve it on http://127.0.0.1:8765/
+npm run shot -- '{"shots":[{"out":"shots/look.jpg","place":1}]}'     # a picture, to be looked at (build first)
 ```
+
+`npm test` is `test:page`, `test:walk`, `test:pictures`,
+`test:presence`, `test:portal`, `test:voice` and `test:tour` in turn,
+and each can be run alone. The browser tests wait for any other
+site's that are running on the same machine, and say whose.
 
 `npm install` fetches wwwad-core and wwwad-walk from GitHub. The server
 (in wwwad-core) needs `uv` (https://docs.astral.sh/uv/). After a
