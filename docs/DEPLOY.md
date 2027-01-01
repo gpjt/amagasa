@@ -57,10 +57,14 @@ once").
    sudo -u wwwad -H bash
    cd /opt/amagasa
    npm ci --omit=dev
-   npm run build
    uv sync --project node_modules/wwwad-core/server --no-dev
+   npm run build
    exit
    ```
+
+   (`uv sync` before the build: the build prints a `NOTE` when the
+   server has nothing installed to run from, and should have none to
+   print.)
 
    (`.npmrc` here sets `allow-git=all`, which npm 12 needs before it
    will fetch a git dependency.)
@@ -301,47 +305,53 @@ Then in a browser:
 
 ## Updating
 
-As `wwwad`, in `/opt/amagasa`:
+There are two updates, and one question says which: **do the commits
+being deployed touch `package.json` or `place.json`?** Look at that
+and at nothing else. What a change is said to bring is no guide: a
+pin that "brings only a test tool" still changes `package.json` (1
+January 2027; "What has been deployed, and when"). In the
+repository, with the commit the machine has:
 
 ```
-sudo -u wwwad -H bash
-cd /opt/amagasa
-git pull
-npm ci --omit=dev
-npm run build
-uv sync --project node_modules/wwwad-core/server --no-dev
-exit
+git diff --stat <deployed commit> HEAD -- package.json place.json
 ```
 
-then:
-
-```
-sudo systemctl restart amagasa
-```
-
-`npm ci` empties `node_modules` and fills it again, which takes the
-server's `.venv` with it; that is why `uv sync` is run every time, and
-why the service is restarted afterwards. **Never the one without the
-other**: a site left with no `.venv` runs on from memory and cannot
-start again, and nothing shows it (it happened here on 1 January
-2027; "What has been deployed, and when"). The build helps, since
-that day: it refuses to build when `node_modules` does not hold the
-commits `package.json` names, which is what the short update would
-meet after a pin has moved, and it prints a `NOTE` when the server
-has no `.venv`. A `NOTE` on the deployed machine means `uv sync`
-before anything else. When only this site's own page
-has changed (`package.json` and `place.json` untouched), `git pull` and
-the build line are enough, with no restart: the server reads the page
-from disk for each request.
+**Neither is touched: the short update.** `git pull` and the build,
+with no restart: the server reads the page from disk for each
+request.
 
 ```
 sudo -u wwwad -H bash -c "cd /opt/amagasa && git pull && npm run build"
 ```
 
+**Either is touched: the whole update**, on one line. It restarts
+only if every step before it worked and the server's program is
+there, and should end by printing `active`:
+
+```
+sudo -u wwwad -H bash -c "cd /opt/amagasa && git pull && npm ci --omit=dev && uv sync --project node_modules/wwwad-core/server --no-dev && npm run build && ls -l node_modules/wwwad-core/server/.venv/bin/wwwad-server" && sudo systemctl restart amagasa && sleep 5 && systemctl is-active amagasa
+```
+
+`npm ci` empties `node_modules` and fills it again, which takes the
+server's `.venv` with it; that is why `uv sync` follows it every
+time, and why the service is restarted afterwards. **Never the one
+without the other**: a site left with no `.venv` runs on from memory
+and cannot start again, and nothing shows it (it happened here on 1
+January 2027). If the line stops before the restart, the server that
+was running is still running: leave it, and find out why.
+
+The build helps, since that day. It refuses to build when
+`node_modules` does not hold the commits `package.json` names, which
+is what the short update meets after a pin has moved: the cure is
+the whole update. And it prints a `NOTE` when the server has no
+`.venv`. `uv sync` comes before the build in the line above so that
+a `NOTE` on this machine is never routine: **it is always a fault**,
+and means `uv sync` before anything else.
+
 A restart drops everyone here for a few seconds. Pages reconnect by
 themselves and denizens rejoin without being asked.
 
-To go back to an earlier build, do the same with
+To go back to an earlier build, do the whole update with
 `git checkout <commit>` in place of `git pull`.
 
 If `deploy/nginx.conf` or `deploy/amagasa.service` has changed, copy it

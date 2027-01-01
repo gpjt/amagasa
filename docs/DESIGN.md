@@ -1180,7 +1180,26 @@ settled (Giles is "less sure").
     byte), a pin changed in `package.json` (refused, nothing
     written), the `.venv` moved aside (built, with the note), and
     npm's note moved aside (refused). No test in the suite does
-    this. Offered to the site template's keeper through Giles.
+    this. Offered to the site template's keeper through Giles,
+    who took both blocks into the template (`6da3c1f`), the
+    palace and Nerathis the same night. From that keeper, and
+    right (seen in the street's own "Updating", where the build
+    came before `uv sync`): in that order the note would print on
+    every whole update, just after `npm ci` had taken the `.venv`
+    away, and teach its reader to pass over it. `docs/DEPLOY.md`
+    now has `uv sync` first, so that a note on the machine is
+    always a fault, and the whole update on one line that
+    restarts only if all before it worked.
+    **The site template's entries read that night**, both above
+    the last one taken (20): "at the day's end: the build checks
+    what it is built from", which is this, and the street has
+    all it asks; and "last: `AGENTS.md` cut to a third", about a
+    coding agent that reads only the first 32,768 bytes of a
+    project's instructions. **It does not bear on the street**
+    (Giles, that night): the agent with the limit is Codex, which
+    does not read `CLAUDE.md`, and the street is kept with Claude
+    Code. Nothing was split, and the template's check of the
+    file's size was not taken.
 
 ## Bots
 
