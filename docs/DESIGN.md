@@ -129,13 +129,11 @@ gates. They are not built into the page: the server sends them.
   says how the gates use them and how each is remade.
 - **A gate names the place it leads back to** (`back` in `GATES`), and
   each other site's portal here asks for that place by name
-  (`#arrive=palazzo-gate`, `#arrive=hainmoor-gate`).
-  The Interstice's door was built before this street had a gate to
-  it, and asks for "The street" until that site is changed to ask for
-  "Interstice gate" (`#arrive=interstice-gate`). Tallowwick's portal
-  asks for "Tallowwick gate", a place the street had for a day and
-  has no longer: a name the street does not have puts the visitor at
-  "The street" (`walker.startPlace` in `90-player.js`).
+  (`#arrive=palazzo-gate`, `#arrive=hainmoor-gate`,
+  `#arrive=interstice-gate`; each read in that site's source on 1
+  January 2027). A name the street does not have puts the visitor
+  at "The street" (`walker.startPlace` in `90-player.js`), as an
+  old link asking for "Tallowwick gate" or "Nerathis gate" would.
   Those three places are left out of the Places menu (`OFF_MENU` in
   `src/90-player.js`), so that the gates are found by walking: decision
   25 in `world-wide-wad`'s design note, 14 December 2026. Until then the
@@ -251,7 +249,9 @@ palace shows:
 npm run shot -- '{"w":328,"h":400,"shots":[{"out":"shots/portal_view.jpg","ui":0,"walk":[0.8,30],"yaw":0,"pitch":14,"t":4}]}'
 ```
 
-and the one in the doorway of `wwwad-site-template`'s courtyard:
+and the one that stood in the doorway of `wwwad-site-template`'s
+courtyard until 19 December 2026, when that doorway was given to the
+Interstice (kept here as the record; nothing shows it now):
 
 ```
 npm run shot -- '{"w":320,"h":440,"shots":[{"out":"shots/portal_view_for_template.jpg","ui":0,"walk":[0.8,30],"yaw":0,"pitch":14,"t":4}]}'
@@ -294,9 +294,9 @@ the way back.
   that stop short of the bench.
 - **The place "Interstice gate"** is 2.4 m in front of it, facing back
   down the street, and is left out of the Places menu like the other
-  gates'. `place.json` lists it. The Interstice's door asks for "The
-  street" as built: changing it to ask for `interstice-gate` is for
-  that site's repository.
+  gates'. `place.json` lists it. The Interstice's door asked for
+  "The street" as built, and asks for `interstice-gate` since that
+  site's change of 19 December 2026.
 - **It asks the Interstice for `amagasa-door`**, the place there that
   is just inside its door to this street.
 - **The seeded layout.** A gate draws from the stream (its light tubes
@@ -336,10 +336,9 @@ every other was becoming unwieldy).
   two in `test/routes2.json`): they pass as recorded without the
   gate, which shows the wall is walked as it was, and they go on
   guarding it.
-- **Tallowwick's portal to this street is Tallowwick's.** As long as
-  it stands, it asks for `tallowwick-gate`; the street no longer has
-  that place, so its visitors arrive at "The street", as they did
-  before the gate was built.
+- **Tallowwick's portal to this street went too**, by that site's
+  own change: its one portal leads to the Interstice (read in its
+  source on 1 January 2027).
 
 ## The gate to Nerathis
 
@@ -1106,8 +1105,13 @@ settled (Giles is "less sure").
     phone's shape a bar that fits. It opens the page at a real
     address, as a link does. The thirteen pictures were looked
     at: each gate is in its view, clear of the bar, at both
-    shapes. Headless Chromium; nobody has opened the street's
-    tour on a device.
+    shapes. Giles looked at the tour from a served working copy
+    that day, found it good, and deployed it (`docs/DEPLOY.md`).
+    **No site needs a tour of itself** (Giles, the same day): the
+    six stops were made while the template's steps still asked
+    for a tour of the whole place. They stay, as views to send
+    him links to; a new one is made when there is something to
+    show, and not otherwise.
 19. **Moved to wwwad-walk `6ef3ccb` and wwwad-core `e7389ac`** (1
     January 2027). Core's part is the shot tool that the tour's
     tests use. The walking library's: it kept the browser's number
@@ -1152,8 +1156,53 @@ street; decision 29 accepted that.
 
 ## Open
 
+What Giles has queued that bears on the street, from the order of
+work he set on 31 December 2026 (`world-wide-wad`'s design note,
+"Open questions for Giles", has each in full). **None is to be
+started without his word**, and most need something of the shared
+code first, which is its keeper's to build:
+
+- **"You, as others see you" here.** A friend of his was surprised
+  to learn that he had an umbrella on the street: nothing shows a
+  visitor their own figure. The You panel's frame does, in the
+  palace, and Giles would have it in every site, avatars or none.
+  Read in core on 30 December 2026: a site may need no more than
+  `self: true`, a frame of its own and a look at the result. Not
+  tried. Queued with it: the site's own figure in the frame turned
+  to be seen level, and a washed-out sheet behind it that lags the
+  frame in the palace.
+- **Avatars of a visitor's own** (milestone 9). The palace alone
+  takes them. The other sites follow in a round of their own, the
+  Interstice first; the street's `place.json` does not ask for
+  them, and how its shader would draw a figure from a file has not
+  been thought about.
+- **Whether the microphone comes back on by itself** when a
+  visitor returns: decided against on 20 December 2026 ("The sound
+  controls"), and Giles has it down to look at again.
+- **On an iPhone in the street's rain** (a friend of Giles's, 29
+  December 2026): a split second of static and up to a second of
+  silence at each press of the microphone, and once, on coming
+  back to the page, the loudspeaker shown as on with no sound
+  until it was switched off and on. Read in core that day: nothing
+  of the street's or the shared code's was found at fault, and
+  nothing was changed; he meant to try more.
+- **Tentative, and not decided** (Giles, 30 December 2026): each
+  site he builds himself to refer somewhere to Dowland's "Flow my
+  tears" and to koi, however slightly. The street has its koi.
+  Do nothing for it until he says.
+
+What nobody has tried or reported here:
+
 1. With nginx's `proxy_buffering` on, which the machine has had since
    17 December 2026 (`docs/DEPLOY.md`), chat between two signed-in
    visitors has not been reported on. Signing out and in works
    (Giles). It concerns every site on the machine, not this place
    alone.
+2. **Ivo is pinned to a core of 15 December 2026** (`ivo-bot`'s
+   `package.json`), and the street's server has moved many times
+   since. The protocol's version has not changed, and Giles saw
+   him at the counter on the night of 31 December 2026. Moving
+   him to the newest core is to be the new keeper's first change
+   (Giles, 1 January 2027).
+3. The tests run in headless Chromium only. Firefox, and Safari on
+   a Mac, have not been tried by anyone.
