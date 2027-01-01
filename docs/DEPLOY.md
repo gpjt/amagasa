@@ -668,7 +668,9 @@ on:
   message within a few milliseconds of opening.
 - Giles: the gates' pictures still there on a desktop and a phone.
 - Giles, later the same evening: signing out and in works.
-- **Not reported:** chat between two signed-in visitors with it on.
+- Chat between two signed-in visitors with it on: not reported at
+  the time. Giles, 1 January 2027: he and a friend met on the street
+  "a few evenings ago" and chatted for some time.
 
 On this site nothing can be seen to change either way: its server now
 sends only the page, 340 kB then and 502 kB on 1 January 2027, which

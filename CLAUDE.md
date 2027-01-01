@@ -53,8 +53,8 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   `world-wide-wad`'s design note). A bot has a repository of its own,
   and what lets it in is a line in the list of bots on the machine. Do
   not add any of the three to this repository. What these notes do
-  say of Ivo is who keeps him ("Who keeps what") and what is open
-  about him (`docs/DESIGN.md`, "Open").
+  say of Ivo is who keeps him ("Who keeps what") and when he was
+  last moved to the street's core (`docs/DESIGN.md`, "Open").
 - `docs/DEPLOY.md`, `deploy/amagasa.service` and `deploy/nginx.conf` (this
   site's part of the web server's configuration): how it is deployed at
   `amagasa.gpjt.dev`.
@@ -157,8 +157,11 @@ is to you:
   `gpjt/world-wide-wad`: the decisions by number, the milestones,
   "Tried by people", and the order of work Giles has set ("Open
   questions for Giles"). They are the shared code's keeper's to
-  write. What this site needs of them is here and in
-  `docs/DESIGN.md`; if you find that something is not, say so.
+  write. **What Giles has queued for every site is kept there**, and
+  `docs/DESIGN.md`, "Open", holds only what is the street's own
+  (agreed 1 January 2027). What this site needs of the project's
+  notes is here and in `docs/DESIGN.md`; if you find that something
+  is not, say so.
 - **The machine is shared.** Several agents run browser tests on
   it, and the tests take turns by themselves (below). A suite may
   wait for the whole of another site's.

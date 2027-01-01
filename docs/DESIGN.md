@@ -1221,54 +1221,48 @@ street; decision 29 accepted that.
 
 ## Open
 
-What Giles has queued that bears on the street, from the order of
-work he set on 31 December 2026 (`world-wide-wad`'s design note,
-"Open questions for Giles", has each in full). **None is to be
-started without his word**, and most need something of the shared
-code first, which is its keeper's to build:
+**What Giles has queued for every site is not kept here.** It is the
+project's, in "Open questions for Giles" in `world-wide-wad`'s design
+note, which the shared code's keeper writes; this section holds what
+is the street's own. Agreed on 1 January 2027 by Giles, that keeper
+and the street's. The street's part of each such thing reaches its
+keeper as an entry in the site template's `CHANGES.md` that Giles
+asks them to take, and **none is to be started without his word**.
 
-- **"You, as others see you" here.** A friend of his was surprised
-  to learn that he had an umbrella on the street: nothing shows a
-  visitor their own figure. The You panel's frame does, in the
-  palace, and Giles would have it in every site, avatars or none.
-  Read in core on 30 December 2026: a site may need no more than
-  `self: true`, a frame of its own and a look at the result. Not
-  tried. Queued with it: the site's own figure in the frame turned
-  to be seen level, and a washed-out sheet behind it that lags the
-  frame in the palace.
-- **Avatars of a visitor's own** (milestone 9). The palace alone
-  takes them. The other sites follow in a round of their own, the
-  Interstice first; the street's `place.json` does not ask for
-  them, and how its shader would draw a figure from a file has not
-  been thought about.
-- **Whether the microphone comes back on by itself** when a
-  visitor returns: decided against on 20 December 2026 ("The sound
-  controls"), and Giles has it down to look at again.
-- **On an iPhone in the street's rain** (a friend of Giles's, 29
-  December 2026): a split second of static and up to a second of
-  silence at each press of the microphone, and once, on coming
-  back to the page, the loudspeaker shown as on with no sound
-  until it was switched off and on. Read in core that day: nothing
-  of the street's or the shared code's was found at fault, and
-  nothing was changed; he meant to try more.
-- **Tentative, and not decided** (Giles, 30 December 2026): each
-  site he builds himself to refer somewhere to Dowland's "Flow my
-  tears" and to koi, however slightly. The street has its koi.
-  Do nothing for it until he says.
+Five stood here until that day, written in at the handover so that
+the new keeper would know what was coming. They are named so that
+they can be found there:
 
-What nobody has tried or reported here:
+- "You, as others see you": a visitor shown their own figure.
+- Avatars of a visitor's own (milestone 9).
+- Whether the microphone comes back on by itself when a visitor
+  returns.
+- On an iPhone in the street's rain, static and a second of silence
+  at each press of the microphone (a friend of Giles's, 29 December
+  2026). Nothing is to be tried or measured here for now: he asked
+  that it be left until he had tried more.
+- A reference to Dowland's "Flow my tears" and to koi in each site
+  Giles builds, tentative. If he decides on it, what the street's is
+  will be his and the street's keeper's to settle, since it is the
+  street's own content. The street has its koi.
 
-1. With nginx's `proxy_buffering` on, which the machine has had since
-   17 December 2026 (`docs/DEPLOY.md`), chat between two signed-in
-   visitors has not been reported on. Signing out and in works
-   (Giles). It concerns every site on the machine, not this place
-   alone.
-2. **Ivo was on a core of 15 December 2026** until 1 January
-   2027, while the street's server moved many times. He was moved
-   that day to the core the street has, `47b8c79`, the new
-   keeper's first change as Giles had set it (`ivo-bot`'s
-   `CLAUDE.md` has how): his tests pass on it unchanged. Giles
-   deployed him the same evening, "with the expected results".
-   Nothing is open here now; it is kept as the record.
-3. The tests run in headless Chromium only. Firefox, and Safari on
+The street's own, none of it pressing:
+
+1. The tests run in headless Chromium only. Firefox, and Safari on
    a Mac, have not been tried by anyone.
+2. The whole update on one line (`docs/DEPLOY.md`, "Updating") has
+   not been run as written: it is the steps of 1 January 2027
+   joined. Its first use will be the next time a pin moves.
+3. The build's two checks ("Done since the move", 21) were tried by
+   hand and have no test in the suite.
+
+Answered on 1 January 2027, and kept here for a while as the record:
+
+- Chat between two signed-in visitors with nginx's `proxy_buffering`
+  on, which the machine has had since 17 December 2026: Giles met a
+  friend on the street "a few evenings ago" and they chatted for
+  some time (`docs/DEPLOY.md`, "nginx taking each reply whole").
+- Ivo was on a core of 15 December 2026 while the street's server
+  moved many times. He was moved to the street's core, `47b8c79`,
+  the new keeper's first change as Giles had set it, and deployed
+  the same evening (`ivo-bot`'s notes have it).
