@@ -114,8 +114,11 @@ npm run shot -- '{"shots":[{"out":"shots/look.jpg","place":1}]}'     # a picture
 The tests assert: a failed check prints `FAIL` and the exit code is 1.
 They check behaviour, not appearance, so pictures still have to be looked
 at. Run browser tests one at a time: several software-rendered browsers
-at once make screenshots time out. They need a network connection for the
-page's web fonts (`NO_FONTS=1` tests the fallback instead).
+at once make screenshots time out. Another site's tests on the same
+machine count too: the tools wait for those by themselves (since
+wwwad-core `47b8c79`), and say whose they are waiting for. They need a
+network connection for the page's web fonts (`NO_FONTS=1` tests the
+fallback instead).
 
 `test/routes.json` and `test/routes2.json` hold the expected end point of
 every leg of the walking routes. They were recorded from the scene as it
