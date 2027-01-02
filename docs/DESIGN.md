@@ -1179,8 +1179,8 @@ settled (Giles is "less sure").
     is (built, and the page the same as the live one byte for
     byte), a pin changed in `package.json` (refused, nothing
     written), the `.venv` moved aside (built, with the note), and
-    npm's note moved aside (refused). No test in the suite does
-    this. Offered to the site template's keeper through Giles,
+    npm's note moved aside (refused). `test/build.cjs` does the
+    same four since later that night (22, below). Offered to the site template's keeper through Giles,
     who took both blocks into the template (`6da3c1f`), the
     palace and Nerathis the same night. From that keeper, and
     right (seen in the street's own "Updating", where the build
@@ -1200,6 +1200,42 @@ settled (Giles is "less sure").
     does not read `CLAUDE.md`, and the street is kept with Claude
     Code. Nothing was split, and the template's check of the
     file's size was not taken.
+22. **A test of the build's checks; the palace gate's picture is
+    of the palace gate** (1 January 2027, night, both at Giles's
+    word). `test/build.cjs` (`npm run test:build`, and part of
+    `npm test`) builds four copies of the site, each in a folder
+    of its own with the shared libraries reached by links, so
+    that nothing in the real `node_modules` is moved: as it
+    should be (built, no note, and the page the same byte for
+    byte as the one built here); a pin in `package.json` that is
+    not what is installed (refused, nothing written, the library
+    and both commits named); no `.venv` (built, with the note
+    and its `uv sync` line); and npm's note of what it installed
+    missing (refused). No browser, and a few seconds. Run
+    against the build as it was before the checks, six of its
+    nine checks fail.
+    **Looking at the pictures the suite takes found one wrong.**
+    `shots/gate_palazzo.png` and its twin without the view were
+    of the gate to the Interstice: the two specs
+    (`test/gates.json`, `test/gates-without.json`) stood the
+    camera at place 11, which was "Palazzo gate" while the
+    street had its gates to Tallowwick and Nerathis and has been
+    "Interstice gate" since 19 December 2026. Now place 10. What
+    the specs assert never depended on it (that each gate has
+    its picture, or has none), so the test passed all along: it
+    was the picture, which is there to be looked at, that nobody
+    had looked at since. The palace gate was looked at with its
+    view and without. **A place numbered in a spec moves when a
+    place before it is taken out**. No other spec numbers one;
+    `test/voice.cjs` uses places 0 and 1, which nothing comes
+    before. About fifty other
+    pictures from the suite's run of 1 January were looked at,
+    on sheets and the doubtful ones whole, and nothing else was
+    found wrong. One to know of: the presence test's picture of
+    the You panel (`shots/presence_desktop_you.jpg`) is taken
+    while the page's starting log is still fading, so the log
+    shows in it. That is when the shared tool takes it, not a
+    fault in the page as far as can be told from the picture.
 
 ## Bots
 
@@ -1248,13 +1284,13 @@ they can be found there:
 
 The street's own, none of it pressing:
 
-1. The tests run in headless Chromium only. Firefox, and Safari on
-   a Mac, have not been tried by anyone.
+1. The tests run in headless Chromium only. Giles, 1 January 2027:
+   Firefox on Linux is "confirmed working OK". Safari on a Mac has
+   not been tried by anyone.
 2. The whole update on one line (`docs/DEPLOY.md`, "Updating") has
    not been run as written: it is the steps of 1 January 2027
-   joined. Its first use will be the next time a pin moves.
-3. The build's two checks ("Done since the move", 21) were tried by
-   hand and have no test in the suite.
+   joined. Its first use will be the next time a pin moves, and
+   Giles is content to wait for that.
 
 Answered on 1 January 2027, and kept here for a while as the record:
 

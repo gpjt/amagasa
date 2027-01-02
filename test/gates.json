@@ -2,7 +2,7 @@
 {"js":"window.__dbg.loaded()","expect":[true,true,true]},
 {"js":"window.__dbg.gates()","expect":{"palazzo":true,"hainmoor":true,"interstice":true}}
 ],"shots":[
-{"out":"shots/gate_palazzo.png","ui":0,"place":11,"yaw":180,"pitch":0,"t":4},
+{"out":"shots/gate_palazzo.png","ui":0,"place":10,"yaw":180,"pitch":0,"t":4},
 {"out":"shots/gate_hainmoor.png","ui":0,"walk":[27.6,-38.7],"yaw":270,"t":4},
 {"out":"shots/gate_interstice.png","ui":0,"walk":[0,96.2],"yaw":180,"pitch":4,"t":4}
 ]}

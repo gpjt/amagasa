@@ -14,9 +14,10 @@
     "test:presence": "node node_modules/wwwad-walk/test/tools/presence.cjs",
     "test:portal": "node node_modules/wwwad-walk/test/tools/portal.cjs",
     "test:voice": "node test/voice.cjs",
+    "test:build": "node build.mjs && node test/build.cjs",
     "test:tour": "node build.mjs && node node_modules/wwwad-core/test/tools/shot.cjs tour.json && node node_modules/wwwad-core/test/tools/shot.cjs tour-phone.json",
     "shot": "node node_modules/wwwad-core/test/tools/shot.cjs",
-    "test": "npm run check && npm run test:page && npm run test:walk && npm run test:pictures && npm run test:presence && npm run test:portal && npm run test:voice && npm run test:tour"
+    "test": "npm run check && npm run test:build && npm run test:page && npm run test:walk && npm run test:pictures && npm run test:presence && npm run test:portal && npm run test:voice && npm run test:tour"
   },
   "dependencies": {
     "three": "0.185.1",

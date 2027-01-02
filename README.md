@@ -50,7 +50,7 @@ npm run serve                       # build, then serve it on http://127.0.0.1:8
 npm run shot -- '{"shots":[{"out":"shots/look.jpg","place":1}]}'     # a picture, to be looked at (build first)
 ```
 
-`npm test` is `test:page`, `test:walk`, `test:pictures`,
+`npm test` is `test:build`, `test:page`, `test:walk`, `test:pictures`,
 `test:presence`, `test:portal`, `test:voice` and `test:tour` in turn,
 and each can be run alone. The browser tests wait for any other
 site's that are running on the same machine, and say whose.

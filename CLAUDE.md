@@ -37,7 +37,7 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   `gates.json` and `gates-without.json` check and picture the gates
   with their pictures and with the pictures withheld. `robust.cjs`, the
   quality ladder, a resize and the sound button, is this site's own
-  test.
+  test, and so is `build.cjs`, the build's two checks.
   The tools themselves are in `node_modules`: wwwad-core's `test/tools/`
   (`prod`, `fail`, `shot`) and wwwad-walk's (`prod`, `live`, `presence`,
   `portal`), each with a `docs/TESTING.md` beside it that says what they
@@ -170,7 +170,8 @@ is to you:
 
 ```
 npm run check       # build + syntax check
-npm test            # check, then test:page, test:walk, test:pictures, test:presence, test:portal, test:voice, test:tour
+npm test            # check, then test:build, test:page, test:walk, test:pictures, test:presence, test:portal, test:voice, test:tour
+npm run test:build  # builds, then the build's own checks, in copies of the site (test/build.cjs; no browser)
 npm run test:tour   # builds, then the tour's bar and its stops, at a desktop's shape and a phone's (src/55-tour.js)
 npm run serve       # http://127.0.0.1:8765/
 npm run shot -- '{"shots":[{"out":"shots/look.jpg","place":1}]}'     # a picture, to be looked at
