@@ -590,6 +590,19 @@ reports the expected line, `built dist/index.html from 15 parts and
 the shared code`, with no `NOTE` and no refusal. The page fetched
 from outside afterwards was the same again, byte for byte.
 
+**Core `c8f8e23`: "Tuning", shown only at `?sound=tune`** (2 January
+2027; commit `cfdfed3`). `package.json` changed, so the whole update,
+and the first time it was run as the one line in "Updating": Giles
+reports that it printed `active`. The page fetched from outside
+afterwards was the page built from that commit, byte for byte. Tried
+by Giles, signed in and joined in with the sound on, each point
+"confirmed": at the plain address the menu has no "Advanced" and no
+"Tuning"; at `?sound=tune` it has "Tuning", open, with its controls,
+"Reset tuning" and "Copy settings as JSON"; a number moved there is
+back at the street's own after the page is loaded again. On his
+phone the menu at that address is longer than the screen: "I needed
+to scroll, but I could get all of the way down."
+
 ## How the pictures were brought out of the page
 
 A record, 17 December 2026. The machine ran the street with its

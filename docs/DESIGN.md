@@ -1331,18 +1331,20 @@ The street's own, none of it pressing:
 1. The tests run in headless Chromium only. Giles, 1 January 2027:
    Firefox on Linux is "confirmed working OK". Safari on a Mac has
    not been tried by anyone.
-2. The whole update on one line (`docs/DEPLOY.md`, "Updating") has
-   not been run as written: it is the steps of 1 January 2027
-   joined. Its first use will be the next time a pin moves, and
-   Giles is content to wait for that.
 
-Answered on 1 January 2027, and kept here for a while as the record:
+Answered since, and kept here for a while as the record:
 
+- The whole update on one line (`docs/DEPLOY.md`, "Updating") was
+  first run as written on 2 January 2027, for core `c8f8e23`, and
+  ended in `active`.
 - Chat between two signed-in visitors with nginx's `proxy_buffering`
-  on, which the machine has had since 17 December 2026: Giles met a
-  friend on the street "a few evenings ago" and they chatted for
-  some time (`docs/DEPLOY.md`, "nginx taking each reply whole").
+  on, which the machine has had since 17 December 2026. Giles, 1
+  January 2027: he met a friend on the street "a few evenings ago"
+  and they chatted for some time (`docs/DEPLOY.md`, "nginx taking
+  each reply whole").
 - Ivo was on a core of 15 December 2026 while the street's server
-  moved many times. He was moved to the street's core, `47b8c79`,
-  the new keeper's first change as Giles had set it, and deployed
-  the same evening (`ivo-bot`'s notes have it).
+  moved many times. On 1 January 2027 he was moved to the street's
+  core of that day, `47b8c79`, the new keeper's first change as
+  Giles had set it, and deployed the same evening (`ivo-bot`'s
+  notes have it). The street moved on to `c8f8e23` the next day;
+  the bot template had no entry for it, and he was left.
