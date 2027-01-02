@@ -1324,13 +1324,41 @@ they can be found there:
 - A reference to Dowland's "Flow my tears" and to koi in each site
   Giles builds, tentative. If he decides on it, what the street's is
   will be his and the street's keeper's to settle, since it is the
-  street's own content. The street has its koi.
+  street's own content. The street has its koi. (He has since
+  decided it for the street: 2, below.)
 
 The street's own, none of it pressing:
 
 1. The tests run in headless Chromium only. Giles, 1 January 2027:
    Firefox on Linux is "confirmed working OK". Safari on a Mac has
    not been tried by anyone.
+2. **Dowland's "Flow my tears", somewhere on the street and not
+   prominent** (queued by Giles, 2 January 2027: "each of my sites
+   should have two (non prominent) things: koi carp and dowland's
+   flow my tears. We have the koi. Let's queue up some way of
+   adding the music. Maybe a locale-appropriate adaptation? It
+   does feel like the right mood for the population"). Not
+   started, and how is not chosen. What is known before it is:
+   the song is of 1600 and anyone's to play, but a recording is
+   somebody's, so the notes are written out here and played by the
+   page, as the rain is made by the page (`rainSound` in
+   `src/90-player.js`); it is a sound of the street's own, so
+   where it sits in the mix and under which slider is Giles's to
+   say ("The sound controls"); and the song's own words begin
+   with tears falling and an exile mourning, which is the
+   quarter's people (`docs/BRIEF.md`). Ways put to him that day:
+   a radio on a mender's bench, thin and plucked, heard from a
+   few steps; the station's departure tune, when there is a
+   station; someone playing at the memorial.
+   **The notes are already written out**, Giles pointed out the
+   same day: the Interstice sings the song as a far-off chant,
+   and its `src/70-sound.js` holds the tune as twelve phrases
+   and the lowest part under it (read there on 2 January 2027).
+   That file says the tune was read from a modern edition and
+   the phrases given by him, and that the lowest part is thinned
+   and unchecked. So the street can take the tune's notes from
+   there, and makes its own sound with them: the Interstice's is
+   a slow choir, which is that place's and not this one's.
 
 Answered since, and kept here for a while as the record:
 
