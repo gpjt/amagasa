@@ -496,7 +496,9 @@ street):
 - **The numbers were tuned by ear, in a panel** (Giles's idea, 20
   December 2026: "I can play around until I have something I'm
   happy with, and give you all of the numbers in one go"). The panel
-  became the "Advanced" part of the sound menu. **The values
+  became the "Advanced" part of the sound menu, which is "Tuning"
+  since 2 January 2027 and shown only at `?sound=tune` ("The sound
+  controls", below). **The values
   everyone gets are Giles's, by ear on 20 December 2026, "a starting
   point"**: he found it hard to judge while both talking and
   listening, and means to tweak them. Reverb: amount 0.15, length
@@ -615,7 +617,8 @@ requests at different times behave unpredictably (found by a web
 search on the day, not read through, and not reproduced: there is no
 iPhone to test on here). The test now measures what comes out of a
 page at four and a half metres and at ten, in Chrome, where it was
-never wrong. Under "Advanced" in the sound menu a line now says what
+never wrong. Under "Advanced" in the sound menu ("Tuning" since 2
+January 2027, shown only at `?sound=tune`) a line now says what
 the page is doing with the nearest voice ("10.2 m away, played at
 17% for distance, to the left"), so that on the next try what is
 heard can be set beside what the page means. **Tried again by Giles
@@ -691,12 +694,21 @@ mix 'blind' anyway"):
   (and other site owners) to tweak things in the future." Voices at
   nothing means not listening: the voice connection closes.
 - "Reset the mix" puts those two back to 100%.
-- "Advanced" opens the voice code's numbers (the far ear's volume
-  and delay, and the reverb's five), with "Reset advanced", which
-  puts those back to the street's own, and "Copy settings as JSON",
-  which copies every setting as it stands, changed or not, for
-  whoever is tuning a site to write into its code. The same text is
-  shown under the button, for a browser that will not copy.
+- **"Tuning", shown only when the page's address ends
+  `?sound=tune`** (wwwad-core `c8f8e23`, 2 January 2027; until then
+  it was "Advanced", and in every denizen's menu). It holds the
+  voice code's numbers (the far ear's volume and delay, and the
+  reverb's five), with "Reset tuning", which puts those back to the
+  street's own, and "Copy settings as JSON", which copies every
+  setting as it stands, changed or not, for whoever is tuning a
+  site to write into its code. The same text is shown under the
+  button, for a browser that will not copy. These are how Giles
+  sets the street up by ear, and no visitor's preference: at the
+  plain address the menu holds the two sliders and their reset.
+  **Signing in comes back to the plain address, so he signs in and
+  joins in first, and then opens
+  `https://amagasa.gpjt.dev/?sound=tune`**; and he copies the
+  settings before leaving the page, since nothing keeps them.
 - A watcher, who has no voice, gets the rain's slider and its reset
   and nothing else.
 
@@ -710,9 +722,14 @@ who cannot hear the answer has made a mistake. Turning the sound off
 afterwards with the microphone on is allowed.
 
 **What a browser remembers**, for this site: whether the sound was
-on, and whatever the visitor changed in the menu, and only that, so
-that a setting they never touched follows the street when its own
-value changes. Giles: "The more we can remember, the better." A
+on, and whichever of the two sliders the visitor moved, and only
+that, so that a setting they never touched follows the street when
+its own value changes. Giles: "The more we can remember, the
+better." **The numbers under "Tuning" are not remembered** (since 2
+January 2027): they last until the page is closed or loaded again,
+and what a browser held of them from before is dropped when it next
+loads the page, so that a visitor who once moved one hears the
+street's own from then on. A
 first visit starts with the sound off, "to avoid annoyance for
 people given a direct link". A browser will not play anything before
 the first press or key, so remembered sound starts then.
@@ -741,7 +758,11 @@ at the street's level; a watcher's menu has only the rain; a press
 elsewhere, or Escape, closes the menu; a browser remembers the
 sound being on across signing in, and then listens with nothing more
 pressed; the microphone glows while a voice goes out; the rain's
-slider halves the rain; only what was changed is kept, and the JSON
+slider halves the rain; "Tuning" is there at `?sound=tune`, for a
+visitor who joined in and then opened that address, and is not there
+at the plain address; only a slider that was moved is kept, none of
+the numbers under "Tuning" is, and numbers an earlier page kept are
+dropped; the JSON
 has everything; each reset resets its own part; voices at nothing
 closes the voice connection; the microphone turns the sound on, and
 turns voices up, and says so each time; after the page is loaded
@@ -757,7 +778,8 @@ without turning the view. A browser that refuses the microphone
 **Left for later**, as agreed: showing who is speaking; the same
 controls in the other sites, each of which has its own three
 buttons; whether "Advanced" should stay once the numbers have
-settled (Giles is "less sure").
+settled (Giles is "less sure"). That last was settled in the shared
+code on 2 January 2027: it stays, as "Tuning", for the owner alone.
 
 ## What has and has not been checked
 
@@ -927,7 +949,7 @@ settled (Giles is "less sure").
    `src/90-player.js`, turned down in the street's own code, with
    voices at full, and the guide keeps that as a way of doing it.
    So nothing in `src/` changed. If he tunes it again in the sound
-   menu and gives what "Copy settings as JSON" copies, that goes in
+   menu (at `?sound=tune`, since 2 January 2027) and gives what "Copy settings as JSON" copies, that goes in
    whole as `mix` and `tune`, and `RAIN` stays as it is: the copied
    figure for the rain is a share of what the code plays. The
    walking library's change is a refusal in words that this site
@@ -1236,6 +1258,28 @@ settled (Giles is "less sure").
     while the page's starting log is still fading, so the log
     shows in it. That is when the shared tool takes it, not a
     fault in the page as far as can be told from the picture.
+
+23. **Moved to wwwad-core `c8f8e23`: the voice numbers are the
+    owner's "Tuning", shown only at `?sound=tune`** (2 January
+    2027; the site template's entry of that name, **the last one
+    taken**; the entry below it, "the build checks what it is
+    built from", is the street's own guard come back, and there
+    was nothing in it to take). What changed is in "The sound
+    controls", above, and is all in the shared code: nothing in
+    `src/` changed. `test/voice.cjs` did. Ben, who works the
+    menu in that test, now opens the page again at `?sound=tune`
+    once both have joined in, and walks back to his spot from
+    the start of the street in steps the server allows; the test
+    no longer opens the section by hand, since it is open when
+    it is there at all; and four checks are new (he is a denizen
+    again at that address; Ada at the plain address has no
+    "Tuning"; none of the numbers is kept; numbers kept by an
+    earlier page are dropped and the street's own used).
+    `npm run test:voice` does not build the page: after a pin
+    moves, build first, or it tests the page from before.
+    The entry's rule for the instructions file is in
+    `CLAUDE.md`, "Owner preferences": deploy commands are given
+    only once what they deploy is pushed.
 
 ## Bots
 

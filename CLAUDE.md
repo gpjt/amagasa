@@ -83,7 +83,12 @@ exists); the protocol is `node_modules/wwwad-core/docs/PROTOCOL.md`.
   controls were designed point by point with Giles: change how they
   behave only at his word. The voice code's numbers (reverb, the far
   ear) are his, by ear, "a starting point": change them only to
-  numbers he gives. **The microphone is never turned on without a
+  numbers he gives. He sets them under "Tuning" in the sound menu,
+  which is shown only when the address ends `?sound=tune` (core
+  `c8f8e23`, 2 January 2027): signing in comes back to the plain
+  address, so he signs in and joins in first and opens that address
+  after, and copies the settings before he leaves the page, since
+  no browser keeps them. **The microphone is never turned on without a
   press in this visit.** Deployed on 19 December and tried by two
   people, a desktop and an iPhone: heard both ways.
 - A gate to the Interstice (the hub: decision 31 in
@@ -429,6 +434,12 @@ In the order you will come to them:
 - Every command he must run goes in a command block. A short update
   of the deployed site goes on one line, as `docs/DEPLOY.md`,
   "Updating", has it.
+- **The commands to deploy, and what to try after them, are given
+  only once what they deploy is pushed.** Ask whether to commit and
+  push in a message with no deploy command in it, and give the
+  commands in the message that reports the push. An owner handed
+  both at once can miss the question under the commands, run them,
+  and deploy what was pushed before.
 - Write a decision into `docs/DESIGN.md` when it is made, with the
   date and his words where they settle something. Notes are in
   plain words, in lines of about 72 letters.
