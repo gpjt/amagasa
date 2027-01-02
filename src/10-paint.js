@@ -59,19 +59,52 @@ function selfLit(g, rects) {
 }
 
 // --- type ---------------------------------------------------------------------------
-const JP = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP","IPAGothic",sans-serif';
-const JPM = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",' + JP;
+let JP = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP","IPAGothic",sans-serif';
+let JPM = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",' + JP;
 const LAT = '"DIN Condensed","Avenir Next Condensed","Roboto Condensed","Anton","Arial Narrow","Helvetica Neue",Impact,sans-serif';
-// Signs are written in Japanese where the device can draw it; otherwise each falls back to its Latin wording.
-// A trial, 2 January 2027: `jp=off` in the address draws the street as a device with no Japanese font does, so that Giles can
-// look at it on a device that has one (?tour=look.ticker&jp=off). To be taken out when that is settled.
-const HAS_JP = !(TEST && TEST.noJP) && new URLSearchParams(location.search).get('jp') !== 'off' && (() => {
+// Signs are written in Japanese where the page can draw it; otherwise each falls back to its Latin wording. Can it, with the
+// fonts in JP as they stand?
+function canDrawJP() {
   const c = document.createElement('canvas'); c.width = c.height = 28; const g = c.getContext('2d', { willReadFrequently: true });
   g.font = '22px ' + JP; g.textBaseline = 'top';
   const sig = (s) => { g.clearRect(0, 0, 28, 28); g.fillText(s, 2, 2); const d = g.getImageData(0, 0, 28, 28).data; let n = 0, h = 7; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) { n++; h = (h * 31 + i) | 0; } return n + ':' + h; };
   const a = sig('電'), b = sig('ラ'), tofu = sig('￿'), tofu2 = sig('͸');
   return a !== tofu && a !== tofu2 && b !== tofu && b !== tofu2 && a !== b && !a.startsWith('0:');
-})();
+}
+// --- the sign painters' hands -----------------------------------------------------------
+// A trial, 2 January 2027 (docs/BRIEF.md: "three layers of sign, each in its own hand"; Giles, of a street that was in English
+// on a device with no Japanese font: "we don't want the feel of the place to change wildly based on what the user happens to
+// have installed"). Three typefaces are fetched for every visitor, and the signs lettered in them:
+//   JPM   the old shops: a brush hand          JP   the everyday shops: a rounded gothic          JPC   the companies and the
+//   authorities: a heavy plain gothic
+// They are asked of Google Fonts with the characters wanted, which are every one of that kind in this page's own code, so the
+// list cannot fall behind the signs; one file comes back for each. The signs are lettered once and not again, so they wait
+// for the three, but not for long: without them in four seconds, or at all, the signs are in the device's own Japanese
+// fonts, and in their Latin wording if it has none, as before. Awaited in main(), before the signs are lettered.
+// For trying things, in the address: `jp=own` is the device's own fonts, `jp=off` no Japanese at all, and `old=`, `shop=` and
+// `co=` each name another face for a layer as Google Fonts names it (?tour=look.up&old=Zen+Antique). To be taken out, or
+// kept, when the faces are settled.
+let JPC = JP;
+const LETTERING = [['old', 'Yuji Syuku'], ['shop', 'M PLUS Rounded 1c:wght@900'], ['co', 'Noto Sans JP:wght@900']];
+const JP_ASKED = TEST && TEST.noJP ? 'off' : new URLSearchParams(location.search).get('jp');
+let HAS_JP = JP_ASKED !== 'off' && canDrawJP();
+async function fetchLettering() {
+  if (JP_ASKED === 'off' || JP_ASKED === 'own' || !window.FontFace || !window.fetch) return;
+  window.__boot('fetching the sign painters\' lettering ...');
+  const text = [...new Set(document.documentElement.innerHTML.match(/[\u2e80-\u9fff\uff00-\uffef]/g) || [])].join(''), q = new URLSearchParams(location.search);
+  const fetched = Promise.all(LETTERING.map(async ([layer, family]) => {
+    const asked = (q.get(layer) || '').replace(/[^A-Za-z0-9 :@;,.]/g, '') || family;
+    const css = await (await fetch('https://fonts.googleapis.com/css2?family=' + encodeURIComponent(asked).replace(/%20/g, '+').replace(/%3A/g, ':').replace(/%40/g, '@').replace(/%3B/g, ';') + '&text=' + encodeURIComponent(text))).text();
+    const url = /url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/.exec(css);
+    if (!url) throw new Error('no font for ' + layer);
+    // Whatever weight a sign asks for, it gets the face as drawn: a brush hand made bolder by the browser is a smear.
+    return new FontFace('Amagasa ' + layer, 'url(' + url[1] + ')', { weight: '100 900' }).load();
+  })).catch(() => null);
+  const faces = await Promise.race([fetched, new Promise((done) => setTimeout(() => done(null), 4000))]);
+  if (!faces) return;
+  for (const face of faces) document.fonts.add(face);
+  JPC = '"Amagasa co",' + JP; JPM = '"Amagasa old",' + JPM; JP = '"Amagasa shop",' + JP; HAS_JP = canDrawJP();
+}
 
 function drawText(g, text, x, y, w, h, o) {              // fit a line of text into a box; stacked if the box is tall
   const pad = o.pad === undefined ? Math.min(w, h) * 0.12 : o.pad, vertical = o.vertical === undefined ? h > w * 1.3 : o.vertical;
@@ -96,7 +129,7 @@ const INK = { pink: '#ff2e88', cyan: '#2ee6ff', blue: '#3f6dff', vio: '#b06bff',
 
 function drawSign(g, x, y, w, h, s) {
   const jp = HAS_JP && /[^\x00-\x7f]/.test(s.t), text = HAS_JP ? s.t : (s.alt || s.t);
-  const font = jp ? (s.min ? JPM : JP) : LAT, weight = jp ? (s.min ? 700 : 900) : 700;
+  const font = jp ? (s.co ? JPC : s.min ? JPM : JP) : LAT, weight = jp ? (s.min && !s.co ? 700 : 900) : 700;
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
   if (s.style === 'neon') {                               // glass tubes on a dark panel
     g.fillStyle = '#06060c'; g.fillRect(x, y, w, h);
@@ -150,7 +183,7 @@ function buildSignAtlas() {
     N('闇市', 'BLACK MARKET', K.red, 1), B('蓄電池', 'BATTERIES', '#141414', K.yel), N('仮想', 'VIRTUAL', K.vio), B('浄水', 'CLEAN WATER', K.wht, '#1b6fa8'), N('義体', 'AUGMENTS', K.cyan),
   ].forEach((s) => sign(SIGN.blade, 80, 320, s));
   // names big enough to read from across the city
-  [N('錦鯉電網', 'KOI GRID', K.org), B('雨雲重工', 'RAINCLOUD HEAVY', K.wht, '#1b3a8a', 1), N('電脳銀行', 'CYBER BANK', K.cyan), B('夜光製薬', 'NIGHTGLOW PHARMA', '#0a2a1c', K.grn, 1)].forEach((s) => sign(SIGN.mega, 80, 320, s));
+  [N('錦鯉電網', 'KOI GRID', K.org), B('雨雲重工', 'RAINCLOUD HEAVY', K.wht, '#1b3a8a', 1), N('電脳銀行', 'CYBER BANK', K.cyan), B('夜光製薬', 'NIGHTGLOW PHARMA', '#0a2a1c', K.grn, 1)].forEach((s) => sign(SIGN.mega, 80, 320, Object.assign(s, { co: 1 })));
   // horizontal boards over shop fronts
   [B('らーめん 雨宿り', 'RAMEN AMAYADORI', '#1a0b06', '#f3e2bf', 1), N('居酒屋 ほたる', 'IZAKAYA HOTARU', K.amb, 1), N('スナック 月光', 'SNACK GEKKO', K.vio),
     B('電脳堂', 'DENNO-DO PARTS', '#041018', K.cyan), B('みどり薬局', 'MIDORI PHARMACY', K.wht, '#12a05a'), N('ゲームセンター 銀河', 'GAME CENTER GINGA', K.pink),
@@ -175,7 +208,7 @@ function buildSignAtlas() {
     const r = alloc(w, h), k = w / dw; g.save(); g.beginPath(); g.rect(r.x, r.y, w, h); g.clip(); g.translate(r.x, r.y); g.scale(k, k); paint(w / k, h / k); g.restore(); const e = entry(r, col, 1.2); e.gain = Math.min(1.6, drive(e) + 0.1); list.push(e);
   };
   const grad = (w, h, a, b, ang = 0) => { const gr = g.createLinearGradient(0, 0, ang ? w : 0, h); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, 0, w, h); };
-  const big = (t, alt, x, y, w, h, fill, min) => { g.fillStyle = fill; const jp = HAS_JP && /[^\x00-\x7f]/.test(t); drawText(g, HAS_JP ? t : alt, x, y, w, h, { font: jp ? (min ? JPM : JP) : LAT, weight: 900, pad: 4, vertical: false }); };
+  const big = (t, alt, x, y, w, h, fill, min) => { g.fillStyle = fill; const jp = HAS_JP && /[^\x00-\x7f]/.test(t); drawText(g, HAS_JP ? t : alt, x, y, w, h, { font: jp ? (min ? JPM : JPC) : LAT, weight: 900, pad: 4, vertical: false }); };
   const koi = (cx, cy, s, col) => {                       // the mark of an invented network company
     g.save(); g.translate(cx, cy); g.scale(s, s); g.fillStyle = col;
     g.beginPath(); g.moveTo(-46, 0); g.bezierCurveTo(-20, -26, 26, -20, 44, 0); g.bezierCurveTo(26, 20, -20, 26, -46, 0); g.fill();
@@ -238,7 +271,7 @@ function buildSignAtlas() {
 
   // --- the darker city: official warnings, and things that are projected rather than built --------------
   [B('酸性雨警報', 'ACID RAIN WARNING', '#141414', K.yel), B('監視カメラ作動中', 'YOU ARE ON CAMERA', K.wht, '#a3120e'), N('義体整備 24H', 'AUGMENT SERVICE 24H', K.cyan),
-    B('無人機 発着場', 'DRONE DROP ZONE', '#141414', K.org), N('電脳接続 個室', 'JACK-IN BOOTHS', K.vio), B('浄水 1L ¥120', 'CLEAN WATER ¥120/L', K.wht, '#1b3a8a')].forEach((s) => sign(SIGN.warn, 384, 96, s));
+    B('無人機 発着場', 'DRONE DROP ZONE', '#141414', K.org), N('電脳接続 個室', 'JACK-IN BOOTHS', K.vio), B('浄水 1L ¥120', 'CLEAN WATER ¥120/L', K.wht, '#1b3a8a')].forEach((s) => sign(SIGN.warn, 384, 96, Object.assign(s, { co: 1 })));
   for (const [k, col] of Object.entries({ blue: K.blue, orange: K.org, fire: '#ff8a2a' })) { const r = alloc(24, 24); g.fillStyle = col; g.fillRect(r.x - 3, r.y - 3, 30, 30); SIGN.solid[k] = entry({ x: r.x + 8, y: r.y + 8, w: 8, h: 8 }, col); }
   // Hologram art is drawn in light on pure black, so that added to the scene only the light shows.
   const holo = (key, w, h, col, paint) => { const r = alloc(w, h); g.save(); g.beginPath(); g.rect(r.x, r.y, w, h); g.clip(); g.translate(r.x, r.y); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
@@ -260,7 +293,7 @@ function buildSignAtlas() {
     (HAS_JP ? [['らーめん', '980'], ['餃子', '520'], ['替玉', '180'], ['麦酒', '650']] : [['RAMEN', '980'], ['GYOZA', '520'], ['EXTRA', '180'], ['BEER', '650']]).forEach(([n, pr], i) => {
       drawText(g, n, 14, 58 + i * 46, 104, 36, { font: HAS_JP ? JP : LAT, weight: 800, pad: 2, vertical: false }); drawText(g, '¥' + pr, 122, 58 + i * 46, 58, 36, { font: LAT, weight: 700, pad: 4, vertical: false }); }); });
   [['colAcid', K.amb, '酸性雨警報', 'ACID RAIN'], ['colDrone', K.cyan, '頭上注意無人機', 'DRONES ABOVE'], ['colSale', K.pink, '義体割引今夜限り', 'AUGMENT SALE']].forEach(([key, col, jp, lat]) =>
-    holo(key, 96, 384, col, (w, h) => { g.fillRect(8, 6, w - 16, 3); g.fillRect(8, h - 9, w - 16, 3); drawText(g, HAS_JP ? jp : lat, 6, 16, w - 12, h - 32, { font: HAS_JP ? JP : LAT, weight: 900, pad: 4, vertical: true }); }));
+    holo(key, 96, 384, col, (w, h) => { g.fillRect(8, 6, w - 16, 3); g.fillRect(8, h - 9, w - 16, 3); drawText(g, HAS_JP ? jp : lat, 6, 16, w - 12, h - 32, { font: HAS_JP ? JPC : LAT, weight: 900, pad: 4, vertical: true }); }));
   holo('palazzo', 256, 64, '#ffd9a0', (w, h) => { g.lineWidth = 3; g.beginPath(); g.moveTo(10, h - 8); g.lineTo(10, 28); g.arc(26, 28, 16, PI, 0); g.lineTo(42, h - 8); g.stroke(); g.fillRect(4, h - 9, 44, 3);       // an arch, and the name of the place through it
     if (HAS_JP) drawText(g, '宮殿', 54, 8, 62, h - 16, { font: JPM, weight: 800, pad: 2, vertical: false });
     drawText(g, 'PALAZZO', HAS_JP ? 120 : 56, 10, w - (HAS_JP ? 128 : 64), h - 20, { font: LAT, weight: 800, pad: 2, vertical: false }); });
@@ -282,7 +315,7 @@ function buildSignAtlas() {
     g2.fillStyle = '#000'; g2.fillRect(0, 0, 4096, 64); g2.fillStyle = '#fff'; g2.textBaseline = 'middle'; g2.textAlign = 'left';
     const SAID = [['酸性雨警報 pH3.2', 'ACID RAIN WARNING pH 3.2'], ['傘を忘れずに', 'CARRY AN UMBRELLA'], ['夜間外出制限 02:00–05:00', 'CURFEW 02:00–05:00'], ['無人機飛行中 頭上注意', 'DRONES OVERHEAD'],
       ['水 ¥1,160 ▲', 'WATER ¥1,160 ▲'], ['電力 ¥38/kWh ▼', 'POWER ¥38/kWh ▼'], ['米 ¥4,820 ▲', 'RICE ¥4,820 ▲'], ['錦鯉電網 接続良好', 'KOI GRID: SIGNAL GOOD']];
-    const parts = (HAS_JP ? SAID.flat() : SAID.concat(SAID).map((pair) => pair[1])).map((text, i) => ({ text: text + ' ◆ ', font: `900 46px ${HAS_JP && i % 2 === 0 ? JP : LAT}` }));
+    const parts = (HAS_JP ? SAID.flat() : SAID.concat(SAID).map((pair) => pair[1])).map((text, i) => ({ text: text + ' ◆ ', font: `900 46px ${HAS_JP && i % 2 === 0 ? JPC : LAT}` }));
     let whole = 0; for (const part of parts) { g2.font = part.font; part.w = g2.measureText(part.text).width; whole += part.w; }
     g2.save(); g2.scale(4096 / whole, 1);
     let x = 0; for (const part of parts) { g2.font = part.font; g2.fillText(part.text, x, 34); x += part.w; }

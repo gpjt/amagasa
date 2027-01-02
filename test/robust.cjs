@@ -40,6 +40,10 @@ const { site, launch, serve, watch, checker } = require('wwwad-core/test/tools/b
   await page.screenshot({ path: path.join(scene.shots, 'r02-resized.jpg'), type: 'jpeg', quality: 85 });
   await page.waitForTimeout(4000);
   const mem = await page.evaluate(() => __dbg.renderer.info.memory); console.log('end mem', JSON.stringify(mem));
+  // The signs' three typefaces (fetchLettering in src/10-paint.js), which are fetched before the signs are lettered.
+  const hands = await page.evaluate(() => ({ faces: [...document.fonts].filter((f) => /Amagasa /.test(f.family)).map((f) => f.family.replace(/"/g, '') + ' ' + f.status).sort(), jp: document.body.dataset.jp }));
+  if (process.env.NO_FONTS) check('with the fonts\' host blocked none of the signs\' three hands came, and the signs are in the device\'s own Japanese', hands.faces.length === 0 && hands.jp === '1', hands);
+  else check('the signs\' three hands were fetched, and the signs are in Japanese', hands.faces.join() === 'Amagasa co loaded,Amagasa old loaded,Amagasa shop loaded' && hands.jp === '1', hands);
   check('no geometry or texture growth over the run', mem.geometries <= start.mem.geometries && mem.textures <= start.mem.textures, { start: start.mem, end: mem });
   check('no page errors or warnings', errs.length === 0, errs);
   await browser.close();

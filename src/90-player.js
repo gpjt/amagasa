@@ -157,7 +157,6 @@ function frame_(t) {
 
 // --- assembly ----------------------------------------------------------------------------
 async function main() {
-  document.body.dataset.jp = HAS_JP ? '1' : '0';
   { // Web fonts are a nicety: fetch them without holding up the scene if their host is slow or unreachable.
     const l = document.createElement('link'); l.rel = 'stylesheet';
     l.href = 'https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap';
@@ -172,6 +171,8 @@ async function main() {
   window.__boot('three.js loaded, WebGL context ok');
   const pause = () => new Promise((r) => (TEST ? r() : requestAnimationFrame(() => setTimeout(r, 0))));
   const stage = async (label, fn) => { window.__boot(label.toLowerCase() + ' ...'); await pause(); fn(); };
+  await fetchLettering();
+  document.body.dataset.jp = HAS_JP ? '1' : '0';
   await stage('Lettering the signs', buildSignAtlas);
   await stage('Mixing concrete and rust', () => { buildSurfaces(); buildFacades(); buildShops(); buildMaterials(); });
   await stage('Putting up the buildings', buildCity);

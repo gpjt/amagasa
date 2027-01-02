@@ -73,10 +73,12 @@ show plain light where the pictures would be: a browser will not give a
 page opened from disk a picture to draw a scene with (seen in
 Chromium).
 
-The signs are painted in Japanese when the device has a Japanese font
-and in Latin letters otherwise. To test the Japanese signage the machine
-needs one (any of the Noto CJK JP, Hiragino, Yu or IPA families; check
-with `fc-list :lang=ja`).
+The signs are lettered in three typefaces that the page fetches from
+Google Fonts. If those do not come, they are in the device's own
+Japanese font, and in Latin letters if it has none. To test that
+fallback in Japanese the machine needs a Japanese font (any of the
+Noto CJK JP, Hiragino, Yu or IPA families; check with
+`fc-list :lang=ja`).
 
 ## Licence
 

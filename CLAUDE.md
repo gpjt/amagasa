@@ -205,9 +205,11 @@ failure go away. (The street's routes are walked by its own
 `__dbg.route`, leg by leg, and do not carry the `y0` that the other
 sites' routes have.)
 
-The tests also want a Japanese system font (`fc-list :lang=ja`): the
-street paints its signs in Japanese only when the device has one, and
-without one the Japanese signage goes untested.
+The tests also want a Japanese system font (`fc-list :lang=ja`). The
+street fetches three typefaces for its signs (below), but with their
+host blocked (`NO_FONTS=1`) or slow the signs are lettered in the
+device's own, and with none they are in Latin letters: without one
+on the test machine that way goes untested in Japanese.
 
 ## Rules for working here
 
@@ -270,8 +272,14 @@ without one the Japanese signage goes untested.
   rendered from the other sites' own scenes; `docs/DESIGN.md` says how
   each is remade.
 - One required runtime dependency: three.js 0.185.1 from jsDelivr. The
-  web font (Zen Maru Gothic, from Google Fonts) is optional: the page
-  must work and look acceptable without it.
+  web fonts, all from Google Fonts, are optional: the page must work
+  and look acceptable without them. They are Zen Maru Gothic for the
+  buttons and chat, and since 2 January 2027 three typefaces for the
+  signs, one to each kind of sign, fetched before the signs are
+  lettered and waited for at most four seconds (`fetchLettering` in
+  `src/10-paint.js`; `docs/DESIGN.md`, "Done since the move", 25).
+  Which three is Giles's choice, made by looking: change them only
+  at his word.
 - Phones matter as much as desktops. Test touch as well as keyboard and
   mouse.
 

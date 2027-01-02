@@ -62,7 +62,7 @@ Post-processing: bloom, a colour grade, FXAA or MSAA.
 
 - `00-core.js` renderer, quality settings (`Q`), fog, camera, seeded
   random, and the list of files still on their way (`arriving`)
-- `10-paint.js` sign atlas; Japanese signage with a Latin fallback (`HAS_JP`)
+- `10-paint.js` sign atlas; the signs' three fetched typefaces (`fetchLettering`), with the device's own Japanese font and then Latin wording as fallbacks (`HAS_JP`)
 - `12-surfaces.js` surface textures, facade painter, shop-front atlas
 - `20-bake.js` the lighting model and shaders; `colliders`, `floors`
 - `30-kit.js` the building kit: quads, boxes, signs, cables, holograms
@@ -796,8 +796,10 @@ code on 2 January 2027: it stays, as "Tuning", for the owner alone.
 - The route expectations are a recording of what the scene did on 7
   December 2026. Nothing states the intent, so they guard against change
   but do not prove that every blocked leg was meant to be blocked.
-- The Japanese signage is drawn only on a machine with a Japanese font;
-  pass `"cfg": {"noJP": true}` to `npm run shot` to see the Latin wording.
+- The Japanese signage is in the three fetched typefaces ("Done since
+  the move", 25), or in the machine's own Japanese font if those do
+  not come; pass `"cfg": {"noJP": true}` to `npm run shot` to see the
+  Latin wording of a machine with neither.
 - Never measured: frame rate on any particular device.
 
 - Deployed from this repository: Giles swapped the services by
@@ -1314,6 +1316,67 @@ code on 2 January 2027: it stays, as "Tuning", for the owner alone.
     have installed": a font of the street's own is next.
     Run on it: `npm run check`, `npm run test:tour` and
     `npm run test:page`, all passing. The whole suite was not.
+
+25. **The signs are lettered in three hands, fetched for every
+    visitor** (2 January 2027, with Giles, by links). Until now
+    a sign was in Japanese only where the device had a Japanese
+    font, and in Latin wording elsewhere: Giles had been seeing
+    an English street on his desktop and a Japanese one on his
+    phone. Looking at the two side by side (`jp=off`), he would
+    not have "the feel of the place ... change wildly based on
+    what the user happens to have installed", and "a dependency
+    on Google Fonts is fine for now". A first trial fetched one
+    plain face, and only for a device with none; trying
+    typefaces by link then showed that the face changes the
+    street's character, and that one face for every sign looks
+    wrong whichever it is. He agreed to choosing them on
+    purpose, the same for everybody, and of the result: "the
+    font variation brings it to life."
+    **The three** (`LETTERING` in `src/10-paint.js`), after the
+    brief's "three layers of sign, each in its own hand":
+    the old shops in a brush hand, Yuji Syuku (`JPM`: the signs
+    that were mincho, and the lanterns and cloths); the everyday
+    shops in a rounded gothic, M PLUS Rounded 1c (`JP`); the
+    companies and the authorities in a heavy plain gothic, Noto
+    Sans JP (`JPC`: the four big names, the billboards, the big
+    screen, the warnings, the boards). The newcomers'
+    hand-painted English is a fourth hand, and there are no
+    such signs yet. All three are under the SIL Open Font
+    License as Google Fonts gives them (from the keeper's
+    memory of that service, not read in each font's own
+    licence).
+    **How.** `fetchLettering` is awaited in `main()` before the
+    signs are lettered, since they are lettered once. It asks
+    Google Fonts for each face with the characters wanted, which
+    are every Japanese character in the page's own code, so that
+    the list cannot fall behind the signs; one file comes back
+    for each, and each is made a font of the page's own name
+    ("Amagasa old", "Amagasa shop", "Amagasa co") that answers
+    to any weight, so that a browser does not thicken a brush
+    hand. Without all three in four seconds, or at all, the
+    signs are in the device's own fonts, and in Latin wording
+    if it has none: the page still works alone.
+    **What it costs**, measured in a headless Chromium here:
+    three files of 107, 59 and 46 kB, and about 0.3 seconds
+    before the signs are lettered, for every visitor.
+    **The privacy page** already says the street fetches fonts
+    from Google Fonts. The new requests carry the list of
+    characters and nothing of the visitor.
+    **For trying things**, in the address, marked as trials in
+    the code: `jp=own` is the device's own fonts, `jp=off` no
+    Japanese at all, and `old=`, `shop=` and `co=` each name
+    another Google Fonts face for a layer
+    (`?tour=look.up&old=Zen+Antique`). `?tour=look.up` is the
+    view it was judged from.
+    **Checked**: `test/robust.cjs` checks that the three faces
+    were fetched and the signs are in Japanese, and with
+    `NO_FONTS=1` that none came, the signs are in the device's
+    own Japanese and the page has no errors. The whole suite
+    passes.
+    **The picture of this street that the palace and Hainmoor
+    show** is of the signs as they were. Giles: those pictures
+    "are more representative than precise, so I don't think we
+    need to worry too much about those". Nothing was remade.
 
 ## Bots
 

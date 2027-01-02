@@ -88,12 +88,15 @@ to dark, and grain moves over all of it.
 
 ### Lettering
 
-The signs are in Japanese where the device has a Japanese font, and
-in Latin letters where it has not. They are dense, mostly upright,
+The signs are in Japanese, in three hands that the page brings with
+it (since 2 January 2027; until then a device with no Japanese font
+drew them all in Latin letters). The old shops are in a brush hand,
+the everyday shops in a rounded gothic, and the companies and the
+authorities in a heavy plain gothic. They are dense, mostly upright,
 and all invented: no real brand is on the street. Most visitors
-cannot read them. What those visitors get is colour and crowding;
-what the signs say reaches only a reader of Japanese, or someone
-without a Japanese font.
+cannot read them. What those visitors get is colour and crowding,
+and now the difference between an old hand and a new one; what the
+signs say reaches only a reader of Japanese.
 
 What they say is of two kinds, mixed:
 
@@ -236,7 +239,9 @@ looked like Tokyo today.
   draws every sign in Latin letters today, so two visitors see two
   streets. Giles agrees it should be cured by a font the site
   brings, perhaps from Google Fonts, which the page already asks
-  for its buttons' lettering. Not yet built.
+  for its buttons' lettering. Built that day, as three typefaces,
+  one to a layer: "the font variation brings it to life"
+  (`docs/DESIGN.md`, "Done since the move", 25).
 
 ### Open
 
