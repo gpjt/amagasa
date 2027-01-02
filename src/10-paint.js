@@ -63,7 +63,9 @@ const JP = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","No
 const JPM = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",' + JP;
 const LAT = '"DIN Condensed","Avenir Next Condensed","Roboto Condensed","Anton","Arial Narrow","Helvetica Neue",Impact,sans-serif';
 // Signs are written in Japanese where the device can draw it; otherwise each falls back to its Latin wording.
-const HAS_JP = !(TEST && TEST.noJP) && (() => {
+// A trial, 2 January 2027: `jp=off` in the address draws the street as a device with no Japanese font does, so that Giles can
+// look at it on a device that has one (?tour=look.ticker&jp=off). To be taken out when that is settled.
+const HAS_JP = !(TEST && TEST.noJP) && new URLSearchParams(location.search).get('jp') !== 'off' && (() => {
   const c = document.createElement('canvas'); c.width = c.height = 28; const g = c.getContext('2d', { willReadFrequently: true });
   g.font = '22px ' + JP; g.textBaseline = 'top';
   const sig = (s) => { g.clearRect(0, 0, 28, 28); g.fillText(s, 2, 2); const d = g.getImageData(0, 0, 28, 28).data; let n = 0, h = 7; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) { n++; h = (h * 31 + i) | 0; } return n + ':' + h; };
@@ -272,12 +274,19 @@ function buildSignAtlas() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Q.anisotropy; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   T.signs = t;
 
-  // One long line of public announcements for the scrolling LED boards. It wraps, so its two ends meet.
-  T.ticker = canvasTex(2048, 64, (g2) => {
-    g2.fillStyle = '#000'; g2.fillRect(0, 0, 2048, 64); g2.fillStyle = '#fff'; g2.textBaseline = 'middle'; g2.textAlign = 'left';
-    const msg = HAS_JP ? '酸性雨警報 pH3.2 ◆ 傘を忘れずに ◆ 夜間外出制限 02:00–05:00 ◆ 無人機飛行中 頭上注意 ◆ 水 ¥1,160 ▲ 電力 ¥38/kWh ▼ 米 ¥4,820 ▲ ◆ 錦鯉電網 接続良好 ◆ '
-      : 'ACID RAIN WARNING pH 3.2 ◆ CARRY AN UMBRELLA ◆ CURFEW 02:00–05:00 ◆ DRONES OVERHEAD ◆ WATER ¥1,160 ▲ POWER ¥38/kWh ▼ RICE ¥4,820 ▲ ◆ KOI GRID: SIGNAL GOOD ◆ ';
-    g2.font = `900 46px ${HAS_JP ? JP : LAT}`; const w = g2.measureText(msg).width; g2.save(); g2.scale(2048 / w, 1); g2.fillText(msg, 0, 34); g2.restore();
+  // One long line of public announcements for the scrolling LED boards. It wraps, so its two ends meet. A trial, 2 January
+  // 2027 (Giles: "the acid rain ph warning in Japanese, the English, then the next one in the same order"): where the device can
+  // draw Japanese each announcement is said in Japanese and then in English; where it cannot, the line is in English and said
+  // twice over, which looks as it always did. The picture is twice the width it was and holds twice the line (TICKER_FRAG).
+  T.ticker = canvasTex(4096, 64, (g2) => {
+    g2.fillStyle = '#000'; g2.fillRect(0, 0, 4096, 64); g2.fillStyle = '#fff'; g2.textBaseline = 'middle'; g2.textAlign = 'left';
+    const SAID = [['酸性雨警報 pH3.2', 'ACID RAIN WARNING pH 3.2'], ['傘を忘れずに', 'CARRY AN UMBRELLA'], ['夜間外出制限 02:00–05:00', 'CURFEW 02:00–05:00'], ['無人機飛行中 頭上注意', 'DRONES OVERHEAD'],
+      ['水 ¥1,160 ▲', 'WATER ¥1,160 ▲'], ['電力 ¥38/kWh ▼', 'POWER ¥38/kWh ▼'], ['米 ¥4,820 ▲', 'RICE ¥4,820 ▲'], ['錦鯉電網 接続良好', 'KOI GRID: SIGNAL GOOD']];
+    const parts = (HAS_JP ? SAID.flat() : SAID.concat(SAID).map((pair) => pair[1])).map((text, i) => ({ text: text + ' ◆ ', font: `900 46px ${HAS_JP && i % 2 === 0 ? JP : LAT}` }));
+    let whole = 0; for (const part of parts) { g2.font = part.font; part.w = g2.measureText(part.text).width; whole += part.w; }
+    g2.save(); g2.scale(4096 / whole, 1);
+    let x = 0; for (const part of parts) { g2.font = part.font; g2.fillText(part.text, x, 34); x += part.w; }
+    g2.restore();
   }, { raw: true });
   T.ticker.generateMipmaps = false; T.ticker.minFilter = THREE.LinearFilter; T.ticker.anisotropy = 1;
 }

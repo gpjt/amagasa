@@ -13,9 +13,10 @@ been done to it; this says what it is for.
 The first part below is **a description of the look as it stands**,
 read from the source and from pictures of every place on 2 January
 2027, so that it can be talked over and then kept to. Where it says
-"is", that is what was found, not yet what was chosen. The views it
-was written from are a trial tour, `look`, in the keeper's working
-copy; it is not in the repository yet.
+"is", that is what was found, not yet what was chosen.
+`?tour=look` after the page's address steps through the views it was
+written from, and `&jp=off` after that shows them as a device with
+no Japanese font draws them.
 
 ## How it is drawn
 
@@ -202,7 +203,9 @@ looked like Tokyo today.
   companies', large and high, from the city above.
 - **The ticker is the model for the rest**: shortage and pollution
   as the daily news. It should say its line in Japanese and then in
-  English, "both scrolling, one after the other".
+  English, "both scrolling, one after the other". Built that day,
+  announcement by announcement (`docs/DESIGN.md`, "Done since the
+  move", 24); its wording is still the old one.
 - **Ivo is one of the refugees**: a European of no stated country
   who has been there too long, written before any of this was.
 - **A quiet remembrance, and no spectacle.** "Some kind of

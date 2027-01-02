@@ -177,7 +177,7 @@ const TICKER_FRAG = /* glsl */`
   #include <common>
   #include <fog_pars_fragment>
   void main() {
-    vec2 cells = vec2(640.0, 20.0), uv = vec2(vUv.x * vT.x + floor(uTime * vT.y * 640.0) / 640.0 + vT.z, vUv.y);
+    vec2 cells = vec2(1280.0, 20.0), uv = vec2((vUv.x * vT.x + floor(uTime * vT.y * 640.0) / 640.0 + vT.z) * 0.5, vUv.y);   // the picture holds the line twice over (10-paint.js): once round is two lines
     vec2 q = (floor(uv * cells) + 0.5) / cells, f = fract(uv * cells) - 0.5;
     float on = texture2D(map, q).r, lampShape = smoothstep(0.5, 0.2, length(f));
     lampShape = mix(lampShape, 0.5, smoothstep(0.35, 1.0, fwidth(uv.x * cells.x)));        // too far away to see single lamps: an even glow

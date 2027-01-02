@@ -58,6 +58,24 @@ const TOURS = {
     ['moor', 'The moor gate', 22, -38.7, 270, 4],
     ['palace', 'The palace gate', -3.6, 63.5, 180, 0],
   ],
+  // A trial, 2 January 2027: the views the street's art direction was written down from (docs/BRIEF.md), for Giles to look at
+  // while it is talked over. To be kept or taken out when that is settled.
+  look: [
+    ['street', 'The street', 0.6, 58, 0, 5],
+    ['up', 'Looking up', 0.6, 40, 0, 38],
+    ['crossing', 'Under the viaduct', 0.4, 10.5, 0, 8],
+    ['avenue', 'Along the avenue', 0.4, 4, 90, 10],
+    ['market', 'The market', -14.6, 1.2, 80, 4],
+    ['counter', 'The noodle counter', -1.6, -17.4, 82, 3],
+    ['arcade', 'The arcade', 6.4, 11.2, 262, 0],
+    ['shrine', 'The shrine alley', -19.5, 31.9, 90, 3],
+    ['drinking', 'The drinking alley', 6.2, -38.7, 270, 4],
+    ['catwalk', 'From the catwalk', -3.6, 62.5, 325, -9],
+    ['screen', 'The big screen', 0, 85.5, 180, 15],
+    // The ticker saying each announcement in Japanese and then in English (a trial of the same day; 10-paint.js).
+    ['ticker', 'Ticker: 日本語, English', 0, 85.5, 180, 10, { zoom: 2.2, t: 0, tall: [0, 85.5, 180, 12, 1.3] }],
+    ['ticker2', 'Ticker: overhead', 0.4, 10.5, 0, 24, { t: 0 }],
+  ],
 };
 
 // Which tour was asked for, by the page's address: the tour's name, then a stop's if one is named. A stop's name need only be

@@ -1281,6 +1281,40 @@ code on 2 January 2027: it stays, as "Tuning", for the owner alone.
     `CLAUDE.md`, "Owner preferences": deploy commands are given
     only once what they deploy is pushed.
 
+24. **The boards say each announcement in Japanese and then in
+    English** (2 January 2027, with Giles, by the links of
+    "Showing the owner"). It came of the brief (`docs/BRIEF.md`):
+    the quarter is full of people from elsewhere, and the boards
+    are the one place where the world is told in words. First
+    the whole line in one language and then the other; Giles
+    asked for them mixed, "the acid rain ph warning in Japanese,
+    the English, then the next one in the same order. That would
+    make it more engaging", and then for the three prices to be
+    three pairs, since as one they "drag a bit". "Agreed, that
+    works." `?tour=look.ticker` shows the pink board under the
+    big screen, brought nearer, and `?tour=look.ticker2` the
+    amber one on the viaduct. The line's picture (`T.ticker` in
+    `src/10-paint.js`) is twice as wide as it was and holds
+    twice the line, and the boards' shader (`TICKER_FRAG` in
+    `src/20-bake.js`) reads it so: letters are the size they
+    were, and a board's speed still means what it meant. **The
+    wording is the old wording**, and is to be written again for
+    the world of the brief. On a device with no Japanese font
+    the line is in English alone, as before.
+    **Two trials are in the repository with it**, each marked in
+    the code, to be kept or taken out when what they are for is
+    settled. The tour `look` (`src/55-tour.js`): the eleven
+    views that the brief's account of the look was written from,
+    and the two of the ticker. And `jp=off` in the address
+    (`src/10-paint.js`), which draws the street as a device with
+    no Japanese font does, so that it can be looked at on a
+    device that has one: `?tour=look&jp=off`. Giles looked at
+    the street that way and would not have "the feel of the
+    place ... change wildly based on what the user happens to
+    have installed": a font of the street's own is next.
+    Run on it: `npm run check`, `npm run test:tour` and
+    `npm run test:page`, all passing. The whole suite was not.
+
 ## Bots
 
 This repository holds nothing about a bot (decision 29 in
